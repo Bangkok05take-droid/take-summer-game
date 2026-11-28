@@ -576,7 +576,7 @@ test('第3章（地方王国の城）：3ステージ。台本どおりの順番
   assert.equal(who('3-2', 'before'), 'aide,王国騎士,lord,aide,lord');
   assert.equal(who('3-3', 'before'), 'aide,lord,王国軍,lord,aide,lord,lord,lord'); // 2026-11-26：幹部加入の場面を追加 // 2026-11-25 共通背景対応の修正
   assert.equal(STORY.before['3-2'][4].text, 'わしは本当に偉いのじゃ！！');
-  assert.equal(STORY.after['3-3'].length, 15);
+  assert.equal(STORY.after['3-3'].length, 11); // 2026-11-28：伏線の地の文4行を削除
   assert.equal(STORY.after['3-3'][9].text, 'まったく……いつになったら、この祠から出られるんじゃ……。');
   assert.equal(STORY.after['3-3'][10].text, '――第3章クリア。');
   const p = newProfile();
