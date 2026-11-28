@@ -334,7 +334,12 @@ function startStage(id, opts = {}) {
 function tickForced(b) {
   if (!app.forced || b.result) return;
   for (const e of b.entities) if (e.key === 'ord' && e.side === 'human' && !e.forcedBoost) {
-    e.forcedBoost = true; e.spellImmune = true; e.maxHp = e.hp = 999999; e.def = { ...e.def, atk: e.def.atk * 10, speed: 60 }; // 2026-11-26：×3→×10・速く（ワニ将軍を呼んでも30秒ほどで倒しきる）
+    // 2026-11-28：「技2発で祠が壊れる」くらいに。ふつうの攻撃は魔物を一撃で倒し、歩く速さは少しゆっくり（60→38）。
+    //   カミナリスラッシュ（貫通・祠まで届く）を14秒・29秒ごろに撃つ。1発で前線の魔物をなぎ倒し、祠の約半分を削る → 2発目で祠が壊れて敗北
+    const atk = e.def.atk * 10;
+    const thunder = { id: 'thunder', name: 'カミナリスラッシュ', type: 'pierce', every: RUIN_EVENT.THUNDER_EVERY, first: RUIN_EVENT.THUNDER_FIRST, windup: 1.1, recover: 0.5, speed: 900, mult: (b.shrine.maxHp * 0.52) / atk };
+    e.forcedBoost = true; e.spellImmune = true; e.maxHp = e.hp = 999999; e.def = { ...e.def, atk, speed: 38, skills: [thunder] };
+    e.skillCd = { thunder: Math.max(1, RUIN_EVENT.THUNDER_FIRST - b.t) };
   }
   b.base.hp = b.base.maxHp; // 初戦は拠点を壊せない
   // 2026-11-26：召喚したワニ将軍が倒れたら、その場で戦闘を終える（専用会話へ）。初戦だけ
@@ -343,6 +348,11 @@ function tickForced(b) {
   if (l && b.t >= l.at) {
     app.forcedLines.shift();
     $('tutorHintWho').textContent = SKIN.speakers[l.who]; $('tutorHintText').textContent = l.text; $('tutorHint').hidden = false;
+  }
+  // カミナリスラッシュが飛んでいる間は、ワニ将軍もその一撃で倒れる（2発目で祠と一緒に倒れ → 専用会話へ）
+  const ordE = b.entities.find((e) => e.key === 'ord' && e.side === 'human' && e.forcedBoost);
+  if (ordE && b.shrine.hp < b.shrine.maxHp * 0.6 && ((ordE.skill && ordE.skill.id === 'thunder') || b.pierces.some((p) => p.src === ordE))) {
+    for (const c of b.entities) if (c.key === 'charger' && c.side === 'demon' && c.state !== 'dead') c.hp = Math.min(c.hp, 1);
   }
   // 終わりの秒数になってもワニ将軍が戦っていれば、倒れるまで少し待つ（最大30秒。専用会話を優先）
   const chargerOut = b.entities.some((e) => e.key === 'charger' && e.side === 'demon' && e.state !== 'dead');
@@ -594,7 +604,7 @@ if (enemyPower() !== 1) { const t = document.createElement('div'); t.id = 'testB
 window.__game = {
   app, clock, renderer, talk, SKIN,
   get battle() { return app.battle; },
-  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent,
+  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced,
 };
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'battle' && app.battle && !app.battle.result) setPaused(true); });
