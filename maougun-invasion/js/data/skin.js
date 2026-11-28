@@ -374,6 +374,12 @@ Object.assign(SKIN.portraits, {
 });
 Object.assign(SKIN.images.stageBg, APPROVED.images.stageBg);
 Object.assign(SKIN.images.base, APPROVED.images.base);
+// 2026-11-28：章ごとの人間軍の砦（ユーザー支給。背景を Claude が切り抜き）。壊れ方の絵は無いので、ひび・煙の演出で表す
+//   第2章 城下町（白背景）・第3章 王国の城（透過）・第4章 港町（市松模様の背景）・特殊イベント 壊滅した町（黒背景）
+for (const [k, width, h] of [['town', 230, 535], ['kingdom', 220, 620], ['harbor', 230, 489], ['ruin', 230, 529]]) {
+  const src = `assets/approved/bases/${k}_0.png`;
+  SKIN.images.base[k] = { width, src, stages: [src], footY: h - 6 };
+}
 Object.assign(SKIN.images.talkBg, APPROVED.images.talkBg);
 // 2026-11-25：大魔王とヴェイルの会話シーン（封印の祠）の背景（ユーザー指定・11462.png・1920×1080）
 if (!SKIN.images.talkBg.shrine) SKIN.images.talkBg.shrine = 'assets/approved/talk/bg_shrine.png';

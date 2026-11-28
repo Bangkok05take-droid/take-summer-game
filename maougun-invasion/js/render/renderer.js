@@ -2,7 +2,7 @@
  * 左：人間軍の拠点 ／ 右：魔王軍の封印の祠。ロジックからは battle（読むだけ）と battle.events（出来事）を受け取る。 */
 import { drawUnit, spriteFor, whenSpriteReady } from './shapes.js';
 import { unitSprite, PIX, FLOATING, BOUNCY } from './pixelart.js';
-import { backdrop, shrineArt, baseArt, BASE_KIND, BG_PIX, PARALLAX } from './backdrop.js';
+import { backdrop, shrineArt, baseArt, BASE_KIND, BASE_BY_CHAPTER, BG_PIX, PARALLAX } from './backdrop.js';
 import { getImage, preload } from './images.js';
 import { SKIN } from '../data/skin.js';
 
@@ -280,9 +280,9 @@ export class Renderer {
   // 人間軍の拠点（ドット絵）。被弾で揺れ、HPが減るとひび・煙・火
   drawBaseArt(b) {
     const ctx = this.ctx; const s = b.base;
-    const kind = BASE_KIND[b.stage.theme] || 'tower';
+    const kind = BASE_BY_CHAPTER[b.stage.chapter] || BASE_KIND[b.stage.theme] || 'tower';
     if (this.drawApproved(SKIN.images.base[kind], s, 'human')) return;
-    const art = baseArt(BASE_KIND[b.stage.theme] || 'tower');
+    const art = baseArt(BASE_KIND[b.stage.theme] || 'tower'); // 章の絵が読めないときは仮のドット絵
     const ratio = s.hp / s.maxHp;
     const hit = this.baseShake && this.baseShake.human > 0 ? Math.sin(this.time * 80) * 2 : 0;
     const bs = SKIN.images.pixelBaseScale || 1; const w = art.w * BG_PIX * bs; const h = art.h * BG_PIX * bs; // 仮のドット絵の建物は大きすぎるので控えめに
@@ -332,7 +332,9 @@ export class Renderer {
     const hit = this.baseShake && this.baseShake[side] > 0 ? Math.sin(this.time * 80) * 2 : 0;
     const foot = (def.footY ?? img.naturalHeight) * k;
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(img, s.x - w / 2 + hit, GROUND_Y + 12 - foot, w, h);
+    // 2026-11-28：横に広い砦の絵は、画面の左はしで切れないように少し右へ寄せる（人間軍の拠点だけ）
+    const left = side === 'human' ? Math.max(s.x - w / 2, -8) : s.x - w / 2;
+    ctx.drawImage(img, left + hit, GROUND_Y + 12 - foot, w, h);
     ctx.imageSmoothingEnabled = false;
     if (!(st[1] && st[2])) this.damageMarks(ctx, s.x, GROUND_Y + 12 - foot, w, foot, ratio, side === 'demon' ? '#c26bff' : '#ff9a3a'); // 壊れ方の絵が無いときだけ
     return true;
