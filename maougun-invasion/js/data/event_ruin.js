@@ -27,10 +27,13 @@ export const RUIN_EVENT = {
   // ③ 特殊戦闘の最中に吹き出しで出す（at：戦闘開始からの秒）。end 秒で魔王軍の敗北
   BATTLE_LINES: [
     { at: 7, who: 'lord', text: 'な、なんじゃこやつは！？' },
-    { at: 12, who: 'aide', text: '大魔王様……現在の我々の戦力では、勝ち目がありません。' },
-    { at: 17, who: 'lord', text: 'ば、馬鹿なぁぁぁ！！' },
+    { at: 17, who: 'aide', text: '大魔王様……現在の我々の戦力では、勝ち目がありません。' }, // 1発目のカミナリスラッシュのあと
+    { at: 27, who: 'lord', text: 'ば、馬鹿なぁぁぁ！！' }, // 2発目の直前
   ],
-  BATTLE_END: 20,
+  // 2026-11-28：オルドの技（カミナリスラッシュ）は14秒・29秒ごろ。2発目で祠が壊れて敗北。BATTLE_END は念のための上限
+  THUNDER_FIRST: 14,
+  THUNDER_EVERY: 15,
+  BATTLE_END: 40,
   AFTER_DEFEAT: [
     { who: 'narr', text: '――魔王軍、敗北。' },
     { who: 'ord', text: 'この程度の力で、世界を支配するつもりか。かなりの力を失ったようだな。。。' },

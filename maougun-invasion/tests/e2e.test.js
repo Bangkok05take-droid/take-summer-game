@@ -334,7 +334,9 @@ try {
     const read6 = async () => { const o = []; for (let i = 0; i < 40 && await p6.locator('#scTalk').isVisible(); i++) { o.push(await p6.locator('#talkText').textContent()); await p6.tap('#talkBox'); await p6.waitForTimeout(25); } return o; };
     const d = await read6();
     const battle = await p6.evaluate(() => window.__game.app.screen === 'battle' && window.__game.app.stageId === 'ex-1');
-    await p6.evaluate(() => { const b = window.__game.battle; for (let i = 0; i < 30 * 21; i++) { window.__game.__tick && 0; b.step(); if (b.t > 0) break; } });
+    // 2026-11-28：オルドの技2発で祠が壊れる（約30秒）ことを、早送りで確かめる
+    const ordRun = await p6.evaluate(() => { const g = window.__game; const b = g.battle; g.clock.paused = true; let half = null; for (let i = 0; i < 30 * 45 && !b.result; i++) { b.step(); g.tickForced(b); if (half === null && b.shrine.hp < b.shrine.maxHp * 0.6) half = { t: b.t, hp: b.shrine.hp / b.shrine.maxHp }; } g.clock.paused = false; return { t: b.t, result: b.result, half }; });
+    check(`壊滅した町（${choice}）：オルドの技1発で祠が約半分、2発目で敗北（30秒前後）`, ordRun.result === 'lose' && ordRun.half && ordRun.half.hp > 0.4 && ordRun.half.t > 10 && ordRun.t > 25 && ordRun.t < 40, JSON.stringify(ordRun));
     await p6.waitForSelector('#scTalk:not([hidden])', { timeout: 30000 });
     const a = await read6();
     await p6.waitForSelector('#ovChoice:not([hidden])', { timeout: 3000 });
