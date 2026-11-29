@@ -503,3 +503,23 @@ body.portrait #rotate { display: flex; }
 .textSize { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 14); font-weight: 800; color: var(--gold2); text-shadow: 0 1px 3px #000; }
 .textSize button { min-width: calc(var(--u) * 46); padding: calc(var(--u) * 5) calc(var(--u) * 10); border-radius: calc(var(--u) * 10); border: calc(var(--u) * 2) solid var(--line); background: rgba(30, 10, 50, .85); color: var(--dim); font-weight: 900; font-size: calc(var(--u) * 14); }
 .textSize button.on { border-color: var(--gold); background: linear-gradient(180deg, #8b5cf6, #5b21b6); color: #fff; }
+
+/* タイトル画面の本番の絵（2026-11-29・ユーザー支給）。ボタンは絵に描かれているので、本物のボタンを透明にして重ねる */
+#scTitle.art { background: #1a0d29 url(../assets/approved/ui/title.jpg) center / 100% 100% no-repeat; }
+#scTitle.art .titleWrap .sub, #scTitle.art .logo, #scTitle.art .note { display: none; }
+#scTitle.art .titleWrap, #scTitle.art .menu { position: static; }
+#scTitle.art #btnContinue, #scTitle.art #btnNew, #scTitle.art #btnReset {
+  position: absolute; margin: 0; padding: 0; min-width: 0; background: transparent; border: 0; box-shadow: none;
+  color: transparent; text-shadow: none; border-radius: calc(var(--u) * 18); overflow: hidden;
+}
+#scTitle.art #btnContinue { left: 35.6%; top: 54.6%; width: 28.8%; height: 12.2%; }
+#scTitle.art #btnNew { left: 35.6%; top: 68.8%; width: 28.8%; height: 12.2%; }
+#scTitle.art #btnReset { left: 39.6%; top: 83.6%; width: 20.6%; height: 7.2%; }
+#scTitle.art #btnContinue:active, #scTitle.art #btnNew:active, #scTitle.art #btnReset:active { background: rgba(255, 255, 255, .18); }
+#scTitle.art #btnContinue:focus-visible, #scTitle.art #btnNew:focus-visible, #scTitle.art #btnReset:focus-visible { outline: calc(var(--u) * 3) solid #ffe08a; }
+/* セーブが無いときは「つづきから」を暗くして押せないように見せる */
+#titleContDim { display: none; position: absolute; left: 35.6%; top: 54.6%; width: 28.8%; height: 12.2%; border-radius: calc(var(--u) * 18); background: rgba(20, 10, 30, .62); pointer-events: none; }
+#scTitle.art.noSave #titleContDim { display: block; }
+/* 全画面・文字の大きさは右下にまとめる */
+#scTitle.art #btnFull { position: absolute; right: calc(var(--u) * 14); top: calc(var(--u) * 12); }
+#scTitle.art .textSize { position: absolute; right: calc(var(--u) * 14); bottom: calc(var(--u) * 12); background: rgba(20, 8, 36, .7); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 12); }

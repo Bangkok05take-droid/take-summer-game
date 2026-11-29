@@ -66,6 +66,7 @@ function toTitle() {
   makeScene('1-1');
   renderer.camX = 0;
   $('btnContinue').hidden = !hasSave();
+  $('scTitle').classList.toggle('noSave', !hasSave()); // 絵の「つづきから」を暗くする
   $('btnNew').textContent = hasSave() ? 'はじめから' : 'はじめる';
   show('scTitle');
 }
