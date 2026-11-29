@@ -244,6 +244,12 @@ try {
   await shot(page, '16_chapter2');
   await page.tap('.chapTab[data-chapter="1"]');
   check('章のタブで第1章に戻れる', (await page.locator('#selChapName').textContent()) === 'はじまりの村を侵略せよ');
+  // 全体マップ（2026-11-29）：第1章を制圧ずみなら 1/10、第1章の札が「制圧」、第2章は「侵略中」
+  await page.tap('#btnWorldMap'); await page.waitForTimeout(400);
+  const wm = await page.evaluate(() => ({ cnt: document.getElementById('worldCount').textContent, got: [...document.querySelectorAll('.worldLabel.got')].length, now: [...document.querySelectorAll('.worldLabel.now')].length, scr: window.__game.app.screen }));
+  check('全体マップ：制圧した国の数と札', wm.scr === 'scWorld' && wm.cnt.includes('1 / 10') && wm.got === 1 && wm.now === 1, JSON.stringify(wm));
+  await page.tap('#btnWorldBack'); await page.waitForTimeout(200);
+  check('全体マップから戻ると、見ていた章のステージ選択', (await page.locator('#selChapName').textContent()) === 'はじまりの村を侵略せよ');
   const again = await sortie('1-2');
   check('2回目の偵察は1行だけ（会話・説明なし）', again.recon.text.startsWith('大魔王様。') && again.recon.enemies === 4);
   check('第1章クリア後：編成は通常6＋幹部1（幹部を加えた状態）・木槌小鬼は控え', again.form.units === 6 && again.form.bosses === 1 && (await page.locator('#formPool .fcard[data-key="mallet"]').count()) === 1, JSON.stringify(again.form));

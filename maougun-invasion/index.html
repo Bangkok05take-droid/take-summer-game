@@ -68,19 +68,28 @@
 
     <!-- ===== 第1章 ステージ選択 ===== -->
     <section id="scSelect" class="screen" hidden>
-      <header class="selHead">
-        <div><p class="eyebrow" id="selChap">第1章</p><h2 id="selChapName">はじまりの村を侵略せよ</h2><div class="chapTabs" id="chapTabs"></div></div>
+      <header class="selTop">
+        <div class="chapBanner"><span class="crest" aria-hidden="true"></span><h2><span id="selChap">第1章</span><span id="selChapName">はじまりの村を侵略せよ</span></h2></div>
         <div class="selInfo">
-          <span class="pill stone">魔界石 <b id="selStones">0</b></span>
-          <span class="pill">大魔王 Lv<b id="selLord">1</b></span>
+          <span class="pill stone gemPill">魔界石 <b id="selStones">0</b></span>
+          <span class="pill lordPill"><span class="crown" aria-hidden="true">♛</span>大魔王 Lv<b id="selLord">1</b></span>
         </div>
       </header>
+      <div class="chapTabs" id="chapTabs"></div>
       <div id="stageMap"></div>
       <footer class="selFoot">
-        <button class="small" id="btnToTitle" type="button">タイトルへ</button>
-        <button class="small" id="btnReplayOpening" type="button">オープニングを見る</button>
-        <button class="big" id="btnUpgrade" type="button">魔王軍を強化</button>
+        <button class="frameBtn" id="btnToTitle" type="button"><span aria-hidden="true">↩</span> タイトルへ</button>
+        <button class="frameBtn" id="btnWorldMap" type="button"><span class="mapIcon" aria-hidden="true">🗺</span> 全体マップを見る</button>
+        <button class="frameBtn main" id="btnUpgrade" type="button"><span class="gemIcon" aria-hidden="true"></span> 魔王軍を強化</button>
       </footer>
+    </section>
+
+    <!-- ===== 全体マップ（2026-11-29）。制圧した章の場所だけ色がつく ===== -->
+    <section id="scWorld" class="screen" hidden>
+      <canvas id="worldMap" width="1672" height="941" aria-label="全体マップ"></canvas>
+      <div id="worldLabels"></div>
+      <header class="worldHead"><h2>全体マップ</h2><p id="worldCount"></p></header>
+      <button class="frameBtn" id="btnWorldBack" type="button">もどる</button>
     </section>
 
     <!-- ===== 偵察報告（ステージ選択 → 偵察 → 編成 → 出撃） ===== -->

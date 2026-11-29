@@ -31,12 +31,13 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   for (const c of ruinDone ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
     const t = document.createElement('button'); t.type = 'button'; t.className = 'chapTab' + (c === ch ? ' on' : '') + (c.special ? ' special' : ''); t.dataset.chapter = c.id;
     const open = c.special || isStageOpen(p, c.stages[0]);
-    t.textContent = c.special ? '特別' : open ? `第${c.id}章` : `第${c.id}章 🔒`; t.disabled = !open;
+    t.innerHTML = c.special ? '特別' : open ? `第${c.id}章` : `第${c.id}章<span class="lock">🔒</span>`; t.disabled = !open;
     if (onChapter) t.addEventListener('click', () => onChapter(c));
     tabs.appendChild(t);
   }
   $('selStones').textContent = p.stones;
   $('selLord').textContent = lordLevel(p);
+  $('scSelect').classList.toggle('many', ch.stages.length >= 4);
   const map = $('stageMap');
   map.innerHTML = '';
   const ns = 'http://www.w3.org/2000/svg';
@@ -66,7 +67,7 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
     const [x, y] = NODE_POS[id];
     b.style.left = x + '%'; b.style.top = y + '%';
     const ruin = p.events && p.events.ruin;
-    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : rec && rec.cleared ? `制圧ずみ　最速 ${fmtTime(rec.bestTime)}` : id === next ? 'つぎの侵略先' : '未解放';
+    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : rec && rec.cleared ? `クリア済み　${fmtTime(rec.bestTime)}` : id === next ? 'つぎの挑戦' : '未解放';
     b.innerHTML = `<span class="id">${id === 'ex-1' ? '特別' : id}</span><span class="nm">${st.name}</span><span class="st">${status}</span>`;
     b.disabled = !open;
     b.setAttribute('aria-label', `${id} ${st.name}（${status}）`);
