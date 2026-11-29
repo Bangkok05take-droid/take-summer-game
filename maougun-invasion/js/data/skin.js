@@ -375,8 +375,8 @@ Object.assign(SKIN.portraits, {
 Object.assign(SKIN.images.stageBg, APPROVED.images.stageBg);
 Object.assign(SKIN.images.base, APPROVED.images.base);
 // 2026-11-28：章ごとの人間軍の砦（ユーザー支給。背景を Claude が切り抜き）。壊れ方の絵は無いので、ひび・煙の演出で表す
-//   第2章 城下町（白背景）・第3章 王国の城（透過）・第4章 港町（市松模様の背景）・第5章 要塞都市（市松模様）・第6章 砂漠（黒）・第7章 聖なる都・第8章 魔法都市・第9章 王都（市松模様）・特殊イベント 壊滅した町（黒背景）
-for (const [k, width, h] of [['town', 230, 535], ['kingdom', 220, 620], ['harbor', 230, 489], ['ruin', 230, 529], ['fortress', 240, 495], ['desert', 230, 485], ['holy', 230, 504], ['magic', 230, 530], ['capital', 300, 353]]) {
+//   第2章 城下町（白背景）・第3章 王国の城（透過）・第4章 港町（市松模様の背景）・第5章 要塞都市（市松模様）・第6章 砂漠（黒）・第7章 聖なる都・第8章 魔法都市・第9章 王都（市松模様）・第10章 天空の聖域（緑背景・背の高い最後の砦）・特殊イベント 壊滅した町（黒背景）
+for (const [k, width, h] of [['town', 230, 535], ['kingdom', 220, 620], ['harbor', 230, 489], ['ruin', 230, 529], ['fortress', 240, 495], ['desert', 230, 485], ['holy', 230, 504], ['magic', 230, 530], ['capital', 420, 353], ['sky', 340, 578]]) {
   const src = `assets/approved/bases/${k}_0.png`;
   SKIN.images.base[k] = { width, src, stages: [src], footY: h - 6 };
 }

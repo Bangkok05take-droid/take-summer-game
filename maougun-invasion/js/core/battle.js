@@ -37,7 +37,8 @@ export class Battle {
     const hw = config.baseHalfWidth;
     const ep = (config && config.enemyPower) || 1; // テストプレイ用の敵の強さ（通常は1）
     const baseHp = Math.max(1, Math.round(stage.baseHp * ep));
-    this.base = { side: 'human', x: 110, hp: baseHp, maxHp: baseHp, halfWidth: hw };
+    // stage.baseHalfWidth：大きな砦の絵の章だけ、当たり判定を門の位置まで広げる（第9章 王都・2026-11-29）
+    this.base = { side: 'human', x: 110, hp: baseHp, maxHp: baseHp, halfWidth: stage.baseHalfWidth || hw };
     this.shrine = { side: 'demon', x: stage.length - 110, hp: stage.shrineHp, maxHp: stage.shrineHp, halfWidth: hw };
 
     const m = mana || stage.mana;
