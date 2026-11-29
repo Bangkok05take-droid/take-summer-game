@@ -165,7 +165,7 @@ export const SKIN = {
       chapter5: { src: 'assets/approved/bg/ch5_fortress.png', scale: 0.95, offsetY: -147, parallax: 0.35, focus: 0.5 }, // 2026-11-25：鉄鋼の要塞都市の本番背景（2172×724・道の上端 y≈552）。4ステージ共通
       chapter6: { src: 'assets/approved/bg/ch6_desert.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：砂漠の古代王国の本番背景（2172×724・道の上端 y≈532）。3ステージ共通
       chapter10: { src: 'assets/approved/bg/ch10_sky.png', scale: 0.95, offsetY: -144, parallax: 0.35, focus: 0.5 }, // 2026-11-25：天空・勇者の聖域の本番背景（2172×724・床の上端 y≈548）。5ステージ共通
-      chapter9: { src: 'assets/approved/bg/ch9_capital.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：人間界の王都の本番背景（2172×724・道の上端 y≈533）。4ステージ共通
+      chapter9: { src: 'assets/approved/bg/ch9_capital.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：人間界の王都の本番背景（2172×724・道の上端 y≈533）。4ステージ共通。2026-11-29：ユーザー支給の新しい絵に差し替え（同じ大きさ・道の高さも同じ）
       chapter8: { src: 'assets/approved/bg/ch8_magic.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：魔法都市の本番背景（2172×724・道の上端 y≈533）。4ステージ共通
       chapter7: { src: 'assets/approved/bg/ch7_holy.png', scale: 0.95, offsetY: -147, parallax: 0.35, focus: 0.5 }, // 2026-11-25：聖なる都の本番背景（2172×724・道の上端 y≈553）。2ステージ共通
       chapter3: { src: 'assets/approved/bg/ch3_castle_v2.png', scale: 1.22, offsetY: -358, parallax: 0.35, focus: 0.5 },
@@ -375,8 +375,8 @@ Object.assign(SKIN.portraits, {
 Object.assign(SKIN.images.stageBg, APPROVED.images.stageBg);
 Object.assign(SKIN.images.base, APPROVED.images.base);
 // 2026-11-28：章ごとの人間軍の砦（ユーザー支給。背景を Claude が切り抜き）。壊れ方の絵は無いので、ひび・煙の演出で表す
-//   第2章 城下町（白背景）・第3章 王国の城（透過）・第4章 港町（市松模様の背景）・第5章 要塞都市（市松模様）・第6章 砂漠（黒）・第7章 聖なる都・第8章 魔法都市（市松模様）・特殊イベント 壊滅した町（黒背景）
-for (const [k, width, h] of [['town', 230, 535], ['kingdom', 220, 620], ['harbor', 230, 489], ['ruin', 230, 529], ['fortress', 240, 495], ['desert', 230, 485], ['holy', 230, 504], ['magic', 230, 530]]) {
+//   第2章 城下町（白背景）・第3章 王国の城（透過）・第4章 港町（市松模様の背景）・第5章 要塞都市（市松模様）・第6章 砂漠（黒）・第7章 聖なる都・第8章 魔法都市・第9章 王都（市松模様）・特殊イベント 壊滅した町（黒背景）
+for (const [k, width, h] of [['town', 230, 535], ['kingdom', 220, 620], ['harbor', 230, 489], ['ruin', 230, 529], ['fortress', 240, 495], ['desert', 230, 485], ['holy', 230, 504], ['magic', 230, 530], ['capital', 300, 353]]) {
   const src = `assets/approved/bases/${k}_0.png`;
   SKIN.images.base[k] = { width, src, stages: [src], footY: h - 6 };
 }
