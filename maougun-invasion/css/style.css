@@ -523,3 +523,5 @@ body.portrait #rotate { display: flex; }
 /* 全画面・文字の大きさは右下にまとめる */
 #scTitle.art #btnFull { position: absolute; right: calc(var(--u) * 14); top: calc(var(--u) * 12); }
 #scTitle.art .textSize { position: absolute; right: calc(var(--u) * 14); bottom: calc(var(--u) * 12); background: rgba(20, 8, 36, .7); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 12); }
+
+.upCol li .ds .up { color: #8ff0a4; font-weight: 800; margin-left: .2em; } /* レベルを上げたあとの数値 */

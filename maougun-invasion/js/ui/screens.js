@@ -197,7 +197,10 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch) {
       const now = resolveUnit(k, p);
       const max = u.level >= MAX_UNIT_LEVEL;
       const cost = levelCostFor(p, k);
-      info.innerHTML = `<div class="nm">${SKIN.names[u.formKey || k] || SKIN.names[k]}　Lv${u.level}</div><div class="ds">HP ${now.hp}・攻撃 ${now.atk}${max ? '' : `　→ 次 HP ${Math.round((ALL_DEMONS[u.formKey] || UNITS[k]).hp * (1 + UNITS[k].growth.hp * u.level))}`}</div>`;
+      // 2026-11-29：レベルを上げたときの HP と攻撃の伸びを「今 → 次」で並べて出す
+      const next = max ? null : resolveUnit(k, { ...p, units: { ...p.units, [k]: { ...u, level: u.level + 1 } } });
+      const up = (a, b) => (next ? `${a}<span class="up">→${b}</span>` : `${a}`);
+      info.innerHTML = `<div class="nm">${SKIN.names[u.formKey || k] || SKIN.names[k]}　Lv${u.level}</div><div class="ds">HP ${up(now.hp, next && next.hp)}・攻撃 ${up(now.atk, next && next.atk)}</div>`;
       // 上位進化（古代の魔力結晶のあと）：進化先ごとのボタン。進化先のデザインが届いていなければ「準備中」
       if (crystalDone(p)) {
         const ev = document.createElement('div'); ev.className = 'evo';
