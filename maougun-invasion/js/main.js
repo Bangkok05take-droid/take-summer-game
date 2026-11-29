@@ -1,5 +1,6 @@
 /* 入口：画面の流れ（タイトル → ステージ選択 → 会話 → 戦闘 → 結果 → 報告・戦利品 → 解放 → ステージ選択）と、
  * 戦闘・時計・描画・操作をつなぐ */
+import { renderWorldMap, preloadWorldMap } from './ui/worldmap.js';
 import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
 import { HUMANS } from './data/humans.js';
@@ -42,7 +43,7 @@ const app = {
   lastResult: null,
 };
 
-const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade'];
+const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scWorld'];
 function show(id) {
   for (const s of SCREENS) $(s).hidden = s !== id;
   $('battleUi').hidden = id !== 'battle';
@@ -158,6 +159,7 @@ function toSelect(ch) {
   const sceneId = show1.stages.includes(id) ? id : show1.stages[0];
   makeScene(sceneId);
   renderer.centerOn(app.scene, app.scene.stage.length / 2);
+  app.lastChapter = show1;
   renderSelect(app.profile, pickStage, show1, (c) => toSelect(c));
   show('scSelect');
   // 3-3 をクリアして戻ったら：特殊イベント「壊滅した町」（1回だけ）
@@ -241,7 +243,9 @@ $('btnEnemyInfo').addEventListener('click', () => { renderEnemyInfo(app.stageId)
 $('btnEnemyClose').addEventListener('click', () => { $('ovEnemy').hidden = true; });
 const speakerKey = (name) => ({ ティウ: 'tiw', モッ: 'mot', ワーン: 'waan', コイ: 'koi' }[name] || name);
 $('btnToTitle').addEventListener('click', toTitle);
-$('btnReplayOpening').addEventListener('click', () => playOpening(toSelect));
+// 全体マップ（2026-11-29。「オープニングを見る」の場所に置きかえ）
+$('btnWorldMap').addEventListener('click', () => { show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount')); });
+$('btnWorldBack').addEventListener('click', () => toSelect(app.lastChapter));
 $('btnUpgrade').addEventListener('click', toUpgrade);
 
 // ---------- 強化 ----------
@@ -612,6 +616,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && app
 document.addEventListener('dblclick', (ev) => ev.preventDefault());
 
 applyUiSkin();
+preloadWorldMap();
 fit();
 toTitle();
 requestAnimationFrame(frame);
