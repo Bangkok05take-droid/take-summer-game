@@ -310,5 +310,5 @@ export function baseArt(kind) {
 }
 
 // 章ごとの砦（2026-11-28）。ここに無い章はステージの theme で決める（BASE_KIND）
-export const BASE_BY_CHAPTER = { 2: 'town', 3: 'kingdom', 4: 'harbor', 5: 'fortress', 6: 'desert', 7: 'holy', 8: 'magic', 9: 'capital', ex: 'ruin' };
+export const BASE_BY_CHAPTER = { 2: 'town', 3: 'kingdom', 4: 'harbor', 5: 'fortress', 6: 'desert', 7: 'holy', 8: 'magic', 9: 'capital', 10: 'sky', ex: 'ruin' };
 export const BASE_KIND = { watch: 'tower', wheat: 'tower', river: 'tower', gate: 'gate', plaza: 'castle', harbor: 'gate', ruin: 'castle', market: 'gate', fortress: 'castle', desert: 'castle', holy: 'castle', magic: 'castle', capital: 'castle', sky: 'castle' };
