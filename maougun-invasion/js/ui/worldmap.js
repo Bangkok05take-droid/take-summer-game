@@ -1,26 +1,28 @@
 // 全体マップ（2026-11-29・ユーザー支給の絵）。
 // 色つきの地図（worldmap_color）と、同じ構図のシルエットの地図（worldmap_dark）を重ねる。
-// 制圧した章（その章の最後のステージをクリア）の場所だけ、ふちをぼかした楕円で色つきの地図を見せる。全部制圧したら全体に色がつく。
+// 制圧した章（その章の最後のステージをクリア）の場所だけ、ふちをぼかした楕円で色つきの地図を見せる。
+// 2026-12-02：地図を新しい絵に差し替え。ゲームクリア（全10章を制圧）後は「魔王軍が世界を侵略した地図」（worldmap_conquered）を出す。
 import { CHAPTERS } from '../data/stages.js';
 import { isStageOpen } from '../data/progress.js';
 
 const COLOR_SRC = 'assets/approved/ui/worldmap_color.jpg';
 const DARK_SRC = 'assets/approved/ui/worldmap_dark.jpg';
-export const MAP_W = 1672;
-export const MAP_H = 941;
+const CONQ_SRC = 'assets/approved/ui/worldmap_conquered.jpg';
+export const MAP_W = 1536;
+export const MAP_H = 864;
 
 // 章ごとの場所（地図の画素。cx, cy：中心、rx, ry：楕円の半径）。地図の絵に合わせて決めた
 export const REGIONS = {
-  1: { cx: 210, cy: 800, rx: 250, ry: 160, label: 'はじまりの村' },
-  2: { cx: 240, cy: 480, rx: 200, ry: 105, label: '城下町' },
-  3: { cx: 180, cy: 250, rx: 175, ry: 125, label: '王国の城' },
-  4: { cx: 580, cy: 585, rx: 240, ry: 115, label: '港町' },
-  5: { cx: 950, cy: 655, rx: 255, ry: 195, label: '要塞都市' },
-  6: { cx: 1420, cy: 565, rx: 275, ry: 200, label: '砂漠の古代遺跡' },
-  7: { cx: 1420, cy: 300, rx: 245, ry: 140, label: '聖なる都' },
-  8: { cx: 690, cy: 245, rx: 185, ry: 125, label: '魔法都市' },
-  9: { cx: 1010, cy: 135, rx: 225, ry: 125, label: '王都' },
-  10: { cx: 1440, cy: 95, rx: 255, ry: 115, label: '天空の聖域' },
+  1: { cx: 170, cy: 665, rx: 200, ry: 125, label: 'はじまりの村' },
+  2: { cx: 190, cy: 450, rx: 185, ry: 95, label: '城下町' },
+  3: { cx: 165, cy: 270, rx: 145, ry: 100, label: '王国の城' },
+  4: { cx: 565, cy: 370, rx: 185, ry: 125, label: '港町' },
+  5: { cx: 820, cy: 615, rx: 265, ry: 170, label: '要塞都市' },
+  6: { cx: 1265, cy: 525, rx: 265, ry: 140, label: '砂漠の古代遺跡' },
+  7: { cx: 1110, cy: 350, rx: 155, ry: 100, label: '聖なる都' },
+  8: { cx: 1300, cy: 265, rx: 165, ry: 110, label: '魔法都市' },
+  9: { cx: 925, cy: 205, rx: 255, ry: 105, label: '王都' },
+  10: { cx: 1210, cy: 70, rx: 235, ry: 85, label: '天空の聖域' },
 };
 
 const cache = {};
@@ -37,8 +39,16 @@ const isOpen = (p, ch) => isStageOpen(p, ch.stages[0]); // いま攻めている
 // canvas に地図を描き、labels に章の名前札を並べる
 export async function renderWorldMap(p, canvas, labels, countEl) {
   const done = CHAPTERS.filter((c) => isConquered(p, c));
-  countEl.textContent = `制圧した国　${done.length} / ${CHAPTERS.length}`;
   labels.innerHTML = '';
+  // ゲームクリア後：魔王軍が侵略した世界の地図（名前札は出さない）
+  if (done.length >= CHAPTERS.length) {
+    countEl.textContent = '世界征服 達成！';
+    const conq = await load(CONQ_SRC);
+    const ctx = canvas.getContext('2d'); canvas.width = MAP_W; canvas.height = MAP_H;
+    if (conq) ctx.drawImage(conq, 0, 0, MAP_W, MAP_H); else { const c = await load(COLOR_SRC); if (c) ctx.drawImage(c, 0, 0, MAP_W, MAP_H); }
+    return;
+  }
+  countEl.textContent = `制圧した国　${done.length} / ${CHAPTERS.length}`;
   for (const c of CHAPTERS) {
     const r = REGIONS[c.id]; if (!r) continue;
     const el = document.createElement('div');
@@ -53,13 +63,12 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
   const ctx = canvas.getContext('2d');
   canvas.width = MAP_W; canvas.height = MAP_H;
   if (!color || !dark) { ctx.fillStyle = '#1a1040'; ctx.fillRect(0, 0, MAP_W, MAP_H); return; }
-  if (done.length >= CHAPTERS.length) { ctx.drawImage(color, 0, 0, MAP_W, MAP_H); return; }
   ctx.drawImage(dark, 0, 0, MAP_W, MAP_H);
   if (!done.length) return;
   // 制圧した場所の形（ぼかした楕円）を作り、その形で色つきの地図を切り抜いて重ねる
   const m = document.createElement('canvas'); m.width = MAP_W; m.height = MAP_H;
   const mc = m.getContext('2d');
-  mc.filter = 'blur(26px)';
+  mc.filter = 'blur(24px)';
   mc.fillStyle = '#fff';
   for (const c of done) { const r = REGIONS[c.id]; mc.beginPath(); mc.ellipse(r.cx, r.cy, r.rx * 0.92, r.ry * 0.92, 0, 0, Math.PI * 2); mc.fill(); }
   mc.filter = 'none';
