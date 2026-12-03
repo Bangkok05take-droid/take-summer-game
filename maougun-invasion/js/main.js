@@ -1,6 +1,5 @@
 /* 入口：画面の流れ（タイトル → ステージ選択 → 会話 → 戦闘 → 結果 → 報告・戦利品 → 解放 → ステージ選択）と、
  * 戦闘・時計・描画・操作をつなぐ */
-import { initSound, playSe, soundSettings, setSound } from './core/sound.js';
 import { renderWorldMap, preloadWorldMap } from './ui/worldmap.js';
 import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
@@ -24,6 +23,7 @@ import { RUIN_EVENT } from './data/event_ruin.js';
 import { SCREEN_TIPS, LOSE_TIPS, SELF_HINT, FORM_GUIDE, UPGRADE_GUIDE } from './data/tutorial.js';
 import { ScreenTutor } from './ui/screenTutor.js';
 import { CHAPTER1, STAGE_ORDER, chapterOf } from './data/stages.js';
+import { sound, battleSounds, installUiSounds } from './core/sound.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -122,11 +122,6 @@ let savedText = 'm';
 try { savedText = localStorage.getItem(TEXT_KEY) || 'm'; } catch { /* 保存できない環境 */ }
 setTextSize(savedText);
 for (const b of document.querySelectorAll('.textSize button')) b.addEventListener('click', () => setTextSize(b.dataset.ts));
-
-// ===== 効果音の ON/OFF（端末に保存） =====
-function drawSoundButtons() { const on = soundSettings().on; for (const b of document.querySelectorAll('.soundSw button')) b.classList.toggle('on', (b.dataset.snd === 'on') === on); }
-for (const b of document.querySelectorAll('.soundSw button')) b.addEventListener('click', () => { setSound({ on: b.dataset.snd === 'on' }); drawSoundButtons(); if (b.dataset.snd === 'on') setTimeout(() => playSe('se_levelup', { vol: 0.6 }), 30); });
-drawSoundButtons();
 
 // ===== 全画面（スマホ横向き） =====
 function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
@@ -231,10 +226,10 @@ function toForm(id) {
   $('formHint').textContent = '';
   const redraw = () => renderFormation(app.profile, id, (key) => {
     const f = normalizeFormation(app.profile);
-    if (f.units.includes(key) || f.bosses.includes(key)) { removeFromFormation(app.profile, key); $('formHint').textContent = ''; }
+    if (f.units.includes(key) || f.bosses.includes(key)) { removeFromFormation(app.profile, key); $('formHint').textContent = ''; sound.play('cancel'); }
     else {
       const r = addToFormation(app.profile, key);
-      if (!r.ok) playSe('se_denied');
+      sound.play(r.ok ? 'tap' : 'denied');
       $('formHint').textContent = r.ok ? '' : r.reason === 'full' ? '枠がいっぱいです。編成の魔物をタップして外してください' : 'この魔物はまだ編成できません';
     }
     save(); redraw();
@@ -257,7 +252,7 @@ $('btnUpgrade').addEventListener('click', toUpgrade);
 
 // ---------- 強化 ----------
 function toUpgrade() {
-  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { playSe('se_levelup'); save(); redraw(); } else playSe('se_denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { playSe('se_levelup'); save(); redraw(); } else playSe('se_denied'); }, (k, t) => { renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { save(); redraw(); } });
+  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); });
   redraw();
   show('scUpgrade');
 }
@@ -269,19 +264,19 @@ const hud = new Hud({
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canSummon(key);
     if (chk.ok) { b.queue({ type: 'summon', key }); tutor.notify('summon', key); }
-    else { hud.deny(key); hud.toast(reasonText(chk, b.config.demonCap)); playSe('se_denied'); }
+    else { hud.deny(key); hud.toast(reasonText(chk, b.config.demonCap)); sound.play('denied'); }
   },
   furnace() {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canUpgradeFurnace();
-    if (chk.ok) { b.queue({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); tutor.notify('furnace'); }
-    else { hud.toast(reasonText(chk)); playSe('se_denied'); }
+    if (chk.ok) { sound.play('tap'); b.queue({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); tutor.notify('furnace'); }
+    else { hud.toast(reasonText(chk)); sound.play('denied'); }
   },
   spell() {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canCastSpell();
-    if (chk.ok) { b.queue({ type: 'spell' }); tutor.notify('spell'); }
-    else { hud.toast(reasonText(chk)); playSe('se_denied'); }
+    if (chk.ok) { sound.play('tap'); b.queue({ type: 'spell' }); tutor.notify('spell'); }
+    else { hud.toast(reasonText(chk)); sound.play('denied'); }
   },
   speed(v) { clock.speed = v; hud.setSpeed(v); },
   pause() { if (app.screen === 'battle' && app.battle && !app.battle.result && !tutor.pausing && !app.forced) setPaused(!clock.paused); },
@@ -380,36 +375,9 @@ $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnRetryP').addEventListener('click', () => startStage(app.stageId));
 $('btnQuit').addEventListener('click', () => { app.battle = null; toSelect(); });
 
-// 効果音（2026-12-03）。重い打撃・祠/拠点の崩壊など、専用の音があればそちらを優先して1回だけ
-const HEAVY = /^(tank|mallet|charger|ord)(_|$)/;
-function battleSound(ev, b) {
-  switch (ev.type) {
-    case 'shot':
-      if (ev.kind === 'arrow') playSe('se_arrow');
-      else if (ev.kind === 'magic' && ev.side === 'demon' && /^area(_|$)/.test(((b.entities.find((x) => x.id === ev.id) || {}).key) || '')) playSe('se_fire'); // 魔法使い（と進化形）の火球
-      else if (ev.kind === 'orb' && ev.side === 'human') playSe('se_magic');
-      else if (ev.kind === 'hammer' && !ev.miss) playSe('se_hit_heavy', { delay: (ev.delay || 0) / Math.max(1, clock.speed) });
-      break;
-    case 'impact': {
-      const e = b.entities.find((x) => x.id === ev.id);
-      if (ev.side === 'demon' && HEAVY.test((e && e.key) || ev.key || '')) playSe('se_hit_heavy');
-      break;
-    }
-    case 'healCast': playSe('se_heal'); break;
-    case 'spell': playSe('se_spell'); break;
-    case 'heroAlarm': playSe('se_boss_appear'); break;
-    case 'end': playSe('se_base_break'); break;
-    default: break;
-  }
-}
-let spellWasReady = false;
-function spellReadySound(b) { // 呪文がたまった瞬間に1回
-  const ready = b.spellCharge >= b.config.spell.charge;
-  if (ready && !spellWasReady && b.t > 0.5) playSe('se_spell_charge');
-  spellWasReady = ready;
-}
+const frameEvents = []; // 1フレーム分の戦闘イベント（効果音をまとめて決める）
 function onBattleEvent(ev) {
-  if (app.screen === 'battle' && app.battle) battleSound(ev, app.battle);
+  frameEvents.push(ev);
   if (ev.type === 'denied') hud.deny(ev.key);
   if (ev.type === 'heroAlarm' && app.stageId === '1-5' && STORY.heroLines && STORY.heroLines[ev.who]) { // 旧 1-5 用の一言（最終決戦では出さない）
     const l = STORY.heroLines[ev.who];
@@ -445,7 +413,7 @@ function showResult() {
   }
   tutor.stop();
   renderRewards(app.stageId, res, win, app.profile);
-  if (res.stones > 0) playSe('se_coin', { delay: 0.6 });
+  if (res.stones > 0) sound.play('coin', { delay: 0.7 }); // 魔界石を受け取った音（崩れる音のあと）
   $('resStats').innerHTML = [
     ['時間', `${Math.floor(t / 60)}分${String(t % 60).padStart(2, '0')}秒`],
     ['召喚した魔物', b.stats.summoned + ' 体'],
@@ -533,7 +501,7 @@ function playMovie(src, done) {
   const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
 }
 $('btnFinalNext').addEventListener('click', () => { $('ovFinal').hidden = true; const f = app.afterFinal; app.afterFinal = null; if (f) f(); });
-$('btnEvoYes').addEventListener('click', () => { const e = app.evolving; $('ovEvolve').hidden = true; app.evolving = null; if (e && tryEvolve(app.profile, e.k, e.t).ok) { playSe('se_levelup'); save(); e.redraw(); } });
+$('btnEvoYes').addEventListener('click', () => { const e = app.evolving; $('ovEvolve').hidden = true; app.evolving = null; if (e && tryEvolve(app.profile, e.k, e.t).ok) { sound.play('levelup'); save(); e.redraw(); } else sound.play('denied'); });
 $('btnEvoNo').addEventListener('click', () => { $('ovEvolve').hidden = true; app.evolving = null; });
 $('btnFeatNext').addEventListener('click', () => { $('ovFeature').hidden = true; const f = app.afterFeature; app.afterFeature = null; if (f) f(); });
 // 解放した仲間を1体ずつ見せる（複数のときは順に）
@@ -624,8 +592,10 @@ function frame(now) {
     }
     if (keysDown.has('ArrowLeft')) { renderer.camX -= 700 * dt; renderer.clampCam(b); }
     if (keysDown.has('ArrowRight')) { renderer.camX += 700 * dt; renderer.clampCam(b); }
-    if (app.screen === 'battle') { tutor.tick(b, now); tickForced(b); spellReadySound(b); }
+    if (app.screen === 'battle') { tutor.tick(b, now); tickForced(b); }
     renderer.consume(b, onBattleEvent);
+    if (app.screen === 'battle') battleSounds(frameEvents, b);
+    frameEvents.length = 0;
     renderer.render(b, clock.paused || b.result ? 1 : clock.alpha(), clock.paused ? 0 : dt * clock.speed);
     hud.update(b);
     if (b.result && !app.resultShown) showResult();
@@ -644,7 +614,7 @@ function enemyPower() { try { const q = new URLSearchParams(location.search); if
 startPointer();
 if (enemyPower() !== 1) { const t = document.createElement('div'); t.id = 'testBadge'; t.textContent = `テスト中：敵の強さ ${Math.round(enemyPower() * 100)}%`; document.body.appendChild(t); }
 window.__game = {
-  app, clock, renderer, talk, SKIN,
+  app, clock, renderer, talk, SKIN, sound,
   get battle() { return app.battle; },
   startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced,
 };
@@ -653,8 +623,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && app
 document.addEventListener('dblclick', (ev) => ev.preventDefault());
 
 applyUiSkin();
+installUiSounds($('game'));
 preloadWorldMap();
-initSound();
 fit();
 toTitle();
 requestAnimationFrame(frame);

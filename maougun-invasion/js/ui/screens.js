@@ -1,6 +1,6 @@
 /* 戦闘以外の画面：ステージ選択・会話・戦利品・ユニット解放・強化 */
 import { SKIN } from '../data/skin.js';
-import { playSe } from '../core/sound.js';
+import { sound } from '../core/sound.js';
 import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
 import { UNITS, BOSSES, UNIT_ORDER, BOSS_ORDER, ATTACK_TYPES, EVOLUTIONS, ALL_DEMONS } from '../data/units.js';
 import { HUMANS } from '../data/humans.js';
@@ -141,7 +141,7 @@ export class TalkPlayer {
   }
   next() {
     if (!this.active) return;
-    playSe('se_talk');
+    sound.play('talk');
     this.i++;
     if (this.i >= this.lines.length) this.finish(); else this.show();
   }
