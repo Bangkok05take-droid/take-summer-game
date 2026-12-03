@@ -65,12 +65,23 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
   if (!color || !dark) { ctx.fillStyle = '#1a1040'; ctx.fillRect(0, 0, MAP_W, MAP_H); return; }
   ctx.drawImage(dark, 0, 0, MAP_W, MAP_H);
   if (!done.length) return;
-  // 制圧した場所の形（ぼかした楕円）を作り、その形で色つきの地図を切り抜いて重ねる
+  // 2026-12-03：都市のまわりの土地にも色がつくように、地図全体を章ごとの「なわばり」に分ける。
+  //   各点を、いちばん近い章（楕円の大きさで割った距離）のものとし、制圧した章のなわばりを白く塗ってから、ぼかしてふちをなじませる
   const m = document.createElement('canvas'); m.width = MAP_W; m.height = MAP_H;
   const mc = m.getContext('2d');
-  mc.filter = 'blur(24px)';
-  mc.fillStyle = '#fff';
-  for (const c of done) { const r = REGIONS[c.id]; mc.beginPath(); mc.ellipse(r.cx, r.cy, r.rx * 0.92, r.ry * 0.92, 0, 0, Math.PI * 2); mc.fill(); }
+  const G = 8; const gw = Math.ceil(MAP_W / G); const gh = Math.ceil(MAP_H / G);
+  const small = document.createElement('canvas'); small.width = gw; small.height = gh;
+  const sc = small.getContext('2d'); const img = sc.createImageData(gw, gh);
+  const ids = Object.keys(REGIONS).map(Number); const got = new Set(done.map((c) => c.id));
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const x = gx * G + G / 2; const y = gy * G + G / 2; let best = Infinity; let who = 0;
+    for (const id of ids) { const r = REGIONS[id]; const d = ((x - r.cx) / r.rx) ** 2 + ((y - r.cy) / r.ry) ** 2; if (d < best) { best = d; who = id; } }
+    if (got.has(who)) { const k = (gy * gw + gx) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = img.data[k + 3] = 255; }
+  }
+  sc.putImageData(img, 0, 0);
+  mc.filter = 'blur(18px)';
+  mc.imageSmoothingEnabled = true;
+  mc.drawImage(small, 0, 0, MAP_W, MAP_H);
   mc.filter = 'none';
   mc.globalCompositeOperation = 'source-in';
   mc.drawImage(color, 0, 0, MAP_W, MAP_H);
