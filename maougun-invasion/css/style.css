@@ -604,3 +604,7 @@ body.portrait #rotate { display: flex; }
 .worldHead h2 { margin: 0; font-size: calc(var(--u) * 20); color: #fff3d0; }
 .worldHead p { margin: 0; font-size: calc(var(--u) * 13); color: #ffe08a; font-weight: 800; }
 #btnWorldBack { position: absolute; right: calc(var(--u) * 16); bottom: calc(var(--u) * 14); }
+
+/* 効果音の ON/OFF（2026-12-03） */
+#scTitle.art .soundSw { bottom: calc(var(--u) * 58); }
+#ovPause .soundSw { margin-top: calc(var(--u) * 6); }
