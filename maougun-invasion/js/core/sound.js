@@ -1,75 +1,215 @@
-// 効果音（2026-12-03）。Web Audio で鳴らす。
-// - 素材は assets/approved/se/ に置き、SE_FILES に名前を足すだけで使えるようになる（届いていない音は鳴らさないだけ）
-// - スマホは最初に画面に触れるまで音が出せないので、最初のタップで音の仕組みを起こす
-// - 同じ音の連打は間引く（乱戦で音が重なりすぎないように）
-// - 音量（0〜1）と ON/OFF は端末に保存（セーブとは別）
-export const SE_FILES = [
-  // 第2弾（2026-12-03 受領）
-  'se_hit_heavy', 'se_arrow', 'se_fire', 'se_magic', 'se_heal', 'se_spell_charge', 'se_spell',
-  'se_base_break', 'se_boss_appear', 'se_denied', 'se_talk', 'se_levelup', 'se_coin',
-  // 第1弾（未着。届いたらここに足す）：se_tap, se_cancel, se_summon, se_hit_light, se_hit_slash, se_down_demon, se_down_human, se_base_hit
-];
-const DIR = 'assets/approved/se/';
-// 音ごとの音量（全体の音量に掛ける）と、間引きの間隔（秒）
-const TUNE = {
-  se_talk: { vol: 0.4, gap: 0.05 },
-  se_arrow: { vol: 0.5, gap: 0.2 },
-  se_fire: { vol: 0.55, gap: 0.2 },
-  se_magic: { vol: 0.5, gap: 0.2 },
-  se_hit_heavy: { vol: 0.7, gap: 0.12 },
-  se_heal: { vol: 0.6, gap: 0.5 },
-  se_denied: { vol: 0.6, gap: 0.25 },
-  se_base_hit: { vol: 0.6, gap: 0.2 },
+/* 音（2026-12-03）：効果音（SE）と BGM を別々の音量で鳴らす。
+ *
+ * - 効果音は Web Audio で鳴らす（重ねて鳴らしても遅れない・音量を細かく調整できる）。
+ * - 音源は assets/se/ の MP3。届いていない音・読み込めなかった音は「鳴らさない」だけで、ゲームはふつうに動く。
+ * - スマホのブラウザは、最初のタップまで音を出せない。最初のタップ（タイトル画面）で音を有効にする（unlock）。
+ * - 音量（全体・BGM・効果音）は端末に保存する（セーブとは別）。
+ * - 連打・乱戦で音が大きくなりすぎないよう、同じ音は「間隔」と「同時に鳴る数」を制限し、最後にリミッターを通す。
+ */
+
+// 鳴らす音の一覧。gain：音源ごとの基準音量（0〜1。音源の大きさの差をそろえ、操作音は控えめに）
+//   gap：同じ音を次に鳴らせるまでの最短秒数／voices：同じ音が同時に鳴る最大数
+export const SE = {
+  tap:        { src: 'assets/se/se_tap.mp3',        gain: 0.26, gap: 0.05, voices: 2 },
+  cancel:     { src: 'assets/se/se_cancel.mp3',     gain: 0.34, gap: 0.08, voices: 1 },
+  summon:     { src: 'assets/se/se_summon.mp3',     gain: 0.55, gap: 0.10, voices: 3 },
+  hit_light:  { src: 'assets/se/se_hit_light.mp3',  gain: 0.26, gap: 0.07, voices: 3 },
+  hit_slash:  { src: 'assets/se/se_hit_slash.mp3',  gain: 0.62, gap: 0.08, voices: 3 },
+  down_demon: { src: 'assets/se/se_down_demon.mp3', gain: 0.55, gap: 0.10, voices: 3 },
+  down_human: { src: 'assets/se/se_down_human.mp3', gain: 0.30, gap: 0.09, voices: 3 },
+  base_hit:   { src: 'assets/se/se_base_hit.mp3',   gain: 0.34, gap: 0.16, voices: 2 },
+  // 第2弾（2026-12-03）
+  hit_heavy:    { src: 'assets/se/se_hit_heavy.mp3',    gain: 0.55, gap: 0.12, voices: 2 },
+  arrow:        { src: 'assets/se/se_arrow.mp3',        gain: 0.32, gap: 0.20, voices: 2 },
+  fire:         { src: 'assets/se/se_fire.mp3',         gain: 0.36, gap: 0.20, voices: 2 },
+  magic:        { src: 'assets/se/se_magic.mp3',        gain: 0.32, gap: 0.20, voices: 2 },
+  heal:         { src: 'assets/se/se_heal.mp3',         gain: 0.40, gap: 0.50, voices: 1 },
+  spell_charge: { src: 'assets/se/se_spell_charge.mp3', gain: 0.50, gap: 1.00, voices: 1 },
+  spell:        { src: 'assets/se/se_spell.mp3',        gain: 0.70, gap: 1.00, voices: 1 },
+  base_break:   { src: 'assets/se/se_base_break.mp3',   gain: 0.75, gap: 1.00, voices: 1 },
+  boss_appear:  { src: 'assets/se/se_boss_appear.mp3',  gain: 0.70, gap: 1.00, voices: 1 },
+  denied:       { src: 'assets/se/se_denied.mp3',       gain: 0.36, gap: 0.25, voices: 1 },
+  talk:         { src: 'assets/se/se_talk.mp3',         gain: 0.22, gap: 0.05, voices: 2 },
+  levelup:      { src: 'assets/se/se_levelup.mp3',      gain: 0.50, gap: 0.15, voices: 2 },
+  coin:         { src: 'assets/se/se_coin.mp3',         gain: 0.50, gap: 0.50, voices: 1 },
 };
-const KEY = 'maougunInvasion.sound';
 
-let ctx = null; let master = null;
-const buffers = {}; const last = {};
-let settings = { on: true, vol: 0.8 };
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) settings = { ...settings, ...s }; } catch { /* 保存できない環境 */ }
+const VOL_KEY = 'maougunInvasion.volume';
+const DEFAULT_VOL = { bgm: 0.6, se: 0.8 };
 
-function ensure() {
-  if (ctx) return ctx;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  ctx = new AC();
-  master = ctx.createGain(); master.gain.value = settings.on ? settings.vol : 0; master.connect(ctx.destination);
-  for (const n of SE_FILES) load(n);
-  return ctx;
-}
-function load(name) {
-  if (buffers[name] !== undefined) return;
-  buffers[name] = null;
-  fetch(DIR + name + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-    .then((a) => new Promise((ok, ng) => ctx.decodeAudioData(a, ok, ng)))
-    .then((b) => { buffers[name] = b; })
-    .catch(() => { buffers[name] = false; }); // 未着・読めない音は鳴らさない
-}
-// 最初の操作で音の仕組みを起こす（スマホの決まり）
-export function initSound() {
-  const wake = () => { const c = ensure(); if (c && c.state === 'suspended') c.resume(); };
-  for (const t of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(t, wake, { capture: true, passive: true });
-}
-export function hasSe(name) { return !!buffers[name]; }
+class Sound {
+  constructor() {
+    this.ctx = null;
+    this.buffers = {};   // 名前 → AudioBuffer（読み込めたものだけ）
+    this.failed = {};    // 読み込めなかった音（未着など）
+    this.last = {};      // 名前 → 最後に鳴らした時刻
+    this.playing = {};   // 名前 → 鳴っている数
+    this.unlocked = false;
+    this.vol = { ...DEFAULT_VOL };
+    try { const v = JSON.parse(localStorage.getItem(VOL_KEY) || 'null'); if (v) for (const k of ['bgm', 'se']) if (typeof v[k] === 'number') this.vol[k] = Math.max(0, Math.min(1, v[k])); } catch { /* 保存できない環境 */ }
+    this.bgmEl = null; this.bgmSrc = null;
+  }
 
-// 鳴らす。opts.vol：この回だけの音量、opts.delay：何秒後に鳴らすか
-export function playSe(name, opts = {}) {
-  if (!settings.on || !ctx || ctx.state !== 'running') return false;
-  const buf = buffers[name]; if (!buf) return false;
-  const t = TUNE[name] || {};
-  const now = ctx.currentTime + (opts.delay || 0);
-  if (last[name] != null && now - last[name] < (t.gap ?? 0.06)) return false;
-  last[name] = now;
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const g = ctx.createGain(); g.gain.value = (t.vol ?? 0.8) * (opts.vol ?? 1);
-  src.connect(g); g.connect(master); src.start(now);
-  if (window.__seLog) window.__seLog.push(name); // テスト用の記録
-  return true;
+  // 最初のタップで呼ぶ。AudioContext を作り（または再開し）、音源を読み込む
+  unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!this.ctx) {
+        this.ctx = new AC();
+        // 効果音 → 音量 → リミッター → スピーカー
+        this.seGain = this.ctx.createGain(); this.seGain.gain.value = this.vol.se;
+        this.limiter = this.ctx.createDynamicsCompressor();
+        const L = this.limiter; L.threshold.value = -10; L.knee.value = 6; L.ratio.value = 12; L.attack.value = 0.003; L.release.value = 0.15;
+        this.seGain.connect(L); L.connect(this.ctx.destination);
+        this.loadAll();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (!this.unlocked) { // iOS：無音を1回鳴らして出力を開く
+        const b = this.ctx.createBuffer(1, 1, 22050); const s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+        this.unlocked = true;
+      }
+      if (this.bgmEl && this.bgmEl.paused && this.bgmSrc) this.bgmEl.play().catch(() => {});
+    } catch { /* 音が使えない環境：何もしない */ }
+  }
+
+  loadAll() {
+    for (const [name, d] of Object.entries(SE)) {
+      fetch(d.src)
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((ab) => new Promise((ok, ng) => { const p = this.ctx.decodeAudioData(ab, ok, ng); if (p && p.catch) p.catch(ng); }))
+        .then((buf) => { this.buffers[name] = buf; })
+        .catch(() => { this.failed[name] = true; }); // 未着：鳴らさないだけ
+    }
+  }
+
+  // 効果音を鳴らす。届いていない・音を有効にする前・音量0なら何もしない
+  play(name, opts = {}) {
+    const d = SE[name]; const buf = this.buffers[name];
+    if (!d || !buf || !this.ctx || this.ctx.state !== 'running' || this.vol.se <= 0) return false;
+    const now = this.ctx.currentTime + (opts.delay || 0); // delay：何秒後に鳴らすか
+    if (now - (this.last[name] ?? -9) < d.gap) return false;           // 続けて鳴らしすぎない
+    if ((this.playing[name] || 0) >= d.voices) return false;           // 同時に鳴る数の上限
+    this.last[name] = now;
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = d.gain * (opts.gain ?? 1);
+    src.connect(g); g.connect(this.seGain);
+    this.playing[name] = (this.playing[name] || 0) + 1;
+    src.onended = () => { this.playing[name] = Math.max(0, (this.playing[name] || 1) - 1); try { g.disconnect(); } catch { /* */ } };
+    src.start(now);
+    if (window.__seLog) window.__seLog.push(name); // テスト用の記録
+    return true;
+  }
+
+  // BGM（今はまだ曲がない。曲が届いたら src を渡して呼ぶ）。ループ再生・BGM の音量で鳴らす
+  playBgm(src) {
+    if (this.bgmSrc === src) return;
+    this.stopBgm();
+    if (!src) return;
+    this.bgmSrc = src;
+    const el = new Audio(src); el.loop = true; el.volume = this.vol.bgm; el.preload = 'auto';
+    el.onerror = () => { if (this.bgmEl === el) { this.bgmEl = null; this.bgmSrc = null; } }; // 未着：鳴らさないだけ
+    this.bgmEl = el;
+    if (this.unlocked) el.play().catch(() => {});
+  }
+  stopBgm() { if (this.bgmEl) { try { this.bgmEl.pause(); } catch { /* */ } } this.bgmEl = null; this.bgmSrc = null; }
+
+  setVolume(kind, v) {
+    v = Math.max(0, Math.min(1, Number(v) || 0));
+    this.vol[kind] = v;
+    if (kind === 'se' && this.seGain) this.seGain.gain.value = v;
+    if (kind === 'bgm' && this.bgmEl) this.bgmEl.volume = v;
+    try { localStorage.setItem(VOL_KEY, JSON.stringify(this.vol)); } catch { /* 保存できない環境 */ }
+  }
+
+  // 画面が隠れたら止め、戻ったら再開（スマホでバックグラウンドから戻ったとき）
+  suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); if (this.bgmEl) this.bgmEl.pause(); }
+  resume() { if (this.ctx && this.unlocked && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); if (this.bgmEl && this.unlocked) this.bgmEl.play().catch(() => {}); }
 }
 
-export function soundSettings() { return { ...settings }; }
-export function setSound(next) {
-  settings = { ...settings, ...next };
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* 保存できない環境 */ }
-  if (master) master.gain.value = settings.on ? settings.vol : 0;
+export const sound = new Sound();
+
+/* ---------- 戦闘の効果音：どの命中にどの音か ---------- */
+// 剣で斬る者（魔王軍の闇の騎士系・竜人オルド／人間軍の剣を持つ兵・勇者）
+const SWORD = new Set([
+  'vanguard', 'vanguard_2', 'vanguard_3a', 'vanguard_3b', 'ord',
+  'swordsman', 'knight_commander', 'captain', 'knight', 'king', 'harbor_captain', 'naval_soldier', 'paladin', 'holy_captain',
+  'ancient_soldier', 'magic_knight', 'royal_guard', 'supreme_commander', 'celestial_knight', 'yanai', 'take',
+]);
+// 小型の魔物で、殴る・体当たりする者（グミ系・こうもり系）
+const LIGHT = new Set(['mass', 'mass_2', 'mass_3a', 'mass_3b', 'fast', 'fast_2', 'fast_3a', 'fast_3b']);
+// 重い攻撃（岩男系・木槌小鬼系・ワニ将軍）。キーは基本形（進化しても同じ）（第2弾・2026-12-03）
+const HEAVY = new Set(['tank', 'mallet', 'charger']);
+let spellWasReady = false;
+
+/* 1フレーム分の戦闘イベントから、鳴らす音を決める。
+ * - 同じ攻撃で「斬撃」と「拠点命中」が重なるときは、拠点命中だけを1回
+ * - 同じフレームの同じ音は1回だけ（範囲攻撃・まとめて倒れたときに音が積み重ならない）
+ * - 召喚に成功した魔物の出現だけ召喚音（ステージが出す魔物・人間兵の出現では鳴らさない） */
+export function battleSounds(events, battle) {
+  const want = new Set();
+  const baseBy = new Set(); // 拠点・祠に当てた攻撃者
+  const ended = events.some((ev) => ev.type === 'end');
+  for (const ev of events) if (ev.type === 'baseHit') { if (!ended) want.add('base_hit'); if (ev.src != null) baseBy.add(ev.src); } // 最後の一撃は崩れる音を優先
+  if (ended) want.add('base_break');
+  const ent = (id) => battle && battle.entities.find((e) => e.id === id);
+  // 魔王の呪文がたまった瞬間に1回
+  if (battle && battle.config && battle.config.spell) {
+    const ready = battle.spellCharge >= battle.config.spell.charge;
+    if (ready && !spellWasReady && battle.t > 0.5) want.add('spell_charge');
+    spellWasReady = ready;
+  }
+  const keyOf = (ev) => ev.srcKey || (battle && battle.entities.find((e) => e.id === ev.src) || {}).key;
+  for (const ev of events) {
+    if (ev.type === 'spawn' && ev.summoned) want.add('summon');
+    else if (ev.type === 'death') want.add(ev.side === 'demon' ? 'down_demon' : 'down_human');
+    else if (ev.type === 'shot') {
+      const k = (ent(ev.id) || {}).key;
+      if (ev.kind === 'arrow') want.add('arrow');
+      else if (ev.kind === 'magic' && k === 'area') want.add('fire');
+      else if (ev.kind === 'orb' && ev.side === 'human') want.add('magic');
+    }
+    else if (ev.type === 'healCast') want.add('heal');
+    else if (ev.type === 'spell') want.add('spell');
+    else if (ev.type === 'heroAlarm') want.add('boss_appear');
+    else if (ev.type === 'denied') want.add('denied');
+    else if (ev.type === 'hit' && !ev.poison && !ev.thorns && ev.src != null && !baseBy.has(ev.src)) {
+      const k = keyOf(ev);
+      if (ev.srcSide === 'demon' && HEAVY.has(k)) want.add('hit_heavy'); // 重い打撃を優先
+      else if (SWORD.has(k)) want.add('hit_slash');
+      else if (LIGHT.has(k) && ev.srcSide === 'demon') want.add('hit_light');
+    }
+  }
+  // 倒れる音が鳴るフレームは、同じ命中の打撃音を控えめに（倒れる音を聞かせる）
+  if (want.has('hit_heavy')) want.delete('hit_light');
+  for (const n of want) sound.play(n, (n === 'hit_light' || n === 'hit_slash') && (want.has('down_demon') || want.has('down_human')) ? { gain: 0.6 } : {});
+}
+
+/* ---------- 画面の操作音 ---------- */
+// もどる・キャンセルのボタン（それ以外のボタンは決定音）
+const CANCEL_IDS = new Set(['btnReconBack', 'btnFormBack', 'btnWorldBack', 'btnUpBack', 'btnToTitle', 'btnEnemyClose', 'btnResetNo', 'btnEvoNo', 'btnQuit', 'btnBackSelect']);
+// 音を自分で決めるボタン（戦闘の召喚・魔力炉・呪文は成功したときだけ、編成のカードは入れる／外すで変える）
+const SELF_HANDLED = (b) => b.closest('#slots') || b.id === 'btnFurnace' || b.id === 'btnSpell' || b.classList.contains('fcard') || b.closest('.volume') || b.closest('#upUnits, #upGlobal') || b.id === 'btnEvoYes'; // 強化・進化は成功でレベルアップ音（第2弾）
+
+export function installUiSounds(root) {
+  // 最初のタップで音を有効にする（スマホ。タイトル画面の最初のタップ）
+  const unlock = () => sound.unlock();
+  for (const t of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(t, unlock, { capture: true, passive: true });
+  // 決定・キャンセル：ボタンの click が成立したとき（押せないボタンは click が起きないので鳴らない）
+  root.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled || SELF_HANDLED(b)) return;
+    sound.unlock();
+    sound.play(CANCEL_IDS.has(b.id) ? 'cancel' : 'tap');
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sound.suspend(); else sound.resume(); });
+  // 音量のスライダー（タイトル・一時停止。data-vol="bgm" / "se"）
+  for (const r of document.querySelectorAll('.volume input[data-vol]')) {
+    r.value = Math.round(sound.vol[r.dataset.vol] * 100);
+    r.addEventListener('input', () => {
+      sound.setVolume(r.dataset.vol, r.value / 100);
+      for (const o of document.querySelectorAll(`.volume input[data-vol="${r.dataset.vol}"]`)) if (o !== r) o.value = r.value;
+    });
+    r.addEventListener('change', () => { if (r.dataset.vol === 'se') { sound.unlock(); sound.play('tap'); } }); // 効果音の大きさを試し聞き
+  }
 }

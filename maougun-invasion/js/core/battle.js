@@ -162,6 +162,7 @@ export class Battle {
       this.stats.manaSpent += d.cost;
       if (!d.unique) this.cooldowns[c.key] = d.cooldown; // 幹部は撃破されたときから数える
       this.spawn('demon', d, this.spawnX('demon'));
+      this.events[this.events.length - 1].summoned = true; // 召喚に成功した出現（効果音用）
       this.stats.summoned++;
     } else if (c.type === 'furnace') {
       const chk = this.canUpgradeFurnace();
@@ -581,11 +582,11 @@ export class Battle {
     }
   }
 
-  damageBase(b, dmg) {
+  damageBase(b, dmg, src) {
     if (b.hp <= 0) return;
     b.hp = Math.max(0, b.hp - dmg);
     if (b.side === 'demon' && this.stage.noLose) b.hp = Math.max(1, b.hp); // 負けないステージ（チュートリアル）：祠は壊れない
-    this.events.push({ type: 'baseHit', side: b.side, dmg, x: b.x });
+    this.events.push({ type: 'baseHit', side: b.side, dmg, x: b.x, src: src ? src.id : null }); // src：当てた者（効果音用）
   }
 
   poisonTick(o, dmg) {
@@ -616,7 +617,7 @@ export class Battle {
       if (o.def.thorns && o.side !== src.side) { const near = (sd.range || 0) <= 60; const back = Math.round(dmg * (near ? o.def.thorns.melee : o.def.thorns.ranged)); if (back > 0) { src.hp -= back; this.events.push({ type: 'hit', id: src.id, x: src.x, dmg: back, side: src.side, lane: src.lane, thorns: true }); if (src.hp <= 0) this.kill(src); } }
     }
     o.flash = 0.12;
-    this.events.push({ type: 'hit', id: o.id, x: o.x, dmg, side: o.side, lane: o.lane });
+    this.events.push({ type: 'hit', id: o.id, x: o.x, dmg, side: o.side, lane: o.lane, src: src ? src.id : null, srcKey: src ? src.key : null, srcSide: src ? src.side : null }); // src：当てた者（効果音用）
     if (o.hp <= 0) { this.kill(o); return; }
     const per = o.maxHp / o.def.kb;
     const crossed = Math.floor((o.maxHp - o.hp) / per);
