@@ -45,7 +45,10 @@ const app = {
 };
 
 const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scWorld'];
+// 画面ごとの BGM（2026-12-04）。届いた曲だけここに足す。載っていない画面では BGM を止める
+const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3' };
 function show(id) {
+  sound.playBgm(BGM_FOR[id] || null);
   for (const s of SCREENS) $(s).hidden = s !== id;
   $('battleUi').hidden = id !== 'battle';
   $('ovPause').hidden = true;
