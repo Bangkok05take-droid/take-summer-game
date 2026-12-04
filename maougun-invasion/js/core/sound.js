@@ -105,6 +105,7 @@ class Sound {
   // BGM（今はまだ曲がない。曲が届いたら src を渡して呼ぶ）。ループ再生・BGM の音量で鳴らす
   playBgm(src) {
     if (this.bgmSrc === src) return;
+    this.stopJingle(); // 新しい曲が始まるときは、鳴っているジングルを止める
     this.stopBgm();
     if (!src) return;
     this.bgmSrc = src;
@@ -113,6 +114,16 @@ class Sound {
     this.bgmEl = el;
     if (this.unlocked) el.play().catch(() => {});
   }
+  // ジングル（勝利など・ループなし。2026-12-04）。BGM を止めて1回だけ鳴らす。音量は BGM と同じ
+  playJingle(src) {
+    this.stopBgm(); this.stopJingle();
+    const el = new Audio(src); el.volume = this.vol.bgm; el.preload = 'auto';
+    el.onended = () => { if (this.jingleEl === el) this.jingleEl = null; };
+    el.onerror = el.onended; // 未着：鳴らさないだけ
+    this.jingleEl = el;
+    if (this.unlocked) el.play().catch(() => {});
+  }
+  stopJingle() { if (this.jingleEl) { try { this.jingleEl.pause(); } catch { /* */ } } this.jingleEl = null; }
   stopBgm() { if (this.bgmEl) { try { this.bgmEl.pause(); } catch { /* */ } } this.bgmEl = null; this.bgmSrc = null; }
 
   setVolume(kind, v) {
