@@ -30,7 +30,8 @@ export const SE = {
   boss_appear:  { src: 'assets/se/se_boss_appear.mp3',  gain: 0.70, gap: 1.00, voices: 1 },
   denied:       { src: 'assets/se/se_denied.mp3',       gain: 0.36, gap: 0.25, voices: 1 },
   talk:         { src: 'assets/se/se_talk.mp3',         gain: 0.22, gap: 0.05, voices: 2 },
-  levelup:      { src: 'assets/se/se_levelup.mp3',      gain: 0.50, gap: 0.15, voices: 2 },
+  levelup:      { src: 'assets/se/se_levelup.mp3',      gain: 0.55, gap: 0.15, voices: 2 }, // 魔物のレベル上げ・進化（2026-12-04：「オウ！」に差し替え）
+  lord_up:      { src: 'assets/se/se_lord_up.mp3',      gain: 0.55, gap: 0.15, voices: 2 }, // 大魔王の力の強化（2026-12-04：「イェーイ！」）
   coin:         { src: 'assets/se/se_coin.mp3',         gain: 0.50, gap: 0.50, voices: 1 },
 };
 
