@@ -46,7 +46,8 @@ const app = {
 
 const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scWorld'];
 // 画面ごとの BGM（2026-12-04）。届いた曲だけここに足す。載っていない画面では BGM を止める
-const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3' };
+const MENU_BGM = 'assets/bgm/bgm_menu.mp3'; // 作戦会議（2026-12-04）。画面を移っても同じ曲なら続きから流れる
+const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM };
 function show(id) {
   sound.playBgm(BGM_FOR[id] || null);
   for (const s of SCREENS) $(s).hidden = s !== id;
