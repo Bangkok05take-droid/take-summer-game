@@ -252,7 +252,7 @@ $('btnUpgrade').addEventListener('click', toUpgrade);
 
 // ---------- 強化 ----------
 function toUpgrade() {
-  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); });
+  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('lord_up'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); });
   redraw();
   show('scUpgrade');
 }
