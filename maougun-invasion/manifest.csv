@@ -1,6 +1,7 @@
 ファイル名,種類,ループ,長さ(秒),用途,元の素材名
 assets/bgm/bgm_title.mp3,BGM,ループあり,104.96,タイトル画面「魔王軍のテーマ」,The Giggling Goblins March.mp3（2026-12-04 受領）
 assets/bgm/bgm_menu.mp3,BGM,ループあり,83.41,作戦会議（ステージ選択・全体マップ・偵察・編成・強化）,The Villains Strategy.mp3（2026-12-04 受領）
+assets/bgm/bgm_battle_1.mp3,BGM,ループあり,138.45,通常戦闘 第1〜3章「魔王軍の進軍」（第4章以降・ボス戦の曲が届くまで代わりにも使う）,The Grand Villains March.mp3（2026-12-04 受領）
 assets/se/se_tap.mp3,効果音(SE),ループなし,0.24,メニューの選択・決定が成立したとき（魔力炉・呪文の成功、編成に入れたときも）,決定ボタンを押す34.mp3
 assets/se/se_cancel.mp3,効果音(SE),ループなし,0.94,もどる・キャンセルしたとき（編成から外したときも）,キャンセル8.mp3
 assets/se/se_summon.mp3,効果音(SE),ループなし,1.49,魔物の召喚に成功し、祠から出現した瞬間,魔法陣を展開.mp3
