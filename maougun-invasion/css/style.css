@@ -576,7 +576,7 @@ body.portrait #rotate { display: flex; }
 #scSelect .node.locked .st { color: #d5d7e2; border-color: #7b7f94; }
 #scSelect .node.locked .st::before { content: "🔒 "; }
 #scSelect .node.boss .id::after { color: #ffd76a; }
-#scSelect.many .node { width: calc(var(--u) * 150); }
+#scSelect.many .node { width: calc(var(--u) * 146); }
 #scSelect.many .node.next { width: calc(var(--u) * 168); }
 #scSelect.many .node .nm { font-size: calc(var(--u) * 14); }
 /* 下のボタン */
@@ -610,3 +610,43 @@ body.portrait #rotate { display: flex; }
 .volume label { display: flex; align-items: center; gap: calc(var(--u) * 6); }
 .volume input[type=range] { width: calc(var(--u) * 110); accent-color: #8b5cf6; }
 #scTitle.art .volume { position: absolute; left: calc(var(--u) * 14); bottom: calc(var(--u) * 12); margin: 0; background: rgba(20, 8, 36, .7); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 12); }
+
+/* ===== ステージ選択：承認済みデザインに合わせた調整（2026-12-04） ===== */
+#scSelect { background: linear-gradient(180deg, rgba(16, 6, 36, .62), rgba(16, 6, 36, .22) 24%, rgba(16, 6, 36, .22) 72%, rgba(16, 6, 36, .62)); } /* 背景を軽く暗く */
+#stageMap svg line.link { stroke: rgba(255, 255, 255, .7); stroke-width: 3px; stroke-dasharray: 3 7; stroke-linecap: round; filter: drop-shadow(0 0 3px #c084fc); }
+#stageMap svg line.link.done { stroke: #e9d5ff; stroke-width: 5px; stroke-dasharray: none; filter: drop-shadow(0 0 4px #a855f7) drop-shadow(0 0 8px #a855f7); }
+.linkDot { position: absolute; width: calc(var(--u) * 12); height: calc(var(--u) * 12); border-radius: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 0 calc(var(--u) * 8) #c084fc; opacity: .75; pointer-events: none; }
+.linkDot.done { opacity: 1; box-shadow: 0 0 calc(var(--u) * 10) #e879f9, 0 0 calc(var(--u) * 3) #fff; }
+/* カード */
+#scSelect .node { width: calc(var(--u) * 196); padding: calc(var(--u) * 26) calc(var(--u) * 12) calc(var(--u) * 12); border-radius: calc(var(--u) * 16); }
+#scSelect .node::before { display: none; } /* 旧：上の菱形（.gem に置きかえ） */
+#scSelect .node .gem { position: absolute; left: 50%; top: calc(var(--u) * -20); width: calc(var(--u) * 26); height: calc(var(--u) * 34); transform: translateX(-50%);
+  background: linear-gradient(135deg, #fbe7ff, #c026d3 45%, #6b21a8 75%, #3b0764); clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+  filter: drop-shadow(0 0 calc(var(--u) * 6) #e879f9); }
+/* 金の翼：宝石の左右（宝石の外に出すため、別の要素ではなく box-shadow 風の擬似要素を使わず、カードの擬似要素で描く） */
+#scSelect .node::after { content: ""; position: absolute; left: 50%; top: calc(var(--u) * -6); width: calc(var(--u) * 96); height: calc(var(--u) * 16); transform: translateX(-50%);
+  background: linear-gradient(180deg, #ffe9a8, #c58a2a); clip-path: polygon(0 100%, 12% 20%, 38% 55%, 44% 40%, 50% 100%, 56% 40%, 62% 55%, 88% 20%, 100% 100%, 50% 80%); z-index: -1; }
+#scSelect .node.locked::after { background: linear-gradient(180deg, #e5e7ee, #7d8296); }
+#scSelect .node.locked .gem { filter: none; background: linear-gradient(135deg, #e9d5ff, #7e22ce 55%, #3b0764); }
+#scSelect .node .id { font-size: calc(var(--u) * 30); }
+#scSelect .node .nm { font-size: calc(var(--u) * 18); }
+#scSelect .node .st { font-size: calc(var(--u) * 13); padding: calc(var(--u) * 4) calc(var(--u) * 16); }
+#scSelect .node.cleared .st { background: linear-gradient(180deg, rgba(40, 60, 20, .85), rgba(20, 30, 10, .85)); border-color: #c9a440; color: #f4f9d8; }
+#scSelect .node.cleared .st::before { content: "✔ "; color: #a3e635; font-size: 1.15em; }
+#scSelect .node.cleared .id::before, #scSelect .node.cleared .id::after { content: "❧"; color: #e8c25a; }
+#scSelect .node.next { width: calc(var(--u) * 232); padding-top: calc(var(--u) * 30); }
+#scSelect .node.next .id { font-size: calc(var(--u) * 36); }
+#scSelect .node.next .nm { font-size: calc(var(--u) * 21); }
+#scSelect .node.next .gem { width: calc(var(--u) * 32); height: calc(var(--u) * 42); top: calc(var(--u) * -26); filter: drop-shadow(0 0 calc(var(--u) * 10) #fde68a); }
+#scSelect .node.next::after { width: calc(var(--u) * 120); top: calc(var(--u) * -8); }
+#scSelect .node.next { box-shadow: inset 0 0 0 calc(var(--u) * 2) #2a0d4d, 0 0 calc(var(--u) * 18) rgba(255, 220, 120, .95), 0 0 calc(var(--u) * 46) rgba(255, 190, 70, .6), 0 0 calc(var(--u) * 90) rgba(255, 170, 60, .3); }
+#scSelect .node.locked .st { background: rgba(30, 30, 45, .8); }
+#scSelect.many .node { width: calc(var(--u) * 150); padding-left: calc(var(--u) * 6); padding-right: calc(var(--u) * 6); }
+#scSelect.many .node.next { width: calc(var(--u) * 164); }
+#scSelect.many .node .id { font-size: calc(var(--u) * 24); }
+#scSelect.many .node.next .id { font-size: calc(var(--u) * 28); }
+#scSelect.many .node .nm { font-size: calc(var(--u) * 14); }
+#scSelect.many .node.next .nm { font-size: calc(var(--u) * 16); }
+#scSelect.many .node .st { font-size: calc(var(--u) * 11); padding: calc(var(--u) * 3) calc(var(--u) * 10); }
+/* 章タブ：選んでいる章を金色に光らせる */
+#scSelect .chapTab.on { box-shadow: inset 0 0 calc(var(--u) * 10) rgba(255, 215, 110, .8); filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 210, 100, .9)); }
