@@ -436,7 +436,7 @@ function showResult() {
   const mk = (label, cls, fn, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = label; if (id) x.id = id; x.addEventListener('click', fn); btns.appendChild(x); };
   if (win) mk('報告を聞く', 'big', afterWin, 'btnReport');
   else { mk('もう一度', 'big', () => startStage(app.stageId), 'btnRetry'); mk('編成を見直す', 'big sub', () => toForm(app.stageId), 'btnReform'); mk('ステージ選択へ', 'big sub', toSelect, 'btnBackSelect'); }
-  setTimeout(() => { if (app.screen === 'battle' || app.screen === 'scResult') { show('scResult'); if (win) sound.playJingle('assets/bgm/jingle_win.mp3'); } }, 800); // 勝利のジングル（2026-12-04）
+  setTimeout(() => { if (app.screen === 'battle' || app.screen === 'scResult') { show('scResult'); if (win) sound.playJingle('assets/bgm/jingle_win.mp3'); else sound.playBgm('assets/bgm/bgm_lose.mp3'); } }, 800); // 勝利のジングル・敗北の曲（2026-12-04）
 }
 
 // 勝利のあと：側近の報告（初回のみ）→ 戦利品 → 解放 → ステージ選択
