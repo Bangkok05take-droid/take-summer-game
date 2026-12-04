@@ -205,8 +205,6 @@ button:focus-visible { outline: calc(var(--u) * 3) solid var(--gold2); outline-o
 .node.cleared .st { color: var(--ok); }
 .node.next { border-color: var(--gold); box-shadow: 0 0 calc(var(--u) * 18) rgba(255, 210, 120, .7); animation: pulse 1.2s ease-in-out infinite alternate; }
 .node.next .st { color: var(--gold2); font-weight: 800; }
-.node.locked { opacity: .55; filter: grayscale(.6); }
-.node.boss .id::after { content: " BOSS"; font-size: .55em; color: #ff8a9a; letter-spacing: .08em; }
 @keyframes pulse { to { transform: translate(-50%, -50%) scale(1.04); } }
 .selFoot { width: 100%; display: flex; gap: calc(var(--u) * 10); justify-content: flex-end; align-items: center; }
 .selFoot .big { margin-left: calc(var(--u) * 10); }
@@ -526,67 +524,6 @@ body.portrait #rotate { display: flex; }
 
 .upCol li .ds .up { color: #8ff0a4; font-weight: 800; margin-left: .2em; } /* レベルを上げたあとの数値 */
 
-/* ===== ステージ選択（2026-11-29・ユーザーのデザイン案に合わせて作り直し） ===== */
-#scSelect { background: linear-gradient(180deg, rgba(20, 8, 40, .55), rgba(20, 8, 40, 0) 26%, rgba(20, 8, 40, 0) 74%, rgba(20, 8, 40, .55)); padding: calc(var(--u) * 10) calc(var(--u) * 16) calc(var(--u) * 12); }
-.selTop { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: calc(var(--u) * 12); }
-.chapBanner { position: relative; display: flex; align-items: center; padding: calc(var(--u) * 6) calc(var(--u) * 36) calc(var(--u) * 6) calc(var(--u) * 52);
-  background: linear-gradient(180deg, #4c1d95, #2e1065); border: calc(var(--u) * 2.5) solid #f2c85b; border-radius: calc(var(--u) * 10);
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); box-shadow: inset 0 0 calc(var(--u) * 12) rgba(0,0,0,.5); }
-.chapBanner h2 { margin: 0; font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: .04em; color: #fff3d0; text-shadow: 0 calc(var(--u) * 2) 0 #1a0638, 0 0 calc(var(--u) * 8) rgba(255, 200, 90, .5); display: flex; gap: .6em; white-space: nowrap; }
-.chapBanner #selChap { color: #ffd76a; }
-.chapBanner .crest { position: absolute; left: calc(var(--u) * 12); top: 50%; width: calc(var(--u) * 26); height: calc(var(--u) * 26); transform: translateY(-50%) rotate(45deg);
-  background: linear-gradient(135deg, #f0abfc, #a21caf 55%, #581c87); border: calc(var(--u) * 2.5) solid #f2c85b; box-shadow: 0 0 calc(var(--u) * 10) #d946ef; }
-.selTop .selInfo { flex-direction: column; align-items: flex-end; gap: calc(var(--u) * 6); }
-.selTop .pill { background: linear-gradient(180deg, #3b1670, #22093f); border: calc(var(--u) * 2) solid #f2c85b; color: #fff3d0; font-weight: 800; font-size: calc(var(--u) * 14); padding: calc(var(--u) * 4) calc(var(--u) * 16); min-width: calc(var(--u) * 190); display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u) * 10); }
-.selTop .pill b { color: #ffe08a; font-size: calc(var(--u) * 19); }
-.selTop .crown { color: #ffd76a; margin-right: .2em; }
-.gemPill::before { content: ""; width: calc(var(--u) * 16); height: calc(var(--u) * 16); transform: rotate(45deg); background: linear-gradient(135deg, #f0abfc, #9333ea); border: calc(var(--u) * 1.5) solid #f2c85b; flex: none; }
-.ui-stone .gemPill::before { transform: none; border: 0; background: var(--ui-stone) center / contain no-repeat; width: 1.4em; height: 1.4em; }
-#scSelect .chapTabs { width: 100%; margin-top: calc(var(--u) * 8); gap: calc(var(--u) * 4); flex-wrap: nowrap; }
-#scSelect .chapTab { flex: 1; min-width: 0; padding: calc(var(--u) * 5) 0; border-radius: 0; border: calc(var(--u) * 2) solid #b48a3c; background: linear-gradient(180deg, #3b1670, #1f0838); color: #e9dcff; font-size: calc(var(--u) * 13);
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); line-height: 1.15; }
-#scSelect .chapTab.on { background: linear-gradient(180deg, #7c3aed, #4c1d95); border-color: #ffd76a; color: #ffe08a; box-shadow: inset 0 0 calc(var(--u) * 8) rgba(255, 215, 110, .6); }
-#scSelect .chapTab:disabled { opacity: .7; color: #a99bc4; }
-#scSelect .chapTab .lock { display: block; font-size: .85em; }
-#scSelect #stageMap { margin: 0; }
-#stageMap svg line { filter: drop-shadow(0 0 4px #c084fc); }
-/* ステージのカード */
-#scSelect .node { width: calc(var(--u) * 176); padding: calc(var(--u) * 20) calc(var(--u) * 10) calc(var(--u) * 10); gap: calc(var(--u) * 3);
-  border: calc(var(--u) * 3) solid #f2c85b; border-radius: calc(var(--u) * 14); background: linear-gradient(180deg, #5b21b6, #2e1065);
-  box-shadow: inset 0 0 0 calc(var(--u) * 2) #2a0d4d, inset 0 0 calc(var(--u) * 16) rgba(0,0,0,.45), 0 calc(var(--u) * 6) calc(var(--u) * 14) rgba(0,0,0,.45); overflow: visible; }
-#scSelect .node::before { content: ""; position: absolute; left: 50%; top: calc(var(--u) * -14); width: calc(var(--u) * 24); height: calc(var(--u) * 24); transform: translateX(-50%) rotate(45deg);
-  background: linear-gradient(135deg, #f5d0fe, #a21caf 55%, #4a044e); border: calc(var(--u) * 2.5) solid #f2c85b; box-shadow: 0 0 calc(var(--u) * 10) #e879f9; }
-#scSelect .node .id { font-size: calc(var(--u) * 26); color: #ffe08a; text-shadow: 0 calc(var(--u) * 2) 0 #1a0638; line-height: 1; }
-#scSelect .node .nm { font-size: calc(var(--u) * 16); color: #fff; text-shadow: 0 calc(var(--u) * 2) 0 #1a0638; }
-#scSelect .node .st { margin-top: calc(var(--u) * 4); padding: calc(var(--u) * 3) calc(var(--u) * 12); border-radius: 999px; border: calc(var(--u) * 1.5) solid #b48a3c; background: rgba(20, 6, 40, .7); font-size: calc(var(--u) * 12); color: #e9dcff; font-weight: 800; white-space: nowrap; }
-#scSelect .node.cleared { background: linear-gradient(180deg, #5b21b6, #2e1065); }
-#scSelect .node.cleared .st { color: #b6f5a8; }
-#scSelect .node.cleared .st::before { content: "✓ "; color: #7ee36a; font-weight: 900; }
-#scSelect .node.cleared .id::before, #scSelect .node.cleared .id::after { content: "❦"; color: #f2c85b; font-size: .7em; margin: 0 .25em; display: inline-block; }
-#scSelect .node.cleared .id::before { transform: scaleX(-1); }
-#scSelect .node.cleared.boss .id::after { content: "❦ BOSS"; }
-#scSelect .node.next { width: calc(var(--u) * 196); border-color: #ffe08a; background: linear-gradient(180deg, #6d28d9, #3b0f7a);
-  box-shadow: inset 0 0 0 calc(var(--u) * 2) #2a0d4d, 0 0 calc(var(--u) * 26) rgba(255, 210, 110, .85), 0 0 calc(var(--u) * 60) rgba(255, 190, 80, .35); z-index: 2; }
-#scSelect .node.next .id { font-size: calc(var(--u) * 30); }
-#scSelect .node.next .st { color: #ffe08a; border-color: #f2c85b; }
-#scSelect .node.next .st::after { content: " ≫"; }
-#scSelect .node.locked { opacity: 1; filter: none; border-color: #9aa0b4; background: linear-gradient(180deg, #4a4a63, #2b2b40); }
-#scSelect .node.locked::before { background: linear-gradient(135deg, #c4b5fd, #6b21a8 60%, #2e1065); border-color: #9aa0b4; box-shadow: none; }
-#scSelect .node.locked .id { color: #e5e7f0; }
-#scSelect .node.locked .st { color: #d5d7e2; border-color: #7b7f94; }
-#scSelect .node.locked .st::before { content: "🔒 "; }
-#scSelect .node.boss .id::after { color: #ffd76a; }
-#scSelect.many .node { width: calc(var(--u) * 146); }
-#scSelect.many .node.next { width: calc(var(--u) * 168); }
-#scSelect.many .node .nm { font-size: calc(var(--u) * 14); }
-/* 下のボタン */
-#scSelect .selFoot { justify-content: center; gap: calc(var(--u) * 14); }
-.frameBtn { position: relative; padding: calc(var(--u) * 9) calc(var(--u) * 28); border: calc(var(--u) * 2.5) solid #f2c85b; background: linear-gradient(180deg, #4c1d95, #2a0b52); color: #fff3d0; font-weight: 900; font-size: calc(var(--u) * 17);
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); text-shadow: 0 calc(var(--u) * 2) 0 #1a0638; white-space: nowrap; }
-.frameBtn.main { font-size: calc(var(--u) * 21); padding: calc(var(--u) * 10) calc(var(--u) * 36); background: linear-gradient(180deg, #8b5cf6, #5b21b6); border-color: #ffe08a; }
-.frameBtn:active { filter: brightness(1.2); }
-.frameBtn .gemIcon { display: inline-block; width: .8em; height: .8em; transform: rotate(45deg); background: linear-gradient(135deg, #f5d0fe, #a21caf); border: calc(var(--u) * 2) solid #f2c85b; margin-right: .4em; vertical-align: .05em; }
-
 /* ===== 全体マップ ===== */
 #scWorld { background: #0d0a24; justify-content: flex-start; }
 #worldMap { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -611,42 +548,96 @@ body.portrait #rotate { display: flex; }
 .volume input[type=range] { width: calc(var(--u) * 110); accent-color: #8b5cf6; }
 #scTitle.art .volume { position: absolute; left: calc(var(--u) * 14); bottom: calc(var(--u) * 12); margin: 0; background: rgba(20, 8, 36, .7); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 12); }
 
-/* ===== ステージ選択：承認済みデザインに合わせた調整（2026-12-04） ===== */
-#scSelect { background: linear-gradient(180deg, rgba(16, 6, 36, .62), rgba(16, 6, 36, .22) 24%, rgba(16, 6, 36, .22) 72%, rgba(16, 6, 36, .62)); } /* 背景を軽く暗く */
-#stageMap svg line.link { stroke: rgba(255, 255, 255, .7); stroke-width: 3px; stroke-dasharray: 3 7; stroke-linecap: round; filter: drop-shadow(0 0 3px #c084fc); }
-#stageMap svg line.link.done { stroke: #e9d5ff; stroke-width: 5px; stroke-dasharray: none; filter: drop-shadow(0 0 4px #a855f7) drop-shadow(0 0 8px #a855f7); }
-.linkDot { position: absolute; width: calc(var(--u) * 12); height: calc(var(--u) * 12); border-radius: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 0 calc(var(--u) * 8) #c084fc; opacity: .75; pointer-events: none; }
-.linkDot.done { opacity: 1; box-shadow: 0 0 calc(var(--u) * 10) #e879f9, 0 0 calc(var(--u) * 3) #fff; }
-/* カード */
-#scSelect .node { width: calc(var(--u) * 196); padding: calc(var(--u) * 26) calc(var(--u) * 12) calc(var(--u) * 12); border-radius: calc(var(--u) * 16); }
-#scSelect .node::before { display: none; } /* 旧：上の菱形（.gem に置きかえ） */
-#scSelect .node .gem { position: absolute; left: 50%; top: calc(var(--u) * -20); width: calc(var(--u) * 26); height: calc(var(--u) * 34); transform: translateX(-50%);
-  background: linear-gradient(135deg, #fbe7ff, #c026d3 45%, #6b21a8 75%, #3b0764); clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
-  filter: drop-shadow(0 0 calc(var(--u) * 6) #e879f9); }
-/* 金の翼：宝石の左右（宝石の外に出すため、別の要素ではなく box-shadow 風の擬似要素を使わず、カードの擬似要素で描く） */
-#scSelect .node::after { content: ""; position: absolute; left: 50%; top: calc(var(--u) * -6); width: calc(var(--u) * 96); height: calc(var(--u) * 16); transform: translateX(-50%);
-  background: linear-gradient(180deg, #ffe9a8, #c58a2a); clip-path: polygon(0 100%, 12% 20%, 38% 55%, 44% 40%, 50% 100%, 56% 40%, 62% 55%, 88% 20%, 100% 100%, 50% 80%); z-index: -1; }
-#scSelect .node.locked::after { background: linear-gradient(180deg, #e5e7ee, #7d8296); }
-#scSelect .node.locked .gem { filter: none; background: linear-gradient(135deg, #e9d5ff, #7e22ce 55%, #3b0764); }
-#scSelect .node .id { font-size: calc(var(--u) * 30); }
-#scSelect .node .nm { font-size: calc(var(--u) * 18); }
-#scSelect .node .st { font-size: calc(var(--u) * 13); padding: calc(var(--u) * 4) calc(var(--u) * 16); }
-#scSelect .node.cleared .st { background: linear-gradient(180deg, rgba(40, 60, 20, .85), rgba(20, 30, 10, .85)); border-color: #c9a440; color: #f4f9d8; }
-#scSelect .node.cleared .st::before { content: "✔ "; color: #a3e635; font-size: 1.15em; }
-#scSelect .node.cleared .id::before, #scSelect .node.cleared .id::after { content: "❧"; color: #e8c25a; }
-#scSelect .node.next { width: calc(var(--u) * 232); padding-top: calc(var(--u) * 30); }
-#scSelect .node.next .id { font-size: calc(var(--u) * 36); }
-#scSelect .node.next .nm { font-size: calc(var(--u) * 21); }
-#scSelect .node.next .gem { width: calc(var(--u) * 32); height: calc(var(--u) * 42); top: calc(var(--u) * -26); filter: drop-shadow(0 0 calc(var(--u) * 10) #fde68a); }
-#scSelect .node.next::after { width: calc(var(--u) * 120); top: calc(var(--u) * -8); }
-#scSelect .node.next { box-shadow: inset 0 0 0 calc(var(--u) * 2) #2a0d4d, 0 0 calc(var(--u) * 18) rgba(255, 220, 120, .95), 0 0 calc(var(--u) * 46) rgba(255, 190, 70, .6), 0 0 calc(var(--u) * 90) rgba(255, 170, 60, .3); }
-#scSelect .node.locked .st { background: rgba(30, 30, 45, .8); }
-#scSelect.many .node { width: calc(var(--u) * 150); padding-left: calc(var(--u) * 6); padding-right: calc(var(--u) * 6); }
-#scSelect.many .node.next { width: calc(var(--u) * 164); }
-#scSelect.many .node .id { font-size: calc(var(--u) * 24); }
-#scSelect.many .node.next .id { font-size: calc(var(--u) * 28); }
-#scSelect.many .node .nm { font-size: calc(var(--u) * 14); }
-#scSelect.many .node.next .nm { font-size: calc(var(--u) * 16); }
-#scSelect.many .node .st { font-size: calc(var(--u) * 11); padding: calc(var(--u) * 3) calc(var(--u) * 10); }
-/* 章タブ：選んでいる章を金色に光らせる */
-#scSelect .chapTab.on { box-shadow: inset 0 0 calc(var(--u) * 10) rgba(255, 215, 110, .8); filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 210, 100, .9)); }
+
+/* ===== ステージ選択（2026-12-04 承認デザイン・全章共通テンプレート） =====
+ * 金の縁どりは「金の層（::before）＋面の層（::after）」を同じ形で重ねて作る（clip-path）。
+ * 要素そのものは切り抜かないので、光（filter: drop-shadow）が形に沿って外へ広がる。 */
+#scSelect { background: linear-gradient(180deg, rgba(14, 5, 32, .62), rgba(14, 5, 32, .18) 26%, rgba(14, 5, 32, .14) 70%, rgba(14, 5, 32, .6)); padding: calc(var(--u) * 8) calc(var(--u) * 14) calc(var(--u) * 10); }
+.plate { --h: calc(var(--u) * 14); --rim: calc(var(--u) * 2.5); position: relative; isolation: isolate; border: 0; background: none; }
+.plate::before, .plate::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--h) 0, calc(100% - var(--h)) 0, 100% 50%, calc(100% - var(--h)) 100%, var(--h) 100%, 0 50%); }
+.plate::before { inset: 0; background: linear-gradient(180deg, #fff1b8, #f2c14e 30%, #b9801f 65%, #6e430c); }
+.plate::after { inset: var(--rim); background: linear-gradient(180deg, #4c1d95, #2a0b55 60%, #1d0640); box-shadow: inset 0 0 calc(var(--u) * 10) rgba(0, 0, 0, .55); }
+/* 上：章の帯 */
+.selTop { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: calc(var(--u) * 10); }
+.chapBanner { position: relative; isolation: isolate; height: calc(var(--u) * 58); min-width: calc(var(--u) * 430); display: flex; align-items: center; padding: 0 calc(var(--u) * 44) 0 calc(var(--u) * 78); margin-left: calc(var(--u) * -6); }
+.chapBanner::before, .chapBanner::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(0 12%, calc(100% - 30px) 12%, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, calc(100% - 30px) 88%, 0 88%); }
+.chapBanner::before { inset: 0 0 0 calc(var(--u) * 36); background: linear-gradient(180deg, #fff1b8, #f2c14e 30%, #b9801f 65%, #6e430c); }
+.chapBanner::after { inset: calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 39); background: linear-gradient(180deg, #5b24b0, #351073 55%, #220850); box-shadow: inset 0 0 calc(var(--u) * 12) rgba(0, 0, 0, .5); }
+.crestBox { position: absolute; left: 0; top: 50%; width: calc(var(--u) * 92); height: calc(var(--u) * 76); transform: translateY(-50%); filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(217, 70, 239, .7)); }
+.crestBox svg { width: 100%; height: 100%; display: block; }
+.chapBanner h2 { margin: 0; display: flex; gap: .7em; white-space: nowrap; font-size: calc(var(--u) * 26); font-weight: 900; letter-spacing: .03em; line-height: 1;
+  background: linear-gradient(180deg, #fff8dc, #ffd95e 55%, #e4a52b); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * 2) 0 #2a0b52) drop-shadow(0 0 calc(var(--u) * 2) #1a0638); }
+/* 右上：魔界石・大魔王レベル */
+.selTop .selInfo { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * 6); }
+.infoPlate { --h: calc(var(--u) * 13); min-width: calc(var(--u) * 196); height: calc(var(--u) * 32); display: flex; align-items: center; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 18) 0 calc(var(--u) * 16); color: #fff3d0; font-weight: 900; }
+.infoPlate .pIco { width: calc(var(--u) * 24); height: calc(var(--u) * 24); object-fit: contain; display: inline-flex; flex: none; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(0,0,0,.6)); }
+.infoPlate .pIco svg { width: 100%; height: 100%; }
+.infoPlate .pLbl { flex: 1; font-size: calc(var(--u) * 13); text-align: center; text-shadow: 0 1px 2px #000; }
+.infoPlate b { font-size: calc(var(--u) * 19); color: #ffe08a; text-shadow: 0 calc(var(--u) * 2) 0 #2a0b52; font-variant-numeric: tabular-nums; }
+/* 章タブ */
+#scSelect .chapTabs { width: 78%; align-self: flex-start; display: flex; gap: calc(var(--u) * 3); margin: calc(var(--u) * -14) 0 0; flex-wrap: nowrap; }
+#scSelect .chapTab { --h: calc(var(--u) * 10); flex: 1; min-width: 0; height: calc(var(--u) * 32); position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; color: #f3eaff; font-weight: 900; font-size: calc(var(--u) * 13); line-height: 1.05; }
+#scSelect .chapTab::before, #scSelect .chapTab::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--h) 0, calc(100% - var(--h)) 0, 100% 50%, calc(100% - var(--h)) 100%, var(--h) 100%, 0 50%); }
+#scSelect .chapTab::before { inset: 0; background: linear-gradient(180deg, #f6dc94, #c08a2e 60%, #7a4c10); }
+#scSelect .chapTab::after { inset: calc(var(--u) * 2); background: linear-gradient(180deg, #3a1670, #1f0840); }
+#scSelect .chapTab span { position: relative; text-shadow: 0 1px 2px #000; }
+#scSelect .chapTab .lk { display: flex; flex-direction: column; align-items: center; font-size: calc(var(--u) * 11); color: #cbbde6; }
+#scSelect .chapTab .lock { font-size: calc(var(--u) * 11); line-height: 1; filter: saturate(1.3); }
+#scSelect .chapTab:disabled { opacity: 1; }
+#scSelect .chapTab:disabled::before { background: linear-gradient(180deg, #b9a56a, #6d5420); }
+#scSelect .chapTab.on { color: #ffe9a0; font-size: calc(var(--u) * 14); filter: drop-shadow(0 0 calc(var(--u) * 4) #ffd86a) drop-shadow(0 0 calc(var(--u) * 8) rgba(255, 200, 80, .7)); }
+#scSelect .chapTab.on::before { background: linear-gradient(180deg, #fffbe0, #ffd45c 45%, #d08f1c); }
+#scSelect .chapTab.on::after { inset: calc(var(--u) * 2.5); background: linear-gradient(180deg, #8a3cf0, #5a1fb8 60%, #3b0f80); }
+#scSelect .chapTab.special::after { background: linear-gradient(180deg, #4a1a6e, #250a3e); }
+/* 中央：ルートとカード */
+#scSelect #stageMap { position: relative; width: 100%; flex: 1; margin: 0; }
+#stageMap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#stageMap .route { stroke-linecap: round; }
+#stageMap .route.glow { stroke: #c084fc; stroke-width: 9px; opacity: .55; filter: blur(2px); }
+#stageMap .route.core { stroke: #f5e9ff; stroke-width: 4px; }
+#stageMap .route.dash { stroke: #f3e8ff; stroke-width: 4px; stroke-dasharray: 2 9; opacity: .9; filter: drop-shadow(0 0 3px #a855f7); }
+.routeDot { position: absolute; z-index: 1; width: calc(var(--u) * 15); height: calc(var(--u) * 15); border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff 45%, #e9d5ff 70%, #a855f7); box-shadow: 0 0 calc(var(--u) * 8) #c084fc, 0 0 calc(var(--u) * 2) #fff; pointer-events: none; }
+.routeDot:not(.done) { opacity: .9; }
+#stageMap { --cs: 1; }
+#scSelect .node { --w: calc(var(--u) * 194 * var(--cs)); position: absolute; z-index: 2; width: var(--w); aspect-ratio: 320 / 320; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: translate(-50%, -50%); animation: none; display: block; filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 6) rgba(0, 0, 0, .5)); }
+#scSelect .node.next { --w: calc(var(--u) * 224 * var(--cs)); z-index: 3; filter: drop-shadow(0 0 calc(var(--u) * 4) #fff0b0) drop-shadow(0 0 calc(var(--u) * 12) rgba(255, 200, 70, .95)) drop-shadow(0 0 calc(var(--u) * 24) rgba(255, 170, 40, .6)); }
+#scSelect .node .cardArt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#scSelect .node .aura { position: absolute; inset: -9% -9% -8%; z-index: -1; background: radial-gradient(ellipse at 50% 56%, rgba(255, 236, 160, .8), rgba(255, 200, 70, .5) 52%, rgba(255, 170, 40, 0) 72%); animation: auraPulse 1.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes auraPulse { from { opacity: .7; transform: scale(.97); } to { opacity: 1; transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { #scSelect .node .aura { animation: none; } }
+#scSelect .node .cardText { position: absolute; left: 8%; right: 8%; top: 27%; bottom: 10.5%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3% 0 3%; }
+#scSelect .node .id { font-size: calc(var(--w) * .175); font-weight: 900; line-height: 1; letter-spacing: .02em; white-space: nowrap; display: flex; align-items: baseline; gap: .35em;
+  color: #ffe08a; text-shadow: 0 calc(var(--u) * 2) 0 #2a0b52, 0 0 calc(var(--u) * 4) rgba(0, 0, 0, .5); }
+#scSelect .node .bossTag { font-size: .62em; color: #ffd24d; letter-spacing: .04em; }
+#scSelect .node .nm { font-size: calc(var(--w) * .107); font-weight: 900; color: #fff; text-align: center; line-height: 1.15; text-shadow: 0 calc(var(--u) * 2) 0 #1a0638, 0 0 calc(var(--u) * 3) #1a0638; max-width: 100%; }
+#scSelect .node .st { --h: calc(var(--w) * .06); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: .35em; min-width: 72%; height: calc(var(--w) * .14); padding: 0 calc(var(--w) * .07); font-size: calc(var(--w) * .078); font-weight: 900; color: #fff3d0; white-space: nowrap; border: 0; background: none; margin: 0; }
+#scSelect .node .st::before, #scSelect .node .st::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--h) 0, calc(100% - var(--h)) 0, 100% 50%, calc(100% - var(--h)) 100%, var(--h) 100%, 0 50%); }
+#scSelect .node .st::before { inset: 0; background: linear-gradient(180deg, #f6dc94, #b9801f); }
+#scSelect .node .st::after { inset: calc(var(--u) * 1.6); background: linear-gradient(180deg, #2f0f62, #1b0640); }
+#scSelect .node.cleared .st { color: #f4fbd4; }
+#scSelect .node.cleared .st::after { background: linear-gradient(180deg, #3d4a16, #1f2a08); }
+#scSelect .node .ico { font-style: normal; }
+#scSelect .node .chk { color: #b5f23d; font-size: 1.35em; text-shadow: 0 1px 0 #2d3d05; }
+#scSelect .node .go { font-style: normal; color: #ffe08a; margin-left: .2em; }
+#scSelect .node.locked .id { color: #eef0f6; }
+#scSelect .node.locked .st { color: #f0f1f7; }
+#scSelect .node.locked .st::before { background: linear-gradient(180deg, #e6e8ef, #7f8396); }
+#scSelect .node.locked .st::after { background: linear-gradient(180deg, #2f2d45, #1c1a2c); }
+#scSelect .node.locked .lockIco { font-size: 1.1em; }
+#scSelect .node:not(:disabled):active { transform: translate(-50%, -50%) scale(.97); }
+#scSelect .node:disabled { cursor: default; opacity: 1; }
+/* 下のボタン */
+#scSelect .selFoot { justify-content: center; gap: calc(var(--u) * 16); align-items: center; }
+.frameBtn { --h: calc(var(--u) * 18); --rim: calc(var(--u) * 3); position: relative; isolation: isolate; border: 0; background: none; height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 34); display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--u) * 10);
+  color: #fff3d0; font-weight: 900; font-size: calc(var(--u) * 18); letter-spacing: .04em; white-space: nowrap; text-shadow: 0 calc(var(--u) * 2) 0 #1a0638; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 4) rgba(0, 0, 0, .45)); }
+.frameBtn::before, .frameBtn::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--h) 0, calc(100% - var(--h)) 0, 100% 50%, calc(100% - var(--h)) 100%, var(--h) 100%, 0 50%); }
+.frameBtn::before { inset: 0; background: linear-gradient(180deg, #fff1b8, #f2c14e 30%, #b9801f 65%, #6e430c); }
+.frameBtn::after { inset: var(--rim); background: linear-gradient(180deg, #5521a6, #321071 55%, #200650); box-shadow: inset 0 0 calc(var(--u) * 10) rgba(0, 0, 0, .5); }
+.frameBtn .bIco { height: calc(var(--u) * 28); width: auto; flex: none; }
+.frameBtn .back { font-size: calc(var(--u) * 22); line-height: 1; height: auto; }
+.frameBtn.main { --h: calc(var(--u) * 22); --rim: calc(var(--u) * 4); height: calc(var(--u) * 58); padding: 0 calc(var(--u) * 40); font-size: calc(var(--u) * 24); filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 210, 110, .6)) drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 4) rgba(0, 0, 0, .45)); }
+.frameBtn.main::before { background: linear-gradient(180deg, #fffbe0, #ffd45c 40%, #d0901c 75%, #7d4c0c); }
+.frameBtn.main::after { background: linear-gradient(180deg, #9b5cf5, #6a2bd0 50%, #3d1088); }
+.frameBtn.main .bIco { height: calc(var(--u) * 36); }
+.frameBtn:active { transform: scale(.97); }

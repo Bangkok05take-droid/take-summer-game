@@ -1,4 +1,5 @@
 /* 戦闘以外の画面：ステージ選択・会話・戦利品・ユニット解放・強化 */
+import { cardSvg, gemSvg, crestSvg } from './stagecard.js';
 import { SKIN } from '../data/skin.js';
 import { sound } from '../core/sound.js';
 import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
@@ -22,73 +23,99 @@ const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padSt
 // 地図の上の位置（%）。章ごとに3つ
 
 // ch：表示する章（CHAPTERS の1つ）。onChapter(ch)：章のタブを押したとき
+// ステージ選択（2026-12-04 承認デザイン）。カードの絵は stagecard.js の SVG、文字はゲームのデータから重ねる。
+//   並び：章のステージ数ごとの横位置・高さ（%・#stageMap 基準）。3面は承認画像の配置。カードの大きさ（--cs）も面数で変える
+const LAYOUT = {
+  1: { x: [50], y: [46], cs: 1 },
+  2: { x: [32, 68], y: [42, 50], cs: 1 },
+  3: { x: [20.7, 51.3, 83.3], y: [39, 51, 43], cs: 1 },
+  4: { x: [13, 37.5, 62.5, 87], y: [40, 52, 41, 52], cs: 0.88 },
+  5: { x: [10.2, 30.1, 50, 69.9, 89.8], y: [40, 52, 40, 52, 40], cs: 0.76 },
+};
 export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   $('selChap').textContent = ch.special ? '特別' : `第${ch.id}章`;
   $('selChapName').textContent = ch.name;
+  if (!$('selCrest').firstChild) $('selCrest').innerHTML = crestSvg();
+  if (!$('selGem').firstChild) $('selGem').innerHTML = gemSvg();
   const tabs = $('chapTabs'); tabs.innerHTML = '';
   // 「特別」（壊滅した町）はイベントのあとだけ出す
   const ruinDone = !!(p.events && p.events.ruin && p.events.ruin.done);
   for (const c of ruinDone ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
     const t = document.createElement('button'); t.type = 'button'; t.className = 'chapTab' + (c === ch ? ' on' : '') + (c.special ? ' special' : ''); t.dataset.chapter = c.id;
     const open = c.special || isStageOpen(p, c.stages[0]);
-    t.innerHTML = c.special ? '特別' : open ? `第${c.id}章` : `第${c.id}章<span class="lock">🔒</span>`; t.disabled = !open;
+    t.innerHTML = c.special ? '<span>特別</span>' : open ? `<span>第${c.id}章</span>` : `<span class="lk">第${c.id}章<span class="lock" aria-label="未解放">🔒</span></span>`; t.disabled = !open;
     if (onChapter) t.addEventListener('click', () => onChapter(c));
     tabs.appendChild(t);
   }
   $('selStones').textContent = p.stones;
   $('selLord').textContent = lordLevel(p);
-  $('scSelect').classList.toggle('many', ch.stages.length >= 4);
+  const ids = ch.stages;
+  const lay = LAYOUT[Math.min(5, ids.length)] || LAYOUT[3];
   const map = $('stageMap');
   map.innerHTML = '';
+  map.style.setProperty('--cs', lay.cs);
+  const pos = {}; ids.forEach((id, i) => { pos[id] = [lay.x[i], lay.y[i]]; });
+  // 進行ルート：到達済みの区間は明るい実線、まだの区間は点線（カードの後ろを通す）
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  const ids = ch.stages;
-  // 2026-12-04：承認済みデザインに合わせ、カードを横一列に並べる（少しずつ上下にずらす）。章のステージ数に合わせて自動で配置
-  const pos = {};
-  ids.forEach((id, i) => {
-    const n = ids.length;
-    const span = n >= 5 ? [10, 90] : n === 4 ? [12, 88] : [16, 84];
-    const x = n === 1 ? 50 : span[0] + ((span[1] - span[0]) * i) / (n - 1);
-    const y = n === 1 ? 52 : n >= 4 ? (i % 2 ? 60 : 42) : 50 + (i % 2 ? 7 : -3) + 1;
-    pos[id] = [x, y];
-  });
+  const links = [];
   for (let i = 0; i < ids.length - 1; i++) {
     const [x1, y1] = pos[ids[i]]; const [x2, y2] = pos[ids[i + 1]];
-    const line = document.createElementNS(ns, 'line');
-    Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v));
-    const done = p.stages[ids[i]] && p.stages[ids[i]].cleared;
-    line.setAttribute('class', done ? 'link done' : 'link');
-    line.setAttribute('vector-effect', 'non-scaling-stroke');
-    svg.appendChild(line);
-    // つなぎ目の光る点（線の途中）
-    for (const f of [0.38, 0.62]) {
-      const dot = document.createElement('i'); dot.className = 'linkDot' + (done ? ' done' : '');
-      dot.style.left = (x1 + (x2 - x1) * f) + '%'; dot.style.top = (y1 + (y2 - y1) * f) + '%';
-      map.appendChild(dot);
+    const done = !!(p.stages[ids[i]] && p.stages[ids[i]].cleared);
+    for (const cls of done ? ['glow', 'core'] : ['dash']) {
+      const line = document.createElementNS(ns, 'line');
+      Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v));
+      line.setAttribute('class', 'route ' + cls); line.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(line);
     }
+    links.push({ to: ids[i + 1], done, from: [x1, y1], at: [x2, y2] });
   }
   map.appendChild(svg);
   const next = nextStage(p);
+  const ruin = p.events && p.events.ruin;
+  const cards = {};
   for (const id of ids) {
     const st = STAGES[id];
     const rec = p.stages[id];
     const open = isStageOpen(p, id);
+    const cleared = !!(rec && rec.cleared);
+    // 状態：つぎの挑戦を最優先（光らせる）。特別（壊滅した町）は、まだ仲間にしていなければ「再戦できる」として光らせる
+    const isNext = id === 'ex-1' ? !(ruin && ruin.recruited) : id === next;
+    const state = isNext && open ? 'next' : cleared || (id === 'ex-1' && open) ? 'cleared' : open ? 'next' : 'locked';
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'node' + (rec && rec.cleared ? ' cleared' : '') + (id === next ? ' next' : '') + (open ? '' : ' locked') + (st.boss ? ' boss' : '');
+    b.className = 'node ' + state + (cleared ? ' cleared' : '') + (id === next ? ' next' : '') + (open ? '' : ' locked') + (st.boss ? ' boss' : '');
     b.dataset.stage = id;
     const [x, y] = pos[id];
     b.style.left = x + '%'; b.style.top = y + '%';
-    const ruin = p.events && p.events.ruin;
-    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : rec && rec.cleared ? 'クリア済み' : id === next ? 'つぎの挑戦' : '未解放';
-    b.innerHTML = `<span class="gem" aria-hidden="true"></span><span class="id">${id === 'ex-1' ? '特別' : id}</span><span class="nm">${st.name}</span><span class="st">${status}</span>`;
-    if (rec && rec.cleared && rec.bestTime) b.title = `最速 ${fmtTime(rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
+    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : cleared ? 'クリア済み' : state === 'next' ? 'つぎの挑戦' : '未解放';
+    const icon = state === 'locked' ? '<i class="ico lockIco" aria-hidden="true">🔒</i>' : cleared ? '<i class="ico chk" aria-hidden="true">✔</i>' : '';
+    const label = id === 'ex-1' ? '特別' : id;
+    b.innerHTML = (state === 'next' ? '<span class="aura" aria-hidden="true"></span>' : '') + cardSvg(state)
+      + `<span class="cardText"><span class="id">${label}${st.boss ? '<b class="bossTag">BOSS</b>' : ''}</span><span class="nm">${st.name}</span>`
+      + `<span class="st">${icon}<span>${status}</span>${state === 'next' && !cleared ? '<i class="go" aria-hidden="true">≫</i>' : ''}</span></span>`;
     b.disabled = !open;
     b.setAttribute('aria-label', `${id} ${st.name}（${status}）`);
+    if (cleared && rec.bestTime) b.title = `最速 ${fmtTime(rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
     b.addEventListener('click', () => onPick(id));
     map.appendChild(b);
+    cards[id] = b;
   }
+  // ルートの光る点：次のカードの左のふちの少し手前（カードの大きさが決まってから置く）
+  const placeDots = () => {
+    const mr = map.getBoundingClientRect(); if (!mr.width) return;
+    for (const l of links) {
+      const cr = cards[l.to].querySelector('.cardArt').getBoundingClientRect();
+      const ex = ((cr.left - mr.left) / mr.width) * 100 - 0.4;
+      const t = (ex - l.from[0]) / (l.at[0] - l.from[0] || 1);
+      const ey = l.from[1] + (l.at[1] - l.from[1]) * Math.max(0, Math.min(1, t));
+      const dot = document.createElement('i'); dot.className = 'routeDot' + (l.done ? ' done' : '');
+      dot.style.left = ex + '%'; dot.style.top = ey + '%';
+      map.insertBefore(dot, svg.nextSibling);
+    }
+  };
+  requestAnimationFrame(placeDots);
 }
 
 // ---------- 会話 ----------
@@ -108,6 +135,10 @@ export class TalkPlayer {
   play(lines, bg, done) {
     if (!lines || !lines.length) { done(); return; }
     this.lines = lines; this.i = 0; this.done = done;
+    // 場面ごと（地の文で区切る）に、人間が出てくるかどうか
+    this.seg = []; this.segHuman = []; let sg = 0;
+    lines.forEach((x, i) => { if (x.who === 'narr' && i > 0) sg++; this.seg[i] = sg; if (HUMAN_SPEAKERS.includes(x.who)) this.segHuman[sg] = true; });
+    this.lastSeg = -1;
     this.shown = { left: null, right: null };
     $('talkBg').className = 'talkBg ' + (bg || 'field');
     const img = SKIN.images.talkBg[bg || 'field'];
@@ -132,8 +163,16 @@ export class TalkPlayer {
     // 演出（台詞は変えない）：absorb＝発光と魔力の放出／quake＝画面の振動
     { const sc = $('scTalk'); sc.classList.remove('fx-absorb', 'fx-quake'); if (l.fx) { void sc.offsetWidth; sc.classList.add('fx-' + l.fx); } }
     if (l.revive) this.revived = true;
+    { const sg = this.seg[this.i];
+      if (sg !== this.lastSeg) { // 場面が変わったら（地の文から）、前の場面の顔を片づける
+        for (const id of ['ptLeft', 'ptRight']) { const c = $(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); c.hidden = true; }
+        this.shown = { left: null, right: null }; this.lastSeg = sg;
+      } }
     if (l.who !== 'narr') {
-      const side = SIDE[l.who] || (HUMAN_SPEAKERS.includes(l.who) ? 'right' : 'left');
+      // 2026-12-04：人間は左。人間が出てくる会話では、大魔王（と魔王軍）は右に回る。魔王軍だけの会話は今までどおり（大魔王が左）
+      const isHuman = HUMAN_SPEAKERS.includes(l.who);
+      const sg = this.seg[this.i];
+      const side = isHuman ? 'left' : this.segHuman[sg] ? 'right' : (SIDE[l.who] || 'left');
       const c = side === 'left' ? $('ptLeft') : $('ptRight');
       // 完全復活（エンディング）：revive の付いた行から、大魔王の顔を復活後の絵に（this.revived は TalkPlayer の外から戻す）
       const revived = l.who === 'lord' && this.revived && SKIN.portraits.lord_revived;
@@ -142,7 +181,7 @@ export class TalkPlayer {
         const src = revived ? SKIN.portraits.lord_revived : SKIN.portraits[`${l.who}_${l.face || 'normal'}`] || SKIN.portraits[`${l.who}_normal`] || SKIN.portraits[l.who];
         const img = getImage(src);
         const g = c.getContext('2d');
-        const flip = side === 'right' && HUMAN_SPEAKERS.includes(l.who); // 右向きの絵を右側に置くときは反転して内側を向かせる
+        const flip = side === 'right' && (isHuman || l.who === 'lord'); // 右向きの絵（人間・大魔王）を右側に置くときは反転して内側を向かせる
         if (img) { g.clearRect(0, 0, c.width, c.height); g.save(); if (flip) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(img, 0, 0, c.width, c.height); g.restore(); this.shown[side] = key; }
         else { drawPortrait(g, l.who, l.face, c.width, c.height); this.shown[side] = src ? null : key; } // 読み込み中なら次の行で描き直す
       }

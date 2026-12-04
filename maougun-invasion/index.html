@@ -70,18 +70,18 @@
     <!-- ===== 第1章 ステージ選択 ===== -->
     <section id="scSelect" class="screen" hidden>
       <header class="selTop">
-        <div class="chapBanner"><span class="crest" aria-hidden="true"></span><h2><span id="selChap">第1章</span><span id="selChapName">はじまりの村を侵略せよ</span></h2></div>
+        <div class="chapBanner"><span class="crestBox" id="selCrest" aria-hidden="true"></span><h2><span id="selChap">第1章</span><span id="selChapName">はじまりの村を侵略せよ</span></h2></div>
         <div class="selInfo">
-          <span class="pill stone gemPill">魔界石 <b id="selStones">0</b></span>
-          <span class="pill lordPill"><span class="crown" aria-hidden="true">♛</span>大魔王バーン Lv<b id="selLord">1</b></span>
+          <span class="plate infoPlate"><span class="pIco" id="selGem" aria-hidden="true"></span><span class="pLbl">魔界石</span><b id="selStones">0</b></span>
+          <span class="plate infoPlate"><img class="pIco" src="assets/approved/ui/select/icon_crown.png" alt=""><span class="pLbl">大魔王バーン Lv</span><b id="selLord">1</b></span>
         </div>
       </header>
       <div class="chapTabs" id="chapTabs"></div>
       <div id="stageMap"></div>
       <footer class="selFoot">
-        <button class="frameBtn" id="btnToTitle" type="button"><span aria-hidden="true">↩</span> タイトルへ</button>
-        <button class="frameBtn" id="btnWorldMap" type="button"><span class="mapIcon" aria-hidden="true">🗺</span> 全体マップを見る</button>
-        <button class="frameBtn main" id="btnUpgrade" type="button"><span class="gemIcon" aria-hidden="true"></span> 魔王軍を強化</button>
+        <button class="frameBtn plate" id="btnToTitle" type="button"><span class="bIco back" aria-hidden="true">↩</span><span>タイトルへ</span></button>
+        <button class="frameBtn plate" id="btnWorldMap" type="button"><img class="bIco" src="assets/approved/ui/select/icon_scroll.png" alt=""><span>全体マップを見る</span></button>
+        <button class="frameBtn plate main" id="btnUpgrade" type="button"><img class="bIco" src="assets/approved/ui/select/icon_helmet.png" alt=""><span>魔王軍を強化</span></button>
       </footer>
     </section>
 
