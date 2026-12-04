@@ -102,6 +102,9 @@ export class TalkPlayer {
     $('talkBg').style.backgroundPosition = img ? 'center' : '';
     for (const id of ['ptLeft', 'ptRight']) { const c = $(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); c.hidden = true; }
     $('scTalk').hidden = false;
+    // 封印の祠の会話（大魔王と側近）は専用の BGM。終わったら、それまでの曲に戻す（2026-12-04）
+    this.prevBgm = undefined;
+    if (bg === 'shrine') { this.prevBgm = sound.bgmSrc; sound.playBgm('assets/bgm/bgm_shrine.mp3'); }
     this.show();
   }
   show() {
@@ -148,6 +151,7 @@ export class TalkPlayer {
   finish() {
     if (!this.active) return;
     $('scTalk').hidden = true;
+    if (this.prevBgm !== undefined) { sound.playBgm(this.prevBgm); this.prevBgm = undefined; }
     const d = this.done; this.done = null;
     if (d) d();
   }
