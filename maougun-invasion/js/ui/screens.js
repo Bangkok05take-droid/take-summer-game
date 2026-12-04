@@ -20,7 +20,6 @@ const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padSt
 // ---------- ステージ選択 ----------
 // 地図の上の位置（%）：左下の見張り小屋から、右上の村の広場へ
 // 地図の上の位置（%）。章ごとに3つ
-const NODE_POS = { '1-1': [18, 66], '1-2': [50, 36], '1-3': [82, 62], '2-1': [18, 40], '2-2': [50, 66], '2-3': [82, 40], '3-1': [18, 66], '3-2': [50, 38], '3-3': [82, 62], 'ex-1': [50, 55], '4-1': [18, 40], '4-2': [50, 66], '4-3': [82, 40], '5-1': [14, 66], '5-2': [38, 36], '5-3': [62, 66], '5-4': [86, 36], '6-1': [18, 62], '6-2': [50, 38], '6-3': [82, 62], '7-1': [28, 55], '7-2': [72, 45], '8-1': [14, 66], '8-2': [38, 36], '8-3': [62, 66], '8-4': [86, 36], '9-1': [14, 66], '9-2': [38, 36], '9-3': [62, 66], '9-4': [86, 36], '10-1': [12, 62], '10-2': [31, 36], '10-3': [50, 62], '10-4': [69, 36], '10-5': [88, 58] };
 
 // ch：表示する章（CHAPTERS の1つ）。onChapter(ch)：章のタブを押したとき
 export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
@@ -45,15 +44,29 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   const ids = ch.stages;
+  // 2026-12-04：承認済みデザインに合わせ、カードを横一列に並べる（少しずつ上下にずらす）。章のステージ数に合わせて自動で配置
+  const pos = {};
+  ids.forEach((id, i) => {
+    const n = ids.length;
+    const span = n >= 5 ? [10, 90] : n === 4 ? [12, 88] : [16, 84];
+    const x = n === 1 ? 50 : span[0] + ((span[1] - span[0]) * i) / (n - 1);
+    const y = n === 1 ? 52 : n >= 4 ? (i % 2 ? 60 : 42) : 50 + (i % 2 ? 7 : -3) + 1;
+    pos[id] = [x, y];
+  });
   for (let i = 0; i < ids.length - 1; i++) {
-    const [x1, y1] = NODE_POS[ids[i]]; const [x2, y2] = NODE_POS[ids[i + 1]];
+    const [x1, y1] = pos[ids[i]]; const [x2, y2] = pos[ids[i + 1]];
     const line = document.createElementNS(ns, 'line');
     Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v));
     const done = p.stages[ids[i]] && p.stages[ids[i]].cleared;
-    line.setAttribute('stroke', done ? '#c084fc' : 'rgba(255,255,255,.25)');
-    line.setAttribute('stroke-width', '0.8'); line.setAttribute('stroke-dasharray', done ? '0' : '2 1.5');
-    line.setAttribute('vector-effect', 'non-scaling-stroke'); line.style.strokeWidth = '4px';
+    line.setAttribute('class', done ? 'link done' : 'link');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(line);
+    // つなぎ目の光る点（線の途中）
+    for (const f of [0.38, 0.62]) {
+      const dot = document.createElement('i'); dot.className = 'linkDot' + (done ? ' done' : '');
+      dot.style.left = (x1 + (x2 - x1) * f) + '%'; dot.style.top = (y1 + (y2 - y1) * f) + '%';
+      map.appendChild(dot);
+    }
   }
   map.appendChild(svg);
   const next = nextStage(p);
@@ -65,11 +78,12 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
     b.type = 'button';
     b.className = 'node' + (rec && rec.cleared ? ' cleared' : '') + (id === next ? ' next' : '') + (open ? '' : ' locked') + (st.boss ? ' boss' : '');
     b.dataset.stage = id;
-    const [x, y] = NODE_POS[id];
+    const [x, y] = pos[id];
     b.style.left = x + '%'; b.style.top = y + '%';
     const ruin = p.events && p.events.ruin;
-    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : rec && rec.cleared ? `クリア済み　${fmtTime(rec.bestTime)}` : id === next ? 'つぎの挑戦' : '未解放';
-    b.innerHTML = `<span class="id">${id === 'ex-1' ? '特別' : id}</span><span class="nm">${st.name}</span><span class="st">${status}</span>`;
+    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : rec && rec.cleared ? 'クリア済み' : id === next ? 'つぎの挑戦' : '未解放';
+    b.innerHTML = `<span class="gem" aria-hidden="true"></span><span class="id">${id === 'ex-1' ? '特別' : id}</span><span class="nm">${st.name}</span><span class="st">${status}</span>`;
+    if (rec && rec.cleared && rec.bestTime) b.title = `最速 ${fmtTime(rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
     b.disabled = !open;
     b.setAttribute('aria-label', `${id} ${st.name}（${status}）`);
     b.addEventListener('click', () => onPick(id));

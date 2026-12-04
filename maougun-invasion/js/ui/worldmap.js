@@ -64,7 +64,9 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
   canvas.width = MAP_W; canvas.height = MAP_H;
   if (!color || !dark) { ctx.fillStyle = '#1a1040'; ctx.fillRect(0, 0, MAP_W, MAP_H); return; }
   ctx.drawImage(dark, 0, 0, MAP_W, MAP_H);
-  if (!done.length) return;
+  // 2026-12-04：その章に足を踏み入れたら（最初のステージに挑めるようになったら）色がつく。制圧の前から明るくなる
+  const lit = CHAPTERS.filter((c) => isConquered(p, c) || isOpen(p, c));
+  if (!lit.length) return;
   // 2026-12-03：都市のまわりの土地にも色がつくように、地図全体を章ごとの「なわばり」に分ける。
   //   各点を、いちばん近い章（楕円の大きさで割った距離）のものとし、制圧した章のなわばりを白く塗ってから、ぼかしてふちをなじませる
   const m = document.createElement('canvas'); m.width = MAP_W; m.height = MAP_H;
@@ -72,7 +74,7 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
   const G = 8; const gw = Math.ceil(MAP_W / G); const gh = Math.ceil(MAP_H / G);
   const small = document.createElement('canvas'); small.width = gw; small.height = gh;
   const sc = small.getContext('2d'); const img = sc.createImageData(gw, gh);
-  const ids = Object.keys(REGIONS).map(Number); const got = new Set(done.map((c) => c.id));
+  const ids = Object.keys(REGIONS).map(Number); const got = new Set(lit.map((c) => c.id));
   for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
     const x = gx * G + G / 2; const y = gy * G + G / 2; let best = Infinity; let who = 0;
     for (const id of ids) { const r = REGIONS[id]; const d = ((x - r.cx) / r.rx) ** 2 + ((y - r.cy) / r.ry) ** 2; if (d < best) { best = d; who = id; } }
