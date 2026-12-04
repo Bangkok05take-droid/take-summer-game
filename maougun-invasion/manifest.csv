@@ -2,6 +2,7 @@
 assets/bgm/bgm_title.mp3,BGM,ループあり,104.96,タイトル画面「魔王軍のテーマ」,The Giggling Goblins March.mp3（2026-12-04 受領）
 assets/bgm/bgm_menu.mp3,BGM,ループあり,83.41,作戦会議（ステージ選択・全体マップ・偵察・編成・強化）,The Villains Strategy.mp3（2026-12-04 受領）
 assets/bgm/bgm_battle_1.mp3,BGM,ループあり,138.45,通常戦闘 第1〜3章「魔王軍の進軍」（第4章以降・ボス戦の曲が届くまで代わりにも使う）,The Grand Villains March.mp3（2026-12-04 受領）
+assets/bgm/bgm_boss.mp3,BGM,ループあり,167.11,ボス戦（ボス・強敵が現れた瞬間から切りかえ）,The Sealing Ritual.mp3（2026-12-04 受領）
 assets/bgm/bgm_shrine.mp3,BGM,ループあり,164.81,封印の祠の会話（大魔王と側近）,The Elders Quiet Advice.mp3（2026-12-04 受領）
 assets/bgm/jingle_win.mp3,ジングル,ループなし,4.83,戦闘に勝利（侵略成功！）の結果画面で1回,The Villains Victory.mp3（2026-12-04 受領）
 assets/bgm/bgm_lose.mp3,BGM,ループあり,148.85,戦闘に敗北（祠が破られた…）の結果画面,The Final Stand.mp3（2026-12-04 受領）

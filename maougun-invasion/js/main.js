@@ -49,7 +49,7 @@ const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlo
 const MENU_BGM = 'assets/bgm/bgm_menu.mp3'; // 作戦会議（2026-12-04）。画面を移っても同じ曲なら続きから流れる
 const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM };
 // 戦闘の BGM（2026-12-04）。章ごとに決める。まだ届いていない曲は、届いている近い曲で代わりに鳴らす
-//   第1〜3章：進軍（bgm_battle_1）。第4〜7章（bgm_battle_2）・第8〜10章（bgm_battle_3）・ボス・壊滅した町は、届くまで進軍で代用
+//   第1〜3章：進軍（bgm_battle_1）。第4〜7章（bgm_battle_2）・第8〜10章（bgm_battle_3）・壊滅した町は、届くまで進軍で代用。ボスが現れたら bgm_boss に切りかえ
 const BATTLE_BGM = { 1: 'assets/bgm/bgm_battle_1.mp3' };
 function battleBgm(stageId) {
   const st = STAGES[stageId]; const ch = st ? st.chapter : 1;
@@ -389,6 +389,7 @@ $('btnQuit').addEventListener('click', () => { app.battle = null; toSelect(); })
 
 const frameEvents = []; // 1フレーム分の戦闘イベント（効果音をまとめて決める）
 function onBattleEvent(ev) {
+  if (ev.type === 'heroAlarm' && app.screen === 'battle') sound.playBgm('assets/bgm/bgm_boss.mp3'); // ボス・強敵が現れた瞬間からボス戦の曲（2026-12-04）
   frameEvents.push(ev);
   if (ev.type === 'denied') hud.deny(ev.key);
   if (ev.type === 'heroAlarm' && app.stageId === '1-5' && STORY.heroLines && STORY.heroLines[ev.who]) { // 旧 1-5 用の一言（最終決戦では出さない）
