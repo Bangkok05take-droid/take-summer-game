@@ -42,7 +42,7 @@ export const UNITS = {
     interval: 2.6, windup: 0.7, kb: 2, attack: 'single', size: 1.3,
   },
   ranged: {
-    role: '遠距離', attackType: 'long', target: 'front', line: 'back', tier: 1, evolvesTo: 'ranged_2', growth: GROWTH,
+    role: '遠距離', attackType: 'long', target: 'support', line: 'back', tier: 1, evolvesTo: 'ranged_2', growth: GROWTH, // 2026-12-05：回復役 → 中間距離 → 前列の順に狙う
     cost: 200, cooldown: 6, hp: 170, atk: 34, range: 210, speed: 36,
     interval: 2.3, windup: 0.5, kb: 2, attack: 'single', projectile: 'arrow', size: 0.85,
     flight: [0.22, 0.35], // 2026-11-25：放物線の矢。近いほど早く届き、届いた瞬間にダメージ

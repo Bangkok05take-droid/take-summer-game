@@ -373,11 +373,20 @@ export class Battle {
       .sort((a, b) => (a.isBase - b.isBase) || (isHealer(b.target) - isHealer(a.target)) || (a.dist - b.dist));
   }
 
+  // 弓（target: 'support'・2026-12-05）：射程内の回復役 → 中間距離の敵（後衛・射程の長い敵）→ 前列（近い順）。拠点は最後
+  supportTargets(list) {
+    const isHealer = (o) => !!(o.def && (o.def.heal || (o.def.skills || []).some((s) => s.type === 'heal')));
+    const isMid = (o) => !!(o.def && (o.def.line === 'back' || (o.def.range || 0) >= 100));
+    const rank = (t) => (t.isBase ? 3 : isHealer(t.target) ? 0 : isMid(t.target) ? 1 : 2);
+    return list.slice().sort((a, b) => rank(a) - rank(b) || a.dist - b.dist);
+  }
+
   resolveAttack(e) {
     const d = e.def;
     const all = this.targetsInRange(e, 10); // 準備のあいだに少し離れても当たる
     let list = all;
     if (d.target === 'backline') list = this.backlineTargets(all);
+    else if (d.target === 'support') list = this.supportTargets(all);
     if (!list.length) {
       // 空振り：攻撃の演出は続ける（飛び道具は手前に落ちる）
       this.events.push({ type: 'whiff', id: e.id, x: e.x, side: e.side });
