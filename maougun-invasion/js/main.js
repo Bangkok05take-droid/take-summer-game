@@ -90,6 +90,7 @@ $('btnNew').addEventListener('click', () => {
   startNew();
 });
 function startNew() {
+  try { localStorage.removeItem(SLIDES_KEY); } catch { /* 保存できない環境 */ } // 2026-12-05：「はじめから」は毎回オープニングから（前は端末で1回だけ）
   app.profile = resetProfile();
   save();
   playOpening(() => startStage('1-1'));
