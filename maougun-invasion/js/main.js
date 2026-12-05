@@ -100,7 +100,7 @@ function slidesSeen() { try { return localStorage.getItem(SLIDES_KEY) === '1'; }
 function playSlides(done) {
   for (const sl of OPENING_SLIDES) { const im = new Image(); im.src = sl.src; } // 先に読み込む
   let i = -1;
-  const finish = () => { try { localStorage.setItem(SLIDES_KEY, '1'); } catch { /* 保存できない環境 */ } app.slideNext = null; $('scSlides').hidden = true; done(); };
+  const finish = () => { try { localStorage.setItem(SLIDES_KEY, '1'); } catch { /* 保存できない環境 */ } app.slideNext = null; $('scSlides').hidden = true; sound.playBgm(null); done(); }; // オープニングの曲はスライドの間だけ
   const next = () => {
     i++;
     if (i >= OPENING_SLIDES.length) { finish(); return; }
@@ -110,6 +110,7 @@ function playSlides(done) {
   };
   app.slideNext = next; app.slideSkip = finish;
   show(null); $('scSlides').hidden = false;
+  sound.playBgm('assets/bgm/bgm_opening.mp3'); // オープニング「かつての決戦と封印」（2026-12-05）
   next();
 }
 $('scSlides').addEventListener('click', (e) => { if (e.target.id === 'btnSlideSkip') return; if (app.slideNext) app.slideNext(); });
