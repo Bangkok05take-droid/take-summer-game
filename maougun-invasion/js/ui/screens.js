@@ -156,7 +156,7 @@ export class TalkPlayer {
     $('talkWho').classList.toggle('human', HUMAN_SPEAKERS.includes(l.who));
     $('talkText').textContent = l.text;
     // 演出（台詞は変えない）：absorb＝発光と魔力の放出／quake＝画面の振動
-    { const sc = $('scTalk'); sc.classList.remove('fx-absorb', 'fx-quake'); if (l.fx) { void sc.offsetWidth; sc.classList.add('fx-' + l.fx); } }
+    { const sc = $('scTalk'); sc.classList.remove('fx-absorb', 'fx-quake'); if (l.fx) { void sc.offsetWidth; sc.classList.add('fx-' + l.fx); if (l.fx === 'absorb') sound.play('glow'); if (l.fx === 'quake') sound.play('quake'); } } // 演出の音（第4弾）
     if (l.revive) this.revived = true;
     { const sg = this.seg[this.i];
       if (sg !== this.lastSeg) { // 場面が変わったら（地の文から）、前の場面の顔を片づける
