@@ -463,15 +463,16 @@ function afterWin() {
 }
 function playCrystalEvent(done) { playFeatureEvent(CRYSTAL_EVENT, applyCrystal, done); }
 // 特殊イベント：会話 → 記録（apply は1回だけ効く）→ 新機能の解放画面 → 続きの会話
+const EVENT_BGM = 'assets/bgm/bgm_event.mp3'; // 特殊イベントの曲（2026-12-05）
 function playFeatureEvent(EV, apply, done) {
-  talk.play(EV.LINES, 'shrine', () => {
+  talk.play(EV.LINES, 'shrine', () => { // 特殊イベント（魔力回復・究極進化）は特殊イベントの曲
     apply(app.profile); save(); // 解放を記録（重複しない）
     const F = EV.FEATURE;
     $('featTitle').textContent = F.title; $('featText').textContent = F.text;
     $('featItems').innerHTML = F.items.map((t) => `<li>・${t}</li>`).join('');
     $('ovFeature').hidden = false;
-    app.afterFeature = () => talk.play(EV.AFTER, 'shrine', done);
-  });
+    app.afterFeature = () => talk.play(EV.AFTER, 'shrine', done, { bgm: EVENT_BGM });
+  }, { bgm: EVENT_BGM });
 }
 function playFinalMarch(done) {
   talk.play(FINAL_MARCH.LINES, 'shrine', () => {

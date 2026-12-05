@@ -6,6 +6,7 @@ assets/bgm/bgm_battle_1.mp3,BGM,ループあり,138.45,通常戦闘 第1〜3章�
 assets/bgm/bgm_battle_2.mp3,BGM,ループあり,89.63,通常戦闘 第4〜7章（第8〜10章の曲が届くまで代わりにも使う）,Demon Councils Next Move.mp3（2026-12-05 受領）
 assets/bgm/bgm_boss.mp3,BGM,ループあり,167.11,ボス戦（ボス・強敵が現れた瞬間から切りかえ）,The Sealing Ritual.mp3（2026-12-04 受領）
 assets/bgm/bgm_shrine.mp3,BGM,ループあり,164.81,封印の祠の会話（大魔王と側近）,The Elders Quiet Advice.mp3（2026-12-04 受領）
+assets/bgm/bgm_event.mp3,BGM,ループあり,89.99,特殊イベント（壊滅した町・オルド／魔力回復・究極進化の会話）,Mischievous March.mp3（2026-12-05 受領）
 assets/bgm/jingle_win.mp3,ジングル,ループなし,4.83,戦闘に勝利（侵略成功！）の結果画面で1回,The Villains Victory.mp3（2026-12-04 受領）
 assets/bgm/bgm_lose.mp3,BGM,ループあり,148.85,戦闘に敗北（祠が破られた…）の結果画面,The Final Stand.mp3（2026-12-04 受領）
 assets/se/se_tap.mp3,効果音(SE),ループなし,0.24,メニューの選択・決定が成立したとき（魔力炉・呪文の成功、編成に入れたときも）,決定ボタンを押す34.mp3
