@@ -1,5 +1,4 @@
 /* 戦闘以外の画面：ステージ選択・会話・戦利品・ユニット解放・強化 */
-import { cardSvg, gemSvg, crestSvg } from './stagecard.js';
 import { SKIN } from '../data/skin.js';
 import { sound } from '../core/sound.js';
 import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
@@ -23,27 +22,39 @@ const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padSt
 // 地図の上の位置（%）。章ごとに3つ
 
 // ch：表示する章（CHAPTERS の1つ）。onChapter(ch)：章のタブを押したとき
-// ステージ選択（2026-12-04 承認デザイン）。カードの絵は stagecard.js の SVG、文字はゲームのデータから重ねる。
-//   並び：章のステージ数ごとの横位置・高さ（%・#stageMap 基準）。3面は承認画像の配置。カードの大きさ（--cs）も面数で変える
+// ステージ選択（2026-12-05・全章共通テンプレート）。素材は assets/approved/ui/select（文字なしの絵）、文字はゲームのデータから重ねる。
+// 座標は 1536×864 基準（layout.json）。画面は 960×540 なので CSS 側で 0.625 倍する（--k）。表示とタップは同じ座標
+const SEL = 'assets/approved/ui/select/';
+const CARD = { // 状態ごとの大きさと、カードの中の文字・バッジの位置（カードの左上からの割合。preview.html と layout.json の座標差）
+  cleared: { w: 291, h: 268, id: [0.38, 42], nm: [0.578, 31], st: { x: 0.141, y: 0.701, w: 0.722 } },
+  next: { w: 328, h: 306, id: [0.373, 48], nm: [0.559, 36], st: { x: 0.134, y: 0.686, w: 0.741 } },
+  locked: { w: 275, h: 257, id: [0.377, 37], nm: [0.576, 29], st: { x: 0.116, y: 0.70, w: 0.771 } },
+};
+// 面数ごとのカードの中心（1536×864 基準）と倍率。3面は参考配置どおり
 const LAYOUT = {
-  1: { x: [50], y: [46], cs: 1 },
-  2: { x: [32, 68], y: [42, 50], cs: 1 },
-  3: { x: [20.7, 51.3, 83.3], y: [39, 51, 43], cs: 1 },
-  4: { x: [13, 37.5, 62.5, 87], y: [40, 52, 41, 52], cs: 0.88 },
-  5: { x: [10.2, 30.1, 50, 69.9, 89.8], y: [40, 52, 40, 52, 40], cs: 0.76 },
+  1: { x: [768], y: [470], s: 1 },
+  2: { x: [500, 1036], y: [440, 490], s: 1 },
+  3: { x: [332.5, 786, 1262.5], y: [430, 497, 446.5], s: 1 },
+  4: { x: [228, 596, 964, 1318], y: [432, 500, 432, 500], s: 0.86 },
+  5: { x: [166, 467, 768, 1069, 1370], y: [430, 500, 430, 500, 430], s: 0.74 },
 };
 export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   $('selChap').textContent = ch.special ? '特別' : `第${ch.id}章`;
   $('selChapName').textContent = ch.name;
-  if (!$('selCrest').firstChild) $('selCrest').innerHTML = crestSvg();
-  if (!$('selGem').firstChild) $('selGem').innerHTML = gemSvg();
+  { // 章の帯に収まるように、長い題名は文字を小さく（帯の文字の幅 537・基準 50）
+    const n = [...(($('selChap').textContent) + '　' + ch.name)].length;
+    $('selChap').parentElement.style.fontSize = `calc(var(--k) * ${Math.min(50, 520 / n)})`;
+  }
+  // 章タブ：通常／選択中／特別。未解放は通常の絵に鍵
   const tabs = $('chapTabs'); tabs.innerHTML = '';
-  // 「特別」（壊滅した町）はイベントのあとだけ出す
-  const ruinDone = !!(p.events && p.events.ruin && p.events.ruin.done);
+  const ruinDone = !!(p.events && p.events.ruin && p.events.ruin.done); // 「特別」（壊滅した町）はイベントのあとだけ出す
   for (const c of ruinDone ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
-    const t = document.createElement('button'); t.type = 'button'; t.className = 'chapTab' + (c === ch ? ' on' : '') + (c.special ? ' special' : ''); t.dataset.chapter = c.id;
-    const open = c.special || isStageOpen(p, c.stages[0]);
-    t.innerHTML = c.special ? '<span>特別</span>' : open ? `<span>第${c.id}章</span>` : `<span class="lk">第${c.id}章<span class="lock" aria-label="未解放">🔒</span></span>`; t.disabled = !open;
+    const on = c === ch; const open = c.special || isStageOpen(p, c.stages[0]);
+    const kind = on ? 'selected' : c.special ? 'special' : 'normal';
+    const t = document.createElement('button'); t.type = 'button'; t.className = `chapTab ${kind}` + (on ? ' on' : '') + (c.special ? ' special' : '') + (open ? '' : ' locked'); t.dataset.chapter = c.id;
+    const label = c.special ? '特別' : `第${c.id}章`;
+    t.innerHTML = `<img src="${SEL}tab-${kind}.png" alt=""><span class="tl">${label}</span>` + (open ? '' : `<img class="lk" src="${SEL}lock.png" alt="">`);
+    t.disabled = !open; t.setAttribute('aria-label', label + (open ? '' : '（未解放）'));
     if (onChapter) t.addEventListener('click', () => onChapter(c));
     tabs.appendChild(t);
   }
@@ -51,71 +62,54 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   $('selLord').textContent = lordLevel(p);
   const ids = ch.stages;
   const lay = LAYOUT[Math.min(5, ids.length)] || LAYOUT[3];
-  const map = $('stageMap');
-  map.innerHTML = '';
-  map.style.setProperty('--cs', lay.cs);
-  const pos = {}; ids.forEach((id, i) => { pos[id] = [lay.x[i], lay.y[i]]; });
-  // 進行ルート：到達済みの区間は明るい実線、まだの区間は点線（カードの後ろを通す）
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  const links = [];
-  for (let i = 0; i < ids.length - 1; i++) {
-    const [x1, y1] = pos[ids[i]]; const [x2, y2] = pos[ids[i + 1]];
-    const done = !!(p.stages[ids[i]] && p.stages[ids[i]].cleared);
-    for (const cls of done ? ['glow', 'core'] : ['dash']) {
-      const line = document.createElementNS(ns, 'line');
-      Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v));
-      line.setAttribute('class', 'route ' + cls); line.setAttribute('vector-effect', 'non-scaling-stroke');
-      svg.appendChild(line);
-    }
-    links.push({ to: ids[i + 1], done, from: [x1, y1], at: [x2, y2] });
-  }
-  map.appendChild(svg);
+  const map = $('stageMap'); map.innerHTML = '';
   const next = nextStage(p);
   const ruin = p.events && p.events.ruin;
-  const cards = {};
-  for (const id of ids) {
-    const st = STAGES[id];
-    const rec = p.stages[id];
-    const open = isStageOpen(p, id);
-    const cleared = !!(rec && rec.cleared);
-    // 状態：つぎの挑戦を最優先（光らせる）。特別（壊滅した町）は、まだ仲間にしていなければ「再戦できる」として光らせる
+  const info = ids.map((id, i) => {
+    const rec = p.stages[id]; const open = isStageOpen(p, id); const cleared = !!(rec && rec.cleared);
     const isNext = id === 'ex-1' ? !(ruin && ruin.recruited) : id === next;
     const state = isNext && open ? 'next' : cleared || (id === 'ex-1' && open) ? 'cleared' : open ? 'next' : 'locked';
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'node ' + state + (cleared ? ' cleared' : '') + (id === next ? ' next' : '') + (open ? '' : ' locked') + (st.boss ? ' boss' : '');
-    b.dataset.stage = id;
-    const [x, y] = pos[id];
-    b.style.left = x + '%'; b.style.top = y + '%';
-    const status = id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : cleared ? 'クリア済み' : state === 'next' ? 'つぎの挑戦' : '未解放';
-    const icon = state === 'locked' ? '<i class="ico lockIco" aria-hidden="true">🔒</i>' : cleared ? '<i class="ico chk" aria-hidden="true">✔</i>' : '';
-    const label = id === 'ex-1' ? '特別' : id;
-    b.innerHTML = (state === 'next' ? '<span class="aura" aria-hidden="true"></span>' : '') + cardSvg(state)
-      + `<span class="cardText"><span class="id">${label}${st.boss ? '<b class="bossTag">BOSS</b>' : ''}</span><span class="nm">${st.name}</span>`
-      + `<span class="st">${icon}<span>${status}</span>${state === 'next' && !cleared ? '<i class="go" aria-hidden="true">≫</i>' : ''}</span></span>`;
-    b.disabled = !open;
-    b.setAttribute('aria-label', `${id} ${st.name}（${status}）`);
-    if (cleared && rec.bestTime) b.title = `最速 ${fmtTime(rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
-    b.addEventListener('click', () => onPick(id));
-    map.appendChild(b);
-    cards[id] = b;
+    return { id, i, rec, open, cleared, state, cx: lay.x[i], cy: lay.y[i] };
+  });
+  const S = lay.s;
+  // 進行ルート：カードの中心どうしを結ぶ（到達ずみ＝実線／まだ＝点線をタイル描画）。区間の真ん中に光る点
+  for (let i = 0; i < info.length - 1; i++) {
+    const a = info[i]; const b = info[i + 1]; const done = a.cleared;
+    const dx = b.cx - a.cx; const dy = b.cy - a.cy; const len = Math.hypot(dx, dy); const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    const r = document.createElement('i'); r.className = 'route ' + (done ? 'reached' : 'locked');
+    r.style.cssText = `--x:${a.cx};--y:${a.cy};--len:${len};transform:rotate(${ang}deg)`;
+    map.appendChild(r);
+    const n = document.createElement('img'); n.className = 'routeNode'; n.alt = ''; n.src = SEL + 'route-node.svg';
+    const ns = done ? 36 : 27; n.style.cssText = `--x:${(a.cx + b.cx) / 2 - ns / 2};--y:${(a.cy + b.cy) / 2 - ns / 2};--s:${ns}`;
+    map.appendChild(n);
   }
-  // ルートの光る点：次のカードの左のふちの少し手前（カードの大きさが決まってから置く）
-  const placeDots = () => {
-    const mr = map.getBoundingClientRect(); if (!mr.width) return;
-    for (const l of links) {
-      const cr = cards[l.to].querySelector('.cardArt').getBoundingClientRect();
-      const ex = ((cr.left - mr.left) / mr.width) * 100 - 0.4;
-      const t = (ex - l.from[0]) / (l.at[0] - l.from[0] || 1);
-      const ey = l.from[1] + (l.at[1] - l.from[1]) * Math.max(0, Math.min(1, t));
-      const dot = document.createElement('i'); dot.className = 'routeDot' + (l.done ? ' done' : '');
-      dot.style.left = ex + '%'; dot.style.top = ey + '%';
-      map.insertBefore(dot, svg.nextSibling);
+  for (const c of info) {
+    const st = STAGES[c.id]; const d = CARD[c.state];
+    const w = d.w * S; const h = d.h * S; const x = c.cx - w / 2; const y = c.cy - h / 2;
+    const status = c.id === 'ex-1' ? (ruin && ruin.recruited ? 'オルド加入ずみ' : '再戦できる') : c.cleared ? 'クリア済み' : c.state === 'next' ? 'つぎの挑戦' : '未解放';
+    if (c.state === 'next') { // 次の挑戦のカードの背面の光（上下左右32の余白）
+      const g = document.createElement('img'); g.className = 'glowNext'; g.alt = ''; g.src = SEL + 'glow-next.png';
+      g.style.cssText = `--x:${x - 32 * S};--y:${y - 32 * S};--w:${w + 64 * S};--h:${h + 64 * S}`;
+      map.appendChild(g);
     }
-  };
-  requestAnimationFrame(placeDots);
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'node ' + c.state + (c.cleared ? ' cleared' : '') + (c.id === next ? ' next' : '') + (c.open ? '' : ' locked') + (st.boss ? ' boss' : '');
+    b.dataset.stage = c.id;
+    b.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};--s:${S}`;
+    const label = c.id === 'ex-1' ? '特別' : c.id;
+    // 長い面名は小さく（8文字まで基準の大きさ。それより長いと縮め、2行まで）
+    const len = [...st.name].length; const nmSize = d.nm[1] * S * (len <= 7 ? 1 : len <= 9 ? 0.9 : 0.84) * (S < 0.8 && len > 7 ? 1.06 : 1); // 長い面名は少し小さくし、2行に分ける
+    const badge = c.id === 'ex-1' ? '' : `<img class="badge" src="${SEL}status-${c.cleared ? 'cleared' : c.state}.png" alt="" style="left:${d.st.x * 100}%;top:${d.st.y * 100}%;width:${d.st.w * 100}%">`;
+    b.innerHTML = `<img class="frame" src="${SEL}card-${c.state}.png" alt="">`
+      + `<span class="id" style="top:${d.id[0] * 100}%;font-size:calc(var(--k) * ${d.id[1] * S})">${label}${st.boss ? '<b class="bossTag">BOSS</b>' : ''}</span>`
+      + `<span class="nm" style="top:${d.nm[0] * 100}%;font-size:calc(var(--k) * ${nmSize})">${st.name}</span>`
+      + badge + (c.id === 'ex-1' ? `<span class="exSt">${status}</span>` : '');
+    b.disabled = !c.open;
+    b.setAttribute('aria-label', `${c.id} ${st.name}${st.boss ? '（ボス）' : ''}・${status}`);
+    if (c.cleared && c.rec.bestTime) b.title = `最速 ${fmtTime(c.rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
+    b.addEventListener('click', () => onPick(c.id));
+    map.appendChild(b);
+  }
 }
 
 // ---------- 会話 ----------
