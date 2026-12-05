@@ -119,8 +119,8 @@ export function reasonText(chk, cap) {
     case 'mana': return `魔力が足りません（あと ${Math.ceil(chk.need)}）`;
     case 'cooldown': return `再召喚まで あと ${chk.wait.toFixed(1)} 秒`;
     case 'cap': return `出撃上限です（同時に ${cap} 体まで）`;
-    case 'alive': return 'この幹部は出撃中です（戦場の幹部は1体まで）';
-    case 'bossOut': return `ほかの幹部（${SKIN.names[chk.who] || '幹部'}）が出撃中です。戦場の幹部は1体まで`;
+    case 'alive': return 'この幹部は出撃中です（同じ幹部は1体まで）';
+    case 'bossOut': return 'ほかの幹部が出撃中です';
     case 'furnace': return `魔力炉を Lv${chk.lv} まで上げると召喚できます`;
     case 'charging': return '魔王の呪文はまだたまっていません';
     case 'noTarget': return '呪文を当てる相手がいません';

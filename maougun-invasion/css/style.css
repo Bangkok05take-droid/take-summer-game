@@ -648,3 +648,5 @@ body.portrait #rotate { display: flex; }
 #scTitle.art .textSize > span { display: none; }
 #scTitle.art .textSize button { flex: 1; min-width: 0; height: 100%; padding: 0; border-radius: calc(var(--u) * 9); border: calc(var(--u) * 1.5) solid #6d6585; background: linear-gradient(180deg, #2c1838, #1c0d26); color: #fff3d0; font-weight: 900; font-size: calc(var(--u) * 15); }
 #scTitle.art .textSize button.on { border-color: #f2c85b; background: linear-gradient(180deg, #8b45f0, #5b1fc0); }
+
+#btnFormUpgrade { border-color: #f2c85b; background: linear-gradient(180deg, #8b5cf6, #5b21b6); color: #fff3d0; font-weight: 900; } /* 編成画面の強化ボタン（2026-12-05） */
