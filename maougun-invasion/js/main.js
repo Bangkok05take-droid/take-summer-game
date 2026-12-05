@@ -150,8 +150,8 @@ function goFull() {
 }
 const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
-if (!canFull || standalone) $('btnFull').hidden = true;
-$('btnFull').addEventListener('click', goFull);
+if (standalone) $('btnFull').hidden = true; // 絵に「全画面」が描かれているので、使えない端末でもボタンは残して案内を出す
+$('btnFull').addEventListener('click', () => { if (canFull) goFull(); else alert('この端末では、共有メニューの「ホーム画面に追加」から開くと全画面で遊べます。'); });
 // スマホは最初のタップで自動的に全画面へ
 if (canFull && !standalone && matchMedia('(pointer: coarse)').matches) {
   document.addEventListener('pointerup', function once() { document.removeEventListener('pointerup', once, true); goFull(); }, true);
@@ -639,6 +639,8 @@ document.addEventListener('dblclick', (ev) => ev.preventDefault());
 
 applyUiSkin();
 installUiSounds($('game'));
+// タイトルの音量スライダー：つまみの左側を紫で塗る（--p）
+for (const r of document.querySelectorAll('.volume input[type=range]')) { const f = () => r.style.setProperty('--p', r.value + '%'); f(); r.addEventListener('input', f); }
 preloadWorldMap();
 fit();
 toTitle();
