@@ -55,7 +55,7 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
     const label = c.special ? '特別' : `第${c.id}章`;
     t.innerHTML = `<img src="${SEL}tab-${kind}.png" alt=""><span class="tl">${label}</span>` + (open ? '' : `<img class="lk" src="${SEL}lock.png" alt="">`);
     t.disabled = !open; t.setAttribute('aria-label', label + (open ? '' : '（未解放）'));
-    if (onChapter) t.addEventListener('click', () => onChapter(c));
+    if (onChapter) t.addEventListener('click', () => { if (!on) sound.play('page'); onChapter(c); }); // 章の切りかえ
     tabs.appendChild(t);
   }
   $('selStones').textContent = p.stones;

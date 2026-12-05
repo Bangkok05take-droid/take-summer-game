@@ -105,6 +105,7 @@ function playSlides(done) {
     i++;
     if (i >= OPENING_SLIDES.length) { finish(); return; }
     const sl = OPENING_SLIDES[i]; const img = $('slideImg'); const tx = $('slideText');
+    if (i > 0) sound.play('page'); // ページをめくる（第3弾）
     img.classList.remove('on'); tx.classList.remove('on');
     setTimeout(() => { img.src = sl.src; tx.textContent = sl.text; void tx.offsetWidth; img.classList.add('on'); tx.classList.add('on'); }, i === 0 ? 0 : 250);
   };
@@ -213,6 +214,7 @@ function showJoin(id, done) {
     $('unlockRole').textContent = '魔王軍に参戦！ この戦闘から召喚可能！';
   }
   $('scUnlock').classList.add('join');
+  sound.play('join'); // 幹部が仲間に加わる瞬間（第3弾）
   show('scUnlock');
   app.joinThen = () => { $('scUnlock').classList.remove('join'); done(); };
 }
@@ -259,7 +261,7 @@ $('btnEnemyClose').addEventListener('click', () => { $('ovEnemy').hidden = true;
 const speakerKey = (name) => ({ ティウ: 'tiw', モッ: 'mot', ワーン: 'waan', コイ: 'koi' }[name] || name);
 $('btnToTitle').addEventListener('click', toTitle);
 // 全体マップ（2026-11-29。「オープニングを見る」の場所に置きかえ）
-$('btnWorldMap').addEventListener('click', () => { show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount')); });
+$('btnWorldMap').addEventListener('click', () => { sound.play('page'); show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount')); });
 $('btnWorldBack').addEventListener('click', () => toSelect(app.lastChapter));
 $('btnUpgrade').addEventListener('click', toUpgrade);
 
@@ -282,7 +284,7 @@ const hud = new Hud({
   furnace() {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canUpgradeFurnace();
-    if (chk.ok) { sound.play('tap'); b.queue({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); tutor.notify('furnace'); }
+    if (chk.ok) { sound.play('furnace'); b.queue({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); tutor.notify('furnace'); }
     else { hud.toast(reasonText(chk)); sound.play('denied'); }
   },
   spell() {

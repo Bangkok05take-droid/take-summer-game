@@ -33,6 +33,17 @@ export const SE = {
   levelup:      { src: 'assets/se/se_levelup.mp3',      gain: 0.55, gap: 0.15, voices: 2 }, // 魔物のレベル上げ・進化（2026-12-04：「オウ！」に差し替え）
   lord_up:      { src: 'assets/se/se_lord_up.mp3',      gain: 0.55, gap: 0.15, voices: 2 }, // 大魔王の力の強化（2026-12-04：「イェーイ！」）
   coin:         { src: 'assets/se/se_coin.mp3',         gain: 0.50, gap: 0.50, voices: 1 },
+  // 第3弾（2026-12-05）
+  summon_boss:  { src: 'assets/se/se_summon_boss.mp3',  gain: 0.70, gap: 0.50, voices: 1 },
+  furnace:      { src: 'assets/se/se_furnace.mp3',      gain: 0.55, gap: 0.20, voices: 1 },
+  join:         { src: 'assets/se/se_join.mp3',         gain: 0.60, gap: 1.00, voices: 1 },
+  page:         { src: 'assets/se/se_page.mp3',         gain: 0.40, gap: 0.15, voices: 1 },
+  charge:       { src: 'assets/se/se_charge.mp3',       gain: 0.65, gap: 0.50, voices: 1 },
+  freeze:       { src: 'assets/se/se_freeze.mp3',       gain: 0.55, gap: 0.50, voices: 1 },
+  thunder:      { src: 'assets/se/se_thunder.mp3',      gain: 0.65, gap: 0.80, voices: 1 },
+  stun:         { src: 'assets/se/se_stun.mp3',         gain: 0.40, gap: 0.30, voices: 1 },
+  wave:         { src: 'assets/se/se_wave.mp3',         gain: 0.55, gap: 0.40, voices: 1 },
+  cannon:       { src: 'assets/se/se_cannon.mp3',       gain: 0.50, gap: 0.30, voices: 2 },
 };
 
 const VOL_KEY = 'maougunInvasion.volume';
@@ -153,6 +164,7 @@ const LIGHT = new Set(['mass', 'mass_2', 'mass_3a', 'mass_3b', 'fast', 'fast_2',
 // 重い攻撃（岩男系・木槌小鬼系・ワニ将軍）。キーは基本形（進化しても同じ）（第2弾・2026-12-03）
 const HEAVY = new Set(['tank', 'mallet', 'charger']);
 let spellWasReady = false;
+const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental']);
 
 /* 1フレーム分の戦闘イベントから、鳴らす音を決める。
  * - 同じ攻撃で「斬撃」と「拠点命中」が重なるときは、拠点命中だけを1回
@@ -173,11 +185,19 @@ export function battleSounds(events, battle) {
   }
   const keyOf = (ev) => ev.srcKey || (battle && battle.entities.find((e) => e.id === ev.src) || {}).key;
   for (const ev of events) {
-    if (ev.type === 'spawn' && ev.summoned) want.add('summon');
+    if (ev.type === 'spawn' && ev.summoned) want.add(BOSS_KEYS.has(ev.key) ? 'summon_boss' : 'summon'); // 幹部は重く派手に
+    else if (ev.type === 'skill') { // 特技（第3弾）
+      if (ev.skill === 'charge') want.add('charge');
+      else if (ev.skill === 'freeze') want.add('freeze');
+      else if (ev.skill === 'thunder') want.add('thunder');
+      else if ((ent(ev.id) || {}).def && ent(ev.id).def.hero && /wave/.test(ev.skill)) want.add('wave'); // ボス・勇者の範囲攻撃
+    }
+    else if (ev.type === 'stun') want.add('stun');
     else if (ev.type === 'death') want.add(ev.side === 'demon' ? 'down_demon' : 'down_human');
     else if (ev.type === 'shot') {
       const k = (ent(ev.id) || {}).key;
-      if (ev.kind === 'arrow') want.add('arrow');
+      if (k === 'turret') want.add('cannon'); // 移動式大砲
+      else if (ev.kind === 'arrow') want.add('arrow');
       else if (ev.kind === 'magic' && k === 'area') want.add('fire');
       else if (ev.kind === 'orb' && ev.side === 'human') want.add('magic');
     }
@@ -194,6 +214,8 @@ export function battleSounds(events, battle) {
   }
   // 倒れる音が鳴るフレームは、同じ命中の打撃音を控えめに（倒れる音を聞かせる）
   if (want.has('hit_heavy')) want.delete('hit_light');
+  if (want.has('summon_boss')) want.delete('summon');
+  if (want.has('freeze')) want.delete('stun'); // 凍る音を優先
   for (const n of want) sound.play(n, (n === 'hit_light' || n === 'hit_slash') && (want.has('down_demon') || want.has('down_human')) ? { gain: 0.6 } : {});
 }
 
@@ -201,7 +223,7 @@ export function battleSounds(events, battle) {
 // もどる・キャンセルのボタン（それ以外のボタンは決定音）
 const CANCEL_IDS = new Set(['btnReconBack', 'btnFormBack', 'btnWorldBack', 'btnUpBack', 'btnToTitle', 'btnEnemyClose', 'btnResetNo', 'btnEvoNo', 'btnQuit', 'btnBackSelect']);
 // 音を自分で決めるボタン（戦闘の召喚・魔力炉・呪文は成功したときだけ、編成のカードは入れる／外すで変える）
-const SELF_HANDLED = (b) => b.closest('#slots') || b.id === 'btnFurnace' || b.id === 'btnSpell' || b.classList.contains('fcard') || b.closest('.volume') || b.closest('#upUnits, #upGlobal') || b.id === 'btnEvoYes'; // 強化・進化は成功でレベルアップ音（第2弾）
+const SELF_HANDLED = (b) => b.closest('#slots') || b.id === 'btnFurnace' || b.id === 'btnWorldMap' || b.classList.contains('chapTab') || b.id === 'btnSpell' || b.classList.contains('fcard') || b.closest('.volume') || b.closest('#upUnits, #upGlobal') || b.id === 'btnEvoYes'; // 強化・進化は成功でレベルアップ音（第2弾）
 
 export function installUiSounds(root) {
   // 最初のタップで音を有効にする（スマホ。タイトル画面の最初のタップ）
