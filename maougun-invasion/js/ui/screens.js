@@ -126,7 +126,7 @@ export class TalkPlayer {
     $('btnSkip').addEventListener('click', (ev) => { ev.stopPropagation(); this.finish(); });
   }
   get active() { return !$('scTalk').hidden; }
-  play(lines, bg, done) {
+  play(lines, bg, done, opts = {}) { // opts.bgm：この会話の BGM（無ければ背景で決める：祠＝祠の曲・壊滅した町＝特殊イベントの曲）
     if (!lines || !lines.length) { done(); return; }
     this.lines = lines; this.i = 0; this.done = done;
     // 場面ごと（地の文で区切る）に、人間が出てくるかどうか
@@ -143,7 +143,8 @@ export class TalkPlayer {
     $('scTalk').hidden = false;
     // 封印の祠の会話（大魔王と側近）は専用の BGM。終わったら、それまでの曲に戻す（2026-12-04）
     this.prevBgm = undefined;
-    if (bg === 'shrine') { this.prevBgm = sound.bgmSrc; sound.playBgm('assets/bgm/bgm_shrine.mp3'); }
+    const bgm = opts.bgm || (bg === 'shrine' ? 'assets/bgm/bgm_shrine.mp3' : bg === 'ruin' ? 'assets/bgm/bgm_event.mp3' : null); // 2026-12-05：特殊イベントの曲
+    if (bgm) { this.prevBgm = sound.bgmSrc; sound.playBgm(bgm); }
     this.show();
   }
   show() {
