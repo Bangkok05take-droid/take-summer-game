@@ -436,7 +436,7 @@ test('魔王の力：呪文の威力とため時間が強化される', () => {
 test('全ユニットに攻撃タイプと標的の選び方がある（射程とは別）', () => {
   for (const [k, d] of Object.entries({ ...UNITS, ...BOSSES, ...EVOLUTIONS })) {
     assert.ok(ATTACK_TYPES[d.attackType], k);
-    assert.ok(['front', 'backline'].includes(d.target), k);
+    assert.ok(['front', 'backline', 'support'].includes(d.target), k);
     assert.equal(d.target === 'backline', d.attackType === 'sniper', k);
   }
   assert.equal(UNITS.special.attackType, 'long');
@@ -1265,4 +1265,14 @@ test('最終進化の特殊能力：毒・吸魂・反撃・爆発矢・雷の�
   // 回復の上限：1秒に最大HPの6%まで（4秒分ためられる）
   const hc = makeBattle({ stage: noEnemies(), deck: ['tank'] }); const u = hc.spawn('demon', hc.deckDef('tank'), 900); u.hp = 1;
   hc.healUnit(u, u.maxHp, null); assert.ok(Math.abs((u.hp - 1) - u.maxHp * 0.24) < 2, '一度に回復できるのは24%まで');
+});
+
+test('弓ゴブリン：射程内の回復役 → 中間距離の敵 → 前列の順に狙う（2026-12-05）', () => {
+  const deck = [resolveUnit('ranged', newProfile())];
+  const mk = () => createBattle({ stage: noEnemies({ mana: { start: 9000, max: 9999, regen: 0 } }), deck, humanDefs: HUMANS, config: CONFIG, seed: 1 });
+  const setup = (whos) => { const b = mk(); b.queue({ type: 'summon', key: 'ranged' }); b.step(); const r = b.entities.find((e) => e.key === 'ranged'); const hs = whos.map((w, i) => { const h = b.spawnHuman(w); h.x = r.x - 60 - i * 40; return h; }); return { b, r, hs }; };
+  const pick = (b, r) => b.supportTargets(b.targetsInRange(r, 10))[0].target.key;
+  { const { b, r } = setup(['swordsman', 'mage', 'priest']); assert.equal(pick(b, r), 'priest', '回復役を最初に'); }
+  { const { b, r } = setup(['swordsman', 'mage']); assert.equal(pick(b, r), 'mage', '回復役がいなければ中間距離'); }
+  { const { b, r } = setup(['swordsman', 'militia']); assert.equal(pick(b, r), 'swordsman', 'どちらもいなければいちばん近い前列'); }
 });
