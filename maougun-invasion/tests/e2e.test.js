@@ -551,7 +551,7 @@ try {
     check('つづきからではスライドが出ない', !(await q.locator('#scSlides').isVisible()) && await q.evaluate(() => window.__game.app.screen === 'scSelect'));
     await q.evaluate(() => window.__game.toTitle()); await q.waitForTimeout(100);
     await q.tap('#btnNew'); await q.waitForTimeout(150); if (await q.locator('#btnResetYes').isVisible()) await q.tap('#btnResetYes'); await q.waitForTimeout(300);
-    check('一度見た（スキップした）あとは、はじめからでもスライドは出ない', !(await q.locator('#scSlides').isVisible()) && await q.locator('#scTalk').isVisible());
+    check('はじめからは、一度見たあとでも毎回スライドから始まる（2026-12-05 変更）', await q.locator('#scSlides').isVisible());
     check('スライド：エラーなし', es.length === 0, es.join(' / '));
     await cs.close();
   }
