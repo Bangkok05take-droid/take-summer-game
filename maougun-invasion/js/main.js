@@ -49,12 +49,12 @@ const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlo
 const MENU_BGM = 'assets/bgm/bgm_menu.mp3'; // 作戦会議（2026-12-04）。画面を移っても同じ曲なら続きから流れる
 const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM };
 // 戦闘の BGM（2026-12-04）。章ごとに決める。まだ届いていない曲は、届いている近い曲で代わりに鳴らす
-//   第1〜3章：進軍（bgm_battle_1）。第4〜7章（bgm_battle_2）・第8〜10章（bgm_battle_3）・壊滅した町は、届くまで進軍で代用。ボスが現れたら bgm_boss に切りかえ
-const BATTLE_BGM = { 1: 'assets/bgm/bgm_battle_1.mp3' };
+//   第1〜3章：進軍（bgm_battle_1）。第4〜7章：中盤（bgm_battle_2）。第8〜10章（bgm_battle_3）は届くまで中盤の曲で代用。壊滅した町は進軍。ボスが現れたら bgm_boss に切りかえ
+const BATTLE_BGM = { 1: 'assets/bgm/bgm_battle_1.mp3', 2: 'assets/bgm/bgm_battle_2.mp3' }; // 2：第4〜7章（2026-12-05）
 function battleBgm(stageId) {
   const st = STAGES[stageId]; const ch = st ? st.chapter : 1;
   const want = typeof ch === 'number' ? (ch <= 3 ? 1 : ch <= 7 ? 2 : 3) : 1;
-  return BATTLE_BGM[want] || BATTLE_BGM[1];
+  return BATTLE_BGM[want] || (want === 3 && BATTLE_BGM[2]) || BATTLE_BGM[1]; // 第8〜10章の曲が届くまでは中盤の曲
 }
 function show(id) {
   sound.playBgm(id === 'battle' ? battleBgm(app.stageId) : (BGM_FOR[id] || null));
