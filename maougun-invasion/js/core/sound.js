@@ -52,6 +52,9 @@ export const SE = {
   miss:         { src: 'assets/se/se_miss.mp3',         gain: 0.35, gap: 0.25, voices: 1 },
   glow:         { src: 'assets/se/se_glow.mp3',         gain: 0.60, gap: 0.50, voices: 1 },
   quake:        { src: 'assets/se/se_quake.mp3',        gain: 0.70, gap: 0.50, voices: 1 },
+  // 第5弾（2026-12-05）
+  fog:          { src: 'assets/se/se_fog.mp3',          gain: 0.55, gap: 0.80, voices: 1 },
+  veil:         { src: 'assets/se/se_veil.mp3',         gain: 0.60, gap: 0.80, voices: 1 },
 };
 
 const VOL_KEY = 'maougunInvasion.volume';
@@ -198,6 +201,8 @@ export function battleSounds(events, battle) {
       if (ev.skill === 'charge') want.add('charge');
       else if (ev.skill === 'freeze') want.add('freeze');
       else if (ev.skill === 'thunder') want.add('thunder');
+      else if (ev.skill === 'fog') want.add('fog');   // ヴェイル（第5弾）
+      else if (ev.skill === 'veil') want.add('veil');
       else if ((ent(ev.id) || {}).def && ent(ev.id).def.hero && /wave/.test(ev.skill)) want.add('wave'); // ボス・勇者の範囲攻撃
     }
     else if (ev.type === 'stun') want.add('stun');
