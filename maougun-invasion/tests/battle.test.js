@@ -399,22 +399,18 @@ test('幹部：魔力が足りても魔力炉Lvが足りなければ召喚でき
   assert.equal(b.canSummon('charger').reason, 'mana');
 });
 
-test('幹部：別の幹部が出撃中は召喚できず、撃破後は別の幹部が20秒・同じ幹部が60秒待つ', () => {
+test('幹部：別の幹部は同時に出せる。同じ幹部は戦場に1体まで、撃破後は60秒待つ（2026-12-05）', () => {
   const twin = { ...BOSSES.charger, ready: true, role: 'テスト用の幹部' };
   const deck = [resolveUnit('charger', newProfile()), { ...twin, key: 'twin', hp: 7000 }];
   const b = createBattle({ stage: noEnemies({ mana: { start: 9000, max: 9999, regen: 0 } }), deck, humanDefs: HUMANS, config: CONFIG, seed: 1 });
   b.furnaceLv = 8;
   b.queue({ type: 'summon', key: 'charger' }); b.step();
-  assert.equal(b.canSummon('twin').reason, 'bossOut');
-  assert.equal(b.canSummon('charger').reason, 'alive');
+  assert.ok(b.canSummon('twin').ok, '別の幹部は出せる');
+  assert.equal(b.canSummon('charger').reason, 'alive', '同じ幹部は出せない');
+  b.queue({ type: 'summon', key: 'twin' }); b.step();
+  assert.equal(b.entities.filter((e) => e.def.unique && e.state !== 'dead').length, 2, '幹部2体が同時に戦場に');
   b.damageUnit(b.entities.find((e) => e.key === 'charger'), 1e9, null); b.step();
-  assert.equal(b.canSummon('twin').reason, 'cooldown');
-  assert.ok(b.canSummon('twin').wait <= CONFIG.bossSwitch && b.canSummon('twin').wait > CONFIG.bossSwitch - 1);
-  run(b, CONFIG.bossSwitch + 0.1);
-  assert.ok(b.canSummon('twin').ok, '20秒で別の幹部を出せる');
-  assert.equal(b.canSummon('charger').reason, 'cooldown', '同じ幹部はまだ待つ');
-  run(b, 60 - CONFIG.bossSwitch);
-  assert.ok(b.canSummon('charger').ok, '同じ幹部は60秒で、魔力を払えば何度でも');
+  assert.equal(b.canSummon('charger').reason, 'cooldown', '同じ幹部は撃破から待つ');
 });
 
 test('幹部の召喚費用は 1200〜2200、必要な魔力炉Lvは 2〜8', () => {
@@ -644,7 +640,7 @@ test('竜人オルド：魔力炉 Lv8 でも今の最大魔力では届かない
   assert.ok(BOSSES.ord.unique && BOSSES.ord.needFurnace === 8);
   const b = makeBattle({ stage: noEnemies({ mana: { start: 9999, max: 99999, regen: 0 } }), deck: ['charger', 'ord'] });
   b.furnaceLv = 8; b.queue({ type: 'summon', key: 'charger' }); b.step();
-  assert.equal(b.canSummon('ord').reason, 'bossOut');
+  assert.ok(b.canSummon('ord').ok, 'ワニ将軍が出撃中でもオルドは出せる（2026-12-05）');
 });
 
 test('第4章（港町）：壊滅した町のあと開く（加入・未加入どちらでも）。台本どおりの順番', async () => {

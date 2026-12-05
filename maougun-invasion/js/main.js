@@ -264,7 +264,9 @@ $('btnToTitle').addEventListener('click', toTitle);
 // 全体マップ（2026-11-29。「オープニングを見る」の場所に置きかえ）
 $('btnWorldMap').addEventListener('click', () => { sound.play('page'); show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount')); });
 $('btnWorldBack').addEventListener('click', () => toSelect(app.lastChapter));
-$('btnUpgrade').addEventListener('click', toUpgrade);
+$('btnUpgrade').addEventListener('click', () => { app.upBack = null; toUpgrade(); });
+// 編成画面から強化へ（2026-12-05）。もどると編成画面に戻り、強化した数値で編成を見直せる
+$('btnFormUpgrade').addEventListener('click', () => { app.upBack = () => toForm(app.stageId); toUpgrade(); });
 
 // ---------- 強化 ----------
 function toUpgrade() {
@@ -272,7 +274,7 @@ function toUpgrade() {
   redraw();
   show('scUpgrade');
 }
-$('btnUpBack').addEventListener('click', toSelect);
+$('btnUpBack').addEventListener('click', () => { const b = app.upBack; app.upBack = null; if (b) b(); else toSelect(); });
 
 // ---------- 戦闘 ----------
 const hud = new Hud({
