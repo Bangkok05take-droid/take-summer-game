@@ -44,6 +44,14 @@ export const SE = {
   stun:         { src: 'assets/se/se_stun.mp3',         gain: 0.40, gap: 0.30, voices: 1 },
   wave:         { src: 'assets/se/se_wave.mp3',         gain: 0.55, gap: 0.40, voices: 1 },
   cannon:       { src: 'assets/se/se_cannon.mp3',       gain: 0.50, gap: 0.30, voices: 2 },
+  // 第4弾（2026-12-05）
+  reap:         { src: 'assets/se/se_reap.mp3',         gain: 0.65, gap: 0.50, voices: 1 },
+  slow:         { src: 'assets/se/se_slow.mp3',         gain: 0.55, gap: 0.50, voices: 1 },
+  poison:       { src: 'assets/se/se_poison.mp3',       gain: 0.30, gap: 0.35, voices: 1 },
+  explode:      { src: 'assets/se/se_explode.mp3',      gain: 0.40, gap: 0.20, voices: 2 },
+  miss:         { src: 'assets/se/se_miss.mp3',         gain: 0.35, gap: 0.25, voices: 1 },
+  glow:         { src: 'assets/se/se_glow.mp3',         gain: 0.60, gap: 0.50, voices: 1 },
+  quake:        { src: 'assets/se/se_quake.mp3',        gain: 0.70, gap: 0.50, voices: 1 },
 };
 
 const VOL_KEY = 'maougunInvasion.volume';
@@ -193,6 +201,9 @@ export function battleSounds(events, battle) {
       else if ((ent(ev.id) || {}).def && ent(ev.id).def.hero && /wave/.test(ev.skill)) want.add('wave'); // ボス・勇者の範囲攻撃
     }
     else if (ev.type === 'stun') want.add('stun');
+    else if (ev.type === 'reap') want.add('reap');   // 第4弾
+    else if (ev.type === 'slow') want.add('slow');
+    else if (ev.type === 'miss') want.add('miss');
     else if (ev.type === 'death') want.add(ev.side === 'demon' ? 'down_demon' : 'down_human');
     else if (ev.type === 'shot') {
       const k = (ent(ev.id) || {}).key;
@@ -207,6 +218,9 @@ export function battleSounds(events, battle) {
     else if (ev.type === 'denied') want.add('denied');
     else if (ev.type === 'hit' && !ev.poison && !ev.thorns && ev.src != null && !baseBy.has(ev.src)) {
       const k = keyOf(ev);
+      const sd = (ent(ev.src) || {}).def || {};
+      if (ev.srcSide === 'demon' && sd.poison) want.add('poison'); // ポイズングミ
+      if (ev.srcSide === 'demon' && sd.splash) want.add('explode'); // 爆弩ゴブリン
       if (ev.srcSide === 'demon' && HEAVY.has(k)) want.add('hit_heavy'); // 重い打撃を優先
       else if (SWORD.has(k)) want.add('hit_slash');
       else if (LIGHT.has(k) && ev.srcSide === 'demon') want.add('hit_light');
