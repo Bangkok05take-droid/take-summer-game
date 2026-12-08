@@ -666,7 +666,7 @@ export const STAGES = {
  *   第3章：少し強く。第4章：同じくらい。第5章（要塞都市）から中盤：魔物を強化しないと勝てない。
  *   第7章（聖なる都）から：強化したうえで、偵察・敵軍情報を見て編成を合わせないと勝てない。
  *   確認：node tests/difficulty.js（強化なし／強化あり／強化＋敵に合わせた編成） */
-export const DIFFICULTY = { 3: 1.2, 4: 1.2, 5: 1.4, 6: 1.5, 7: 2.0, 8: 2.4, 9: 2.8, 10: 3.2 };
+export const DIFFICULTY = { 3: 1.32, 4: 1.2, 5: 1.4, 6: 1.5, 7: 2.6, 8: 2.4, 9: 2.8, 10: 3.2 }; // 2026-12-08：戦士・投擲などの攻撃力の調整に合わせて第3章・第7章を見直し
 const DIFFICULTY_STAGE = { '10-1': 3.0, '10-5': 2.8 }; // 個別の調整
 for (const st of Object.values(STAGES)) {
   const m = DIFFICULTY_STAGE[st.id] || DIFFICULTY[st.chapter];

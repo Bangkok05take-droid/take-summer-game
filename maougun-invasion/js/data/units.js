@@ -33,7 +33,7 @@ export const UNITS = {
   },
   vanguard: {
     role: '前衛', attackType: 'melee', target: 'front', tier: 1, evolvesTo: 'vanguard_2', growth: GROWTH,
-    cost: 150, cooldown: 6, hp: 650, atk: 42, range: 38, speed: 36,
+    cost: 150, cooldown: 6, hp: 650, atk: 56, range: 38, speed: 36, // 2026-12-08：戦士はいちばんの攻撃役（42→56・1秒あたり約35）
     interval: 1.6, windup: 0.45, kb: 3, attack: 'single', size: 1.0,
   },
   tank: {
@@ -43,7 +43,7 @@ export const UNITS = {
   },
   ranged: {
     role: '遠距離', attackType: 'long', target: 'support', line: 'back', tier: 1, evolvesTo: 'ranged_2', growth: GROWTH, // 2026-12-05：回復役 → 中間距離 → 前列の順に狙う
-    cost: 200, cooldown: 6, hp: 170, atk: 34, range: 210, speed: 36,
+    cost: 200, cooldown: 6, hp: 170, atk: 38, range: 210, speed: 36, // 2026-12-08：弓は単体で安定（34→38）
     interval: 2.3, windup: 0.5, kb: 2, attack: 'single', projectile: 'arrow', size: 0.85,
     flight: [0.22, 0.35], // 2026-11-25：放物線の矢。近いほど早く届き、届いた瞬間にダメージ
   },
@@ -54,7 +54,7 @@ export const UNITS = {
   },
   area: {
     role: '範囲攻撃', attackType: 'mid', target: 'front', line: 'back', tier: 1, evolvesTo: 'area_2', growth: GROWTH,
-    cost: 300, cooldown: 10, hp: 260, atk: 28, range: 160, speed: 32,
+    cost: 300, cooldown: 10, hp: 260, atk: 32, range: 160, speed: 32, // 2026-12-08：魔法は1発を少し上げ、範囲で群れに効かせる（28→32）
     interval: 2.6, windup: 0.7, kb: 2, attack: 'area', projectile: 'magic', size: 0.9,
     flight: [0.16, 0.16], // 2026-11-25：火球が届いた瞬間にダメージ（演出と数字を合わせる）
   },
@@ -77,7 +77,7 @@ export const UNITS = {
   mallet: {
     role: '後衛狙撃', attackType: 'sniper', target: 'backline', line: 'back', tier: 1, evolvesTo: 'mallet_2', growth: GROWTH,
     // 2026-11-25：止まる位置（stopRange）は 200＝魔法使い（射程160）のすぐ後ろ。投げる距離（range）は 330 で、前線の後ろの後衛・拠点まで届く
-    cost: 450, cooldown: 18, hp: 160, atk: 190, range: 330, stopRange: 200, speed: 30,
+    cost: 450, cooldown: 18, hp: 160, atk: 90, range: 330, stopRange: 200, speed: 30, // 2026-12-08：投擲は後衛を狙う暗殺役。戦士より下に（190→90・1秒あたり約25）
     interval: 3.6, windup: 1.4, kb: 2, attack: 'single', projectile: 'hammer', size: 0.8,
     flight: [0.42, 0.56], // 2026-11-25：投げた木槌が届いた瞬間にダメージ（演出の飛翔時間に合わせる）
   },
