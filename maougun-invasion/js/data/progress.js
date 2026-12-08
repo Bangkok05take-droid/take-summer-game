@@ -176,7 +176,7 @@ export function applyResult(p, stageId, result, time) {
   if (stageId === 'ex-1' && result === 'win' && p.events && p.events.ruin) p.events.ruin.rematches = (p.events.ruin.rematches || 0) + 1;
   if (result === 'win') {
     out.firstClear = !rec.cleared;
-    out.stones = out.firstClear ? stage.reward.stones : Math.round(stage.reward.stones * (conquestDone(p) ? 0.6 : 0.4)); // 世界征服のあとは60%（2026-11-26）
+    out.stones = out.firstClear ? stage.reward.stones : Math.round(stage.reward.stones * (conquestDone(p) ? 0.6 : 0.5)); // 2回目以降は初回の半分（2026-12-08・40%→50%）。世界征服のあとは60%（2026-11-26）
     rec.cleared = true;
     rec.clears++;
     rec.bestTime = rec.bestTime == null ? time : Math.min(rec.bestTime, time);
