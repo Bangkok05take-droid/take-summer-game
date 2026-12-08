@@ -1276,3 +1276,14 @@ test('弓ゴブリン：射程内の回復役 → 中間距離の敵 → 前列�
   { const { b, r } = setup(['swordsman', 'mage']); assert.equal(pick(b, r), 'mage', '回復役がいなければ中間距離'); }
   { const { b, r } = setup(['swordsman', 'militia']); assert.equal(pick(b, r), 'swordsman', 'どちらもいなければいちばん近い前列'); }
 });
+
+test('出撃上限30体に幹部は数えない。30体いても幹部は出せる（2026-12-08）', () => {
+  const deck = [resolveUnit('mass', newProfile()), resolveUnit('charger', newProfile())];
+  const b = createBattle({ stage: noEnemies({ mana: { start: 99999, max: 99999, regen: 0 } }), deck, humanDefs: HUMANS, config: CONFIG, seed: 1 });
+  b.furnaceLv = 8;
+  for (let i = 0; i < CONFIG.demonCap; i++) b.spawn('demon', deck[0], b.shrine.x - 200);
+  assert.equal(b.canSummon('mass').reason, 'cap', '通常の魔物は30体で止まる');
+  assert.ok(b.canSummon('charger').ok, '幹部は出せる');
+  b.queue({ type: 'summon', key: 'charger' }); b.step();
+  assert.equal(b.aliveDemons(), CONFIG.demonCap, '幹部は数に入らない');
+});
