@@ -70,7 +70,8 @@ export class Battle {
   // ---------- 操作 ----------
   queue(cmd) { this.commands.push(cmd); }
   deckDef(key) { return this.deck.find((d) => d.key === key); }
-  aliveDemons() { let n = 0; for (const e of this.entities) if (e.side === 'demon' && e.state !== 'dead') n++; return n; }
+  // 出撃上限（demonCap）に数える魔物の数。幹部（unique）は数えない（2026-12-08）
+  aliveDemons() { let n = 0; for (const e of this.entities) if (e.side === 'demon' && e.state !== 'dead' && !e.def.unique) n++; return n; }
   aliveBoss() { return this.entities.find((e) => e.side === 'demon' && e.def.unique && e.state !== 'dead') || null; }
   aliveHumans() { let n = 0; for (const e of this.entities) if (e.side === 'human' && e.state !== 'dead') n++; return n; }
 
@@ -85,7 +86,7 @@ export class Battle {
       if (this.entities.some((e) => e.side === 'demon' && e.key === key && e.state !== 'dead')) return { ok: false, reason: 'alive', who: key };
     }
     // 理由の優先：出撃中 → 出撃上限 → 再召喚待ち → 魔力炉Lv → 魔力不足
-    if (this.aliveDemons() >= this.config.demonCap) return { ok: false, reason: 'cap' };
+    if (!d.unique && this.aliveDemons() >= this.config.demonCap) return { ok: false, reason: 'cap' }; // 幹部は上限に関係なく出せる
     const wait = this.cooldowns[key] || 0;
     if (wait > 0) return { ok: false, reason: 'cooldown', wait };
     if (d.needFurnace && this.furnaceLv < d.needFurnace) return { ok: false, reason: 'furnace', lv: d.needFurnace };
