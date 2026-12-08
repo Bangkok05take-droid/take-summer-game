@@ -16,6 +16,8 @@ if (SKIN.spellPhoenix) preload([SKIN.spellPhoenix.charge.src, SKIN.spellPhoenix.
 const phoenixReady = () => { const s = SKIN.spellPhoenix; return !!(s && getImage(s.charge.src) && getImage(s.flight.src) && getImage(s.impact.src)); };
 if (SKIN.unitFx) preload(Object.values(SKIN.unitFx).flatMap((u) => Object.values(u).filter((v) => v && v.src).map((v) => v.src)));
 // ユニット別エフェクトの設定（画像が読めていれば返す）
+const hfx = (name) => { const d = SKIN.humanFx && SKIN.humanFx[name]; return d && getImage(d.src) ? d : null; }; // 人間軍の攻撃エフェクト（2026-12-08）
+if (SKIN.humanFx) preload(Object.values(SKIN.humanFx).map((d) => d.src));
 const ufx = (key, on) => { const d = SKIN.unitFx && SKIN.unitFx[key] && SKIN.unitFx[key][on]; return d && getImage(d.src) ? d : null; };
 
 export const VIEW_W = 960;
@@ -86,7 +88,9 @@ export class Renderer {
         case 'manaGain': this.add({ kind: 'num', x: ev.x, y: GROUND_Y - 84, text: '+' + ev.amount, color: '#e2c6ff', life: 0.9, small: true }); break;
         case 'heal': if (ev.amount > 0 && ev.srcKey && ufx(ev.srcKey, 'heal')) { const d = ufx(ev.srcKey, 'heal'); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(ev.lane) + 2, flip: 1, life: d.life }); }
           if (ev.amount > 0) this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 56, text: '+' + ev.amount, color: '#7ef0b0', life: 0.8, small: true }); break;
-        case 'healCast': this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#7ef0b0', life: 0.7, w: ev.radius }); break;
+        case 'healCast': { const hd = ev.side === 'human' && hfx('heal'); const e = byId(ev.id); // 人間軍の回復役：足元から金色の光
+          if (hd) this.add({ kind: 'ufx', d: { ...hd, w: hd.w * 0.75 }, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: hd.life });
+          this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: hd ? '#ffe9a0' : '#7ef0b0', life: 0.7, w: ev.radius }); break; }
         case 'shot': {
           const e = byId(ev.id);
           // 魔法使いの火球：頭上から敵の足元へ斜めに飛び、着いた瞬間に足元へ炎の輪
@@ -125,6 +129,20 @@ export class Renderer {
             if (!ev.miss) this.add({ kind: 'gGlow', x: ex, y: ey, r: 10, spark: true, delay: fl, life: fl + 0.2 });
             break;
           }
+          // 人間軍の飛び道具（2026-12-08）：大砲・魔法弾・矢・水の泡
+          if (e && ev.side === 'human') {
+            const y0 = laneY(e.lane) - 32; const ty = ev.toLane != null ? laneY(ev.toLane) - 30 : y0; const fl = ev.delay || (ev.kind === 'arrow' ? 0.22 : 0.26);
+            const shotArt = e.key === 'turret' ? 'cannonBall' : ev.kind === 'orb' ? 'orb' : ev.kind === 'arrow' ? 'arrow' : ev.kind === 'bubble' ? 'bubble' : null;
+            const sd = shotArt && hfx(shotArt);
+            if (sd) {
+              this.add({ kind: 'ufxShot', d: sd, from: e.x + e.dir * 12, to: ev.to, y: y0, ty, life: fl });
+              if (e.key === 'turret' && hfx('cannonMuzzle')) { const m = hfx('cannonMuzzle'); this.add({ kind: 'ufx', d: m, x: e.x + e.dir * 26, y: y0, flip: -e.dir, life: m.life }); }
+              const hit = e.key === 'turret' ? hfx('cannonBlast') : ev.kind === 'orb' ? hfx('orbHit') : null;
+              if (hit && !ev.miss) this.add({ kind: 'ufx', d: hit, x: ev.to, y: ty + (e.key === 'turret' ? 20 : 0), flip: 1, delay: fl, life: fl + hit.life });
+              if (e.key === 'turret' && !ev.miss) this.shake = Math.max(this.shake, 2);
+              break;
+            }
+          }
           this.add({ kind: 'shot', shot: ev.kind, from: ev.from, to: ev.to, y: laneY(e ? e.lane : 0.5) - 32, side: ev.side, big: ev.big, life: ev.kind === 'arrow' ? 0.22 : ev.kind === 'hammer' ? 0.5 : 0.26 });
           break;
         }
@@ -132,6 +150,8 @@ export class Renderer {
           const e = byId(ev.id);
           const d = e && ufx(e.key, 'strike');
           if (d) { this.add({ kind: 'ufx', d, x: e.x + e.dir * d.ahead, y: laneY(e.lane) - d.up, flip: -e.dir, life: d.life }); break; } // 闇の騎士の三日月・こうもりの翼の残像
+          const hs = e && e.side === 'human' && !e.def.projectile && hfx('slash'); // 人間軍の近接：剣の斬撃
+          if (hs) { this.add({ kind: 'ufx', d: hs, x: e.x + e.dir * hs.ahead, y: laneY(e.lane) - hs.up, flip: -e.dir, life: hs.life }); break; }
           if (e && !e.def.projectile && !ufx(e.key, 'impact')) this.add({ kind: 'slash', x: e.x + e.dir * 22, y: laneY(e.lane) - 30, dir: e.dir, area: ev.area, life: 0.18 });
           break;
         }
@@ -146,7 +166,9 @@ export class Renderer {
           this.add({ kind: 'fizzle', x: ev.x, y: laneY(ev.lane) - 60, life: 1.0 }); break;
         }
         case 'bigMagic': if (byId(ev.id) && ufx(byId(ev.id).key, 'jackpot')) { this.shake = Math.max(this.shake, 4); break; } this.add({ kind: 'boom', x: ev.x, y: GROUND_Y - 10, r: ev.radius, life: 0.6 }); this.shake = Math.max(this.shake, 6); break;
-        case 'stun': this.add({ kind: 'flashRing', x: ev.x, y: laneY(ev.lane) - 30, life: 0.4 }); break;
+        case 'stun': { const t = byId(ev.id); const bd = t && t.side === 'demon' && hfx('bind'); // 人間軍の技で止められた魔物には光の鎖
+          if (bd) { this.add({ kind: 'ufx', d: bd, x: ev.x, y: laneY(ev.lane) - 34, flip: 1, life: bd.life }); break; }
+          this.add({ kind: 'flashRing', x: ev.x, y: laneY(ev.lane) - 30, life: 0.4 }); break; }
         case 'weaken': this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 70, text: '幻惑', color: '#c9a7ff', life: 0.9, small: true }); break; // 幻惑の霧
         case 'miss': this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 60, text: 'ミス', color: '#d8c8ff', life: 0.6, small: true }); break;
         case 'blocked': this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 60, text: '無効', color: '#7fd7ff', life: 0.6, small: true }); break;
@@ -160,8 +182,12 @@ export class Renderer {
           break;
         }
         case 'skill':
-          if (ev.skill === 'wave') this.add({ kind: 'wave', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.45 });
+          if (ev.skill === 'wave' && ev.side === 'human' && hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave')) { // 人間軍の範囲攻撃（2026-12-08）
+            const e = byId(ev.id); const d = hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave'); const y = laneY(e ? e.lane : 0.5) - 34;
+            this.add({ kind: 'ufxShot', d, from: ev.x + ev.dir * 20, to: ev.x + ev.dir * (ev.reach || 240), y, ty: y, life: 0.4 });
+          } else if (ev.skill === 'wave') this.add({ kind: 'wave', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.45 });
           else if (ev.skill === 'stun') this.add({ kind: 'lightBurst', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.6 });
+          else if (ev.skill === 'heal' && ev.side === 'human' && hfx('heal')) { const d = hfx('heal'); const e = byId(ev.id); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: d.life }); this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#ffe9a0', life: 0.9, w: 260 }); }
           else if (ev.skill === 'heal') this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#a8ffcf', life: 0.9, w: 260 });
           else if (ev.skill === 'charge') {
             const cf = SKIN.chargeFx; const e = byId(ev.id);
