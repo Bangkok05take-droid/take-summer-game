@@ -427,3 +427,24 @@ for (const [k, sp] of Object.entries(SKIN.sprites)) {
 export const BASE_SCALE = 1.4;
 SKIN.images.baseScale = BASE_SCALE;
 SKIN.images.pixelBaseScale = 1.1; // 承認済みの絵が無い拠点（第2章以降の門・城の仮のドット絵）
+
+/* 人間軍の攻撃エフェクト（2026-12-08・human_attack_fx.zip）。各1コマ・左向き。ax・ay：基準点（manifest.csv）、w：表示の幅（論理ドット）
+ *   人間軍は右へ攻撃するので、ゲーム側で左右反転して使う。届いていない絵は、これまでの仮の演出のまま */
+const HFX = 'assets/approved/fx/human/';
+SKIN.humanFx = {
+  slash: { src: HFX + 'human_sword_slash.png', ax: 122, ay: 125, w: 56, life: 0.16, anim: 'pop', ahead: 20, up: 30 }, // 剣など近接の攻撃
+  orb: { src: HFX + 'human_magic_orb.png', ax: 8, ay: 125, w: 40 },                                // 魔法弾（魔導士・神官・勇者サイなど）
+  orbHit: { src: HFX + 'human_magic_hit.png', ax: 127, ay: 128, w: 46, life: 0.22, anim: 'pop' },
+  arrow: { src: HFX + 'human_arrow.png', ax: 9, ay: 129, w: 40 },                                   // 弓兵・兵器技師の矢
+  bubble: { src: HFX + 'priest_bubble.png', ax: 12, ay: 127, w: 22 },                               // 見習い僧侶の水の泡
+  cannonBall: { src: HFX + 'cannon_ball.png', ax: 9, ay: 125, w: 46 },                              // 移動式大砲
+  cannonMuzzle: { src: HFX + 'cannon_muzzle.png', ax: 247, ay: 139, w: 54, life: 0.2, anim: 'pop' },
+  cannonBlast: { src: HFX + 'cannon_blast.png', ax: 130, ay: 143, w: 86, life: 0.35, anim: 'pop' },
+  wave: { src: HFX + 'human_wave.png', ax: 5, ay: 136, w: 110 },                                    // ボス・勇者の範囲攻撃（飛ぶ斬撃など）
+  ironFist: { src: HFX + 'iron_fist.png', ax: 12, ay: 132, w: 96 },                                 // 要塞司令官「機械の鉄拳」
+  holyBreath: { src: HFX + 'holy_breath.png', ax: 16, ay: 140, w: 150 },                            // 聖竜「聖なる息吹」
+  masterSlash: { src: HFX + 'master_slash.png', ax: 18, ay: 215, w: 130 },                          // マスター・ヤナイ「師匠の一閃」
+  heal: { src: HFX + 'human_heal_aura.png', ax: 125, ay: 204, w: 96, life: 0.8, anim: 'rise' },     // 号令・回復
+  bind: { src: HFX + 'human_bind.png', ax: 128, ay: 127, w: 50, life: 0.7, anim: 'pop' },           // 束縛・気絶（人間軍の技で止められた魔物）
+};
+SKIN.humanWaveArt = { '機械の鉄拳': 'ironFist', '聖なる息吹': 'holyBreath', '師匠の一閃': 'masterSlash' };

@@ -1,0 +1,15 @@
+filename,ax,ay,direction,anchor,priority,width,height,frames
+human_sword_slash.png,122,125,left,center,A,256,256,1
+human_magic_orb.png,8,125,left,tip,A,256,256,1
+human_magic_hit.png,127,128,none,center,A,256,256,1
+cannon_ball.png,9,125,left,tip,A,256,256,1
+cannon_blast.png,130,143,none,center,A,256,256,1
+cannon_muzzle.png,247,139,left,muzzle,A,256,256,1
+human_wave.png,5,136,left,tip,A,256,256,1
+human_heal_aura.png,125,204,up,feet,B,256,256,1
+human_bind.png,128,127,none,center,B,256,256,1
+human_arrow.png,9,129,left,tip,B,256,256,1
+iron_fist.png,12,132,left,tip,C,256,256,1
+holy_breath.png,16,140,left,tip,C,256,256,1
+master_slash.png,18,215,left,tip,C,256,256,1
+priest_bubble.png,12,127,left,tip,C,256,256,1
