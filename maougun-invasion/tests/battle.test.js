@@ -1312,3 +1312,16 @@ test('星評価：古いセーブ（版2）は最速タイムから星を付け�
   assert.equal(q.version, 3); assert.equal(q.stages['1-1'].stars, 3); assert.equal(q.stages['1-2'].stars, 2);
   assert.ok(!q.complete[1]);
 });
+
+test('追加モンスター：ガイコツ剣士は第1章コンプリートで仲間になり、スカルファイターに進化できる（2026-12-09）', async () => {
+  const pr = await import('../js/data/progress.js'); const { STAR_TIMES } = await import('../js/data/stages.js'); const U = await import('../js/data/units.js');
+  assert.ok(U.UNITS.skeleton.guard > 0 && U.EVOLUTIONS.skeleton_2 && U.UNITS.skeleton.evolvesTo === 'skeleton_2');
+  assert.ok(U.UNITS.skeleton.atk / U.UNITS.skeleton.interval < U.UNITS.vanguard.atk / U.UNITS.vanguard.interval, '攻撃は闇の騎士より少し下');
+  assert.ok(U.UNITS.skeleton.hp > U.UNITS.vanguard.hp && U.UNITS.skeleton.hp < U.UNITS.tank.hp, '体力は闇の騎士と岩男の間');
+  const p = pr.newProfile(); assert.ok(!p.units.skeleton.unlocked);
+  pr.applyResult(p, '1-1', 'win', 10); pr.applyResult(p, '1-2', 'win', 10);
+  const r = pr.applyResult(p, '1-3', 'win', 10);
+  assert.ok(r.unlockedAll.includes('skeleton') && p.units.skeleton.unlocked, 'コンプリートで解放');
+  const old = { version: 2, stages: { '1-1': { cleared: true, bestTime: 10 }, '1-2': { cleared: true, bestTime: 10 }, '1-3': { cleared: true, bestTime: 10 } }, units: {} };
+  assert.ok(pr.migrate(old).units.skeleton.unlocked, '古いセーブでもコンプリート済みなら渡す');
+});

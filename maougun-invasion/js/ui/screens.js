@@ -9,7 +9,7 @@ import {
   UPGRADES, UPGRADE_GROUPS, unitLevelCost, levelCostFor, MAX_UNIT_LEVEL, resolveUnit, isStageOpen, nextStage, lordLevel,
   slotsFor, slotUnlockLv, normalizeFormation, canForm, MAX_UNIT_SLOTS, MAX_BOSS_SLOTS, SLOTS,
   crystalDone, evolutionChoices, evolveTierCap, EVOLVE_NEED, branchSwitchTarget, BRANCH_SWITCH_COST,
-  starTarget, chapterStars, completeDone,
+  starTarget, chapterStars, completeDone, COMPLETE_REWARDS,
 } from '../data/progress.js';
 import { Renderer } from '../render/renderer.js';
 import { drawPortrait } from '../render/shapes.js';
@@ -268,7 +268,8 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch) {
     const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.unit = k;
     if (!u.unlocked) {
       li.className = 'locked';
-      info.innerHTML = `<div class="nm">？？？</div><div class="ds">${UNITS[k].role}（ステージをクリアで解放）</div>`;
+      { const rc = Object.entries(COMPLETE_REWARDS).find(([, u]) => u === k); // 章コンプリートの報酬モンスター
+        info.innerHTML = `<div class="nm">？？？</div><div class="ds">${UNITS[k].role}（${rc ? `第${rc[0]}章をコンプリート（全ステージ★3）で解放` : 'ステージをクリアで解放'}）</div>`; }
       btn.textContent = '未解放'; btn.disabled = true;
     } else {
       const now = resolveUnit(k, p);
