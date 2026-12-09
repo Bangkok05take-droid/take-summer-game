@@ -169,6 +169,7 @@
     <div id="ovEnemy" class="overlay" hidden>
       <div class="panel wide">
         <h2 id="ovEnemyTitle">敵軍情報</h2>
+        <p class="enemyTip" id="ovEnemyTip"></p>
         <ul class="enemyList" id="ovEnemyList"></ul>
         <div class="row"><button class="big" id="btnEnemyClose" type="button">とじる</button></div>
       </div>
@@ -224,11 +225,25 @@
       <button class="small" id="btnMovieSkip" type="button">スキップ ≫</button>
     </div>
 
+    <!-- 魔物の説明（強化画面で魔物をタップ・2026-12-09） -->
+    <div id="ovUnit" class="overlay" hidden>
+      <div class="panel unitInfo">
+        <div class="uiTop">
+          <canvas id="uiArt" width="200" height="166"></canvas>
+          <div class="uiMain"><p class="eyebrow" id="uiType"></p><h2 id="uiName"></h2><p class="uiDesc" id="uiDesc"></p><dl class="uiStats" id="uiStats"></dl></div>
+        </div>
+        <h3>進化</h3>
+        <ul class="uiEvo" id="uiEvo"></ul>
+        <div class="row"><button class="big" id="btnUnitClose" type="button">とじる</button></div>
+      </div>
+    </div>
+
     <!-- 進化の確認（強化画面から） -->
     <div id="ovEvolve" class="overlay" hidden>
       <div class="panel evolve">
         <p class="eyebrow">進化</p>
         <h2 id="evoTitle"></h2>
+        <p class="evoDesc" id="evoDesc"></p>
         <div class="evoArt"><canvas id="evoFrom" width="110" height="92"></canvas><span>▶</span><canvas id="evoTo" width="130" height="108"></canvas></div>
         <table class="evoTable" id="evoTable"></table>
         <p class="evoNote">進化するとレベルが「今のレベル−4」に下がります（それでも今より強くなります）。魔界石 <b id="evoCost"></b> を使います。<span id="evoBack">元の姿には戻せません。</span></p>
