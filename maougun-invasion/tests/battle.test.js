@@ -385,7 +385,7 @@ test('編成は保存され、版1のセーブは解放済みの魔物で編成�
   assert.deepEqual(loadProfile(st).formation.units, ['fast', 'mass']);
   const old = { version: 1, stones: 3, units: { ranged: { unlocked: true }, fast: { unlocked: true }, healer: { unlocked: true } }, stages: {} };
   const q = migrate(old);
-  assert.equal(q.version, 2);
+  assert.equal(q.version, 3);
   assert.deepEqual(q.formation.units, ['mass', 'vanguard', 'tank', 'ranged', 'fast']);
 });
 
@@ -1286,4 +1286,29 @@ test('出撃上限30体に幹部は数えない。30体いても幹部は出せ�
   assert.ok(b.canSummon('charger').ok, '幹部は出せる');
   b.queue({ type: 'summon', key: 'charger' }); b.step();
   assert.equal(b.aliveDemons(), CONFIG.demonCap, '幹部は数に入らない');
+});
+
+test('星評価：目標時間で星1〜3、最高の星は下がらない。章の全ステージ星3で章コンプリート（2026-12-09）', async () => {
+  const pr = await import('../js/data/progress.js'); const { STAR_TIMES, CHAPTER1 } = await import('../js/data/stages.js');
+  const [t2, t3] = STAR_TIMES['1-2'];
+  assert.equal(pr.starsFor('1-2', t3), 3); assert.equal(pr.starsFor('1-2', t2), 2); assert.equal(pr.starsFor('1-2', t2 + 1), 1);
+  assert.equal(pr.starsFor('10-5', 10), 0, '10-5 は星の対象外');
+  assert.equal(pr.starsFor('ex-1', 10), 0, '壊滅した町は星の対象外');
+  const p = pr.newProfile();
+  pr.applyResult(p, '1-1', 'win', 10); pr.applyResult(p, '1-2', 'win', t2 + 50);
+  assert.equal(p.stages['1-2'].stars, 1);
+  pr.applyResult(p, '1-2', 'win', t3); assert.equal(p.stages['1-2'].stars, 3);
+  pr.applyResult(p, '1-2', 'win', t2 + 50); assert.equal(p.stages['1-2'].stars, 3, '下がらない');
+  const r = pr.applyResult(p, '1-3', 'win', 10);
+  assert.equal(r.chapterComplete, 1, '第1章コンプリート'); assert.ok(pr.completeDone(p, 1));
+  assert.equal(pr.applyResult(p, '1-3', 'win', 10).chapterComplete, undefined, '2回目は出ない');
+  assert.deepEqual(pr.chapterStars(p, CHAPTER1), { got: 9, max: 9 });
+});
+
+test('星評価：古いセーブ（版2）は最速タイムから星を付けて移行する', async () => {
+  const pr = await import('../js/data/progress.js'); const { STAR_TIMES } = await import('../js/data/stages.js');
+  const old = { version: 2, stones: 0, stages: { '1-1': { cleared: true, clears: 1, bestTime: 10 }, '1-2': { cleared: true, clears: 2, bestTime: STAR_TIMES['1-2'][0] } }, units: {} };
+  const q = pr.migrate(old);
+  assert.equal(q.version, 3); assert.equal(q.stages['1-1'].stars, 3); assert.equal(q.stages['1-2'].stars, 2);
+  assert.ok(!q.complete[1]);
 });

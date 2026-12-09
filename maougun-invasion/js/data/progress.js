@@ -17,10 +17,10 @@
  *   loot        集めた戦利品（手がかり）のステージID
  */
 import { ALL_DEMONS, UNIT_ORDER, BOSSES, BOSS_ORDER, EVOLUTIONS } from './units.js';
-import { STAGES, CHAPTER1, STAGE_ORDER, chapterOf } from './stages.js';
+import { STAGES, CHAPTER1, CHAPTERS, STAGE_ORDER, chapterOf, STAR_TIMES } from './stages.js';
 
 export const SAVE_KEY = 'maougunInvasion.save';
-export const SAVE_VERSION = 2; // 2：編成（formation）と魔王の力の強化を追加
+export const SAVE_VERSION = 3; // 2：編成（formation）と魔王の力の強化を追加／3：星評価（stages[id].stars）と章コンプリート（complete）
 export const START_UNITS = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet']; // 2026-11-25：通常8体は最初から全員
 export const MAX_UNIT_LEVEL = 10;
 
@@ -65,7 +65,7 @@ export function newProfile() {
   const units = {};
   for (const k of [...UNIT_ORDER, 'special', 'charger']) units[k] = { unlocked: START_UNITS.includes(k), level: 1, form: 0 };
   for (const k of BOSS_ORDER) if (!units[k]) units[k] = { unlocked: false, level: 1, form: 0 };
-  const p = { version: SAVE_VERSION, events: {}, stones: 0, units, upgrades: { manaMax: 0, manaRegen: 0, cooldown: 0, spellPower: 0, spellCharge: 0 }, stages: {}, story: {}, loot: [], seen: Object.fromEntries(START_UNITS.map((k) => [k, true])), formation: { units: [], bosses: [] } };
+  const p = { version: SAVE_VERSION, events: {}, stones: 0, units, upgrades: { manaMax: 0, manaRegen: 0, cooldown: 0, spellPower: 0, spellCharge: 0 }, stages: {}, complete: {}, story: {}, loot: [], seen: Object.fromEntries(START_UNITS.map((k) => [k, true])), formation: { units: [], bosses: [] } };
   fillFormation(p);
   return p;
 }
@@ -95,6 +95,10 @@ export function migrate(p) {
   for (const k of START_UNITS) out.units[k].unlocked = true; // 最初から使える魔物（古いセーブでも）
   out.upgrades = { ...base.upgrades, ...(p.upgrades || {}) };
   out.stages = { ...(p.stages || {}) };
+  // 版3（2026-12-09）：星評価。クリアずみの記録には、残っている最速タイムから星を付ける（一度付いた星は下げない）
+  for (const [id, r] of Object.entries(out.stages)) if (r && r.cleared && STAR_TIMES[id]) out.stages[id] = { ...r, stars: Math.max(r.stars || 0, starsFor(id, r.bestTime)) };
+  out.complete = { ...(p.complete || {}) };
+  for (const ch of CHAPTERS) if (chapterComplete(out, ch)) out.complete[ch.id] = true;
   out.seen = { ...base.seen, ...(p.seen || {}) };
   out.story = { ...(p.story || {}) };
   out.loot = Array.isArray(p.loot) ? p.loot.slice() : [];
@@ -180,6 +184,8 @@ export function applyResult(p, stageId, result, time) {
     rec.cleared = true;
     rec.clears++;
     rec.bestTime = rec.bestTime == null ? time : Math.min(rec.bestTime, time);
+    // 星評価（2026-12-09）：今回の星と、最高の星（下がらない）
+    if (STAR_TIMES[stageId]) { out.stars = starsFor(stageId, time); out.starsBefore = rec.stars || 0; rec.stars = Math.max(rec.stars || 0, out.stars); }
     if (!p.loot.includes(stageId)) p.loot.push(stageId);
     // 解放（1つ、または配列で複数）。out.unlocked は最初の1体（互換）、out.unlockedAll は全部
     for (const u of [].concat(stage.reward.unlock || [])) {
@@ -199,8 +205,23 @@ export function applyResult(p, stageId, result, time) {
   }
   p.stones += out.stones;
   p.stages[stageId] = rec;
+  // 章コンプリート（章の星の対象ステージを全部 星3）。初めて達成したときだけ out.chapterComplete
+  const ch = chapterOf(stageId);
+  if (result === 'win' && ch && !ch.special && !(p.complete || (p.complete = {}))[ch.id] && chapterComplete(p, ch)) { p.complete[ch.id] = true; out.chapterComplete = ch.id; }
   return out;
 }
+
+// ---------- 星評価・章コンプリート（2026-12-09） ----------
+export const starTarget = (id) => STAR_TIMES[id] || null; // [星2の秒, 星3の秒]
+export function starsFor(id, time) {
+  const t = STAR_TIMES[id]; if (!t || time == null) return 0;
+  return time <= t[1] ? 3 : time <= t[0] ? 2 : 1;
+}
+export const starStages = (ch) => ch.stages.filter((id) => STAR_TIMES[id]);
+export function chapterStars(p, ch) { const ids = starStages(ch); return { got: ids.reduce((a, id) => a + ((p.stages[id] && p.stages[id].stars) || 0), 0), max: ids.length * 3 }; }
+export function chapterComplete(p, ch) { const ids = starStages(ch); return ids.length > 0 && ids.every((id) => p.stages[id] && p.stages[id].stars >= 3); }
+export const completeDone = (p, chId) => !!(p && p.complete && p.complete[chId]);
+export const allComplete = (p) => CHAPTERS.every((c) => completeDone(p, c.id));
 
 // ---------- 編成・強化 ----------
 // ---------- 編成 ----------
