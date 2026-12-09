@@ -72,6 +72,13 @@ export const UNITS = {
     // ふだんは弱い魔法。25%で強い魔法（攻撃力×6・半径110の範囲）、15%で失敗（1.2秒動けない）
     gamble: { strong: 0.25, fail: 0.15, strongMult: 6, strongRadius: 110, failStun: 1.2 },
   },
+  // 2026-12-09：ガイコツ剣士（追加モンスター・第1章コンプリートの報酬）。戦士系。特殊能力はないが、少し守りが固い戦士
+  //   闇の騎士より攻撃は少し低く（1秒あたり約33）、体力が多く、受けるダメージ −15%
+  skeleton: {
+    role: '戦士（守りの固い前衛）', attackType: 'melee', target: 'front', tier: 1, evolvesTo: 'skeleton_2', growth: GROWTH,
+    cost: 170, cooldown: 6, hp: 760, atk: 50, range: 38, speed: 36,
+    interval: 1.5, windup: 0.4, kb: 3, attack: 'single', size: 1.0, guard: 0.15,
+  },
   // 後衛狙撃型（2026-11-24 追加。仮称：木槌小鬼）。木槌を投げて敵の後衛（回復役・弓兵など）と拠点だけを狙う。
   // 高火力・高コスト・低HP・長い構え。3段階に進化し、最終形態は2方向に分かれる（EVOLUTIONS）
   mallet: {
@@ -156,11 +163,12 @@ export const LORD = {
 /* 第2形態（2026-11-25 企画回答 Ver.1）：基本形の役割のまま純粋に強くなる。能力は基本形から自動で作る（EVOLVE_FORM2）。
  * ready: false＝デザイン待ち（森のお化け・木槌小鬼）。第3形態は保留 */
 // 2026-11-25 確定：HP・攻撃は基本形の2.5倍（Lv1でも基本形Lv10の2.08倍より強い）。召喚の魔力は役割ごとに上げる
-export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4 } };
+export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4 } };
 const form2 = (key, ready) => { const b = UNITS[key]; return { ...b, tier: 2, evolvesTo: null, ready, baseKey: key, hp: Math.round(b.hp * EVOLVE_FORM2.stat), atk: Math.round(b.atk * EVOLVE_FORM2.stat), cost: Math.round(b.cost * EVOLVE_FORM2.cost[key] / 10) * 10 }; };
 export const EVOLUTIONS = {
   mass_2: form2('mass', true), vanguard_2: form2('vanguard', true), tank_2: form2('tank', true), ranged_2: form2('ranged', true),
   fast_2: form2('fast', true), area_2: form2('area', true), healer_2: form2('healer', true), mallet_2: form2('mallet', true),
+  skeleton_2: form2('skeleton', true), // スカルファイター（第2形態まで・2026-12-09）
 };
 // 第2形態の次は第3形態A／B（最終進化・分岐）
 for (const k of ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet']) EVOLUTIONS[k + '_2'].evolvesTo = [k + '_3a', k + '_3b'];
@@ -201,4 +209,4 @@ Object.assign(EVOLUTIONS, {
 
 export const ALL_DEMONS = { ...UNITS, ...BOSSES, ...EVOLUTIONS };
 // 2026-11-25：通常モンスターは8体。プチデビル（special）は外した（データは残す）
-export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet'];
+export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton']; // 2026-12-09：ガイコツ剣士を追加（章コンプリートの報酬で解放）
