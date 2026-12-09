@@ -235,7 +235,7 @@ try {
   check('案内どおり「魔王軍を強化」を押すと強化画面で説明が続く', (await screen()) === 'scUpgrade' && (await page.locator('#stutorText').textContent()).includes('魔物'));
   await page.tap('#btnSTutorSkip'); await page.tap('#btnUpBack'); await page.waitForTimeout(100);
   check('説明は一度きり（とばした後は出ない）', !(await vis('#stutor')));
-  await playStage('1-3', null); // 2026-11-26：ワニ将軍は第3章の終わりで仲間に
+  await playStage('1-3', 'ガイコツ剣士'); // 2026-11-26：ワニ将軍は第3章の終わりで仲間に／2026-12-09：速攻クリアで第1章コンプリート→ガイコツ剣士
   // 幹部の確認のため、ワニ将軍を仲間にした状態にする（本来は 3-3 のクリアで加入）
   await ev(async () => { const m = await import('./js/data/progress.js'); const p = window.__game.app.profile; p.units.charger.unlocked = true; m.addToFormation(p, 'charger'); m.saveProfile(p); });
   const prof = await ev(() => window.__game.app.profile);
