@@ -51,12 +51,19 @@ export const isConquered = (p, ch) => { const last = ch.stages[ch.stages.length 
 const isOpen = (p, ch) => isStageOpen(p, ch.stages[0]); // いま攻めている（入れる）章
 
 // canvas に地図を描き、labels に章の名前札を並べる
-export async function renderWorldMap(p, canvas, labels, countEl) {
+// onPick(章)：入れる章（色がついた章）の札をタップすると、その章のステージ選択へ（2026-12-09）
+export async function renderWorldMap(p, canvas, labels, countEl, onPick = null) {
   const done = CHAPTERS.filter((c) => isConquered(p, c));
   labels.innerHTML = '';
   // 全10章コンプリート（全ステージ★3）：魔王軍が侵略した世界の地図（名前札は出さない）。2026-12-09：全編クリアから変更
   if (allComplete(p)) {
     countEl.textContent = '完全制覇！ 魔王軍の世界';
+    // 名前札は出さないが、街のあたりをタップするとその章へ飛べる（見えない当たり判定）
+    if (onPick) for (const c of CHAPTERS) { const r = REGIONS[c.id]; if (!r) continue;
+      const el = document.createElement('div'); el.className = 'worldHit'; el.dataset.chapter = c.id;
+      el.style.left = ((r.cx - r.rx * 0.6) / MAP_W * 100) + '%'; el.style.top = ((r.cy - r.ry * 0.6) / MAP_H * 100) + '%';
+      el.style.width = (r.rx * 1.2 / MAP_W * 100) + '%'; el.style.height = (r.ry * 1.2 / MAP_H * 100) + '%';
+      el.addEventListener('click', () => onPick(c)); labels.appendChild(el); }
     const conq = await load(CONQ_SRC);
     const ctx = canvas.getContext('2d'); canvas.width = MAP_W; canvas.height = MAP_H;
     if (conq) ctx.drawImage(conq, 0, 0, MAP_W, MAP_H); else { const c = await load(COLOR_SRC); if (c) ctx.drawImage(c, 0, 0, MAP_W, MAP_H); }
@@ -72,6 +79,8 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
     el.style.left = (r.cx / MAP_W * 100) + '%';
     el.style.top = ((r.cy + r.ry * 0.5) / MAP_H * 100) + '%';
     el.innerHTML = `<b>第${c.id}章</b><span>${got ? r.label + (comp ? ' <i>★</i>' : ' <i>✓</i>') : now ? r.label : '？？？'}</span>${now ? '<small>侵略中</small>' : comp ? '<small>魔王軍の街</small>' : ''}`;
+    el.dataset.chapter = c.id;
+    if (onPick && (got || now)) { el.classList.add('tap'); el.addEventListener('click', () => onPick(c)); }
     labels.appendChild(el);
   }
   const [color, dark] = await Promise.all([load(COLOR_SRC), load(DARK_SRC)]);
