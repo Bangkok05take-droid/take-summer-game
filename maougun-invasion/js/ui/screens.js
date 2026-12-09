@@ -9,6 +9,7 @@ import {
   UPGRADES, UPGRADE_GROUPS, unitLevelCost, levelCostFor, MAX_UNIT_LEVEL, resolveUnit, isStageOpen, nextStage, lordLevel,
   slotsFor, slotUnlockLv, normalizeFormation, canForm, MAX_UNIT_SLOTS, MAX_BOSS_SLOTS, SLOTS,
   crystalDone, evolutionChoices, evolveTierCap, EVOLVE_NEED, branchSwitchTarget, BRANCH_SWITCH_COST,
+  starTarget, chapterStars, completeDone,
 } from '../data/progress.js';
 import { Renderer } from '../render/renderer.js';
 import { drawPortrait } from '../render/shapes.js';
@@ -41,6 +42,11 @@ const LAYOUT = {
 export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   $('selChap').textContent = ch.special ? '特別' : `第${ch.id}章`;
   $('selChapName').textContent = ch.name;
+  { // 章の星の合計・コンプリート（2026-12-09）
+    const cs = ch.special ? null : chapterStars(p, ch); const el = $('selChapStars');
+    el.hidden = !cs || !cs.max;
+    if (cs && cs.max) { el.innerHTML = completeDone(p, ch.id) ? '<b>COMPLETE</b>' : `★ ${cs.got}<small>/${cs.max}</small>`; el.classList.toggle('done', completeDone(p, ch.id)); }
+  }
   { // 章の帯に収まるように、長い題名は文字を小さく（帯の文字の幅 537・基準 50）
     const n = [...(($('selChap').textContent) + '　' + ch.name)].length;
     $('selChap').parentElement.style.fontSize = `calc(var(--k) * ${Math.min(50, 520 / n)})`;
@@ -105,7 +111,8 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
     b.innerHTML = `<img class="frame" src="${SEL}card-${c.state}.png" alt="">`
       + `<span class="id" style="top:${d.id[0] * 100}%;font-size:calc(var(--k) * ${d.id[1] * S})">${label}${st.boss ? '<b class="bossTag">BOSS</b>' : ''}</span>`
       + `<span class="nm" style="top:${d.nm[0] * 100}%;font-size:calc(var(--k) * ${nmSize})">${st.name}</span>`
-      + badge + (c.id === 'ex-1' ? `<span class="exSt">${status}</span>` : '');
+      + badge + (c.id === 'ex-1' ? `<span class="exSt">${status}</span>` : '')
+      + (starTarget(c.id) && c.cleared ? `<span class="cardStars" style="font-size:calc(var(--k) * ${38 * S})">${starsHtml((c.rec && c.rec.stars) || 0)}</span>` : ''); // 星評価（2026-12-09）
     b.disabled = !c.open;
     b.setAttribute('aria-label', `${c.id} ${st.name}${st.boss ? '（ボス）' : ''}・${status}`);
     if (c.cleared && c.rec.bestTime) b.title = `最速 ${fmtTime(c.rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
@@ -209,9 +216,22 @@ export class TalkPlayer {
 
 // ---------- 戦利品 ----------
 // 戦闘結果の報酬（2026-11-27：戦利品の画面を廃止して結果画面に統合）。魔界石を大きく、起きたことだけを目立つように
+// 星3つ（取った数だけ金色）
+export const starsHtml = (n, cls = '') => `<span class="stars ${cls}" aria-label="星${n}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export function renderRewards(stageId, res, win, p) {
   $('resStones').innerHTML = `<span>獲得した魔界石</span><b>+${res.stones}</b>`;
+  // 星評価（2026-12-09）：今回の星・最高の星・次の星の目標
+  const tg = starTarget(stageId); const box = $('resStars');
+  if (win && tg && res.stars) {
+    const best = (p.stages[stageId] && p.stages[stageId].stars) || res.stars;
+    const nextT = res.stars >= 3 ? null : res.stars === 2 ? tg[1] : tg[0];
+    box.innerHTML = starsHtml(res.stars, 'starsBig') + `<p>${res.stars > (res.starsBefore || 0) && res.starsBefore ? '<b class="new">評価アップ！</b> ' : ''}${best > res.stars ? `最高 ${starsHtml(best)}　` : ''}`
+      + (nextT ? `つぎの★${res.stars + 1}：${mmss(nextT)} 以内にクリア` : '最高評価！') + `</p>`;
+    box.hidden = false;
+  } else box.hidden = true;
   const g = [];
+  if (res.chapterComplete) { const r = CHAPTERS.find((c) => c.id === res.chapterComplete); g.push(['complete', `第${res.chapterComplete}章 コンプリート！`, `全ステージ★3。全体マップの「${(r && r.name) || ''}」が魔王軍の街になった`]); }
   if (win && res.firstClear) g.push(['mana', '大魔王の魔力が戻った', '最大魔力 +60・魔力回復 +1.5/秒']);
   if (res.slotsUp) g.push(['slot', '支配力が戻った', `編成枠が 通常${res.slotsUp.units}＋幹部${res.slotsUp.bosses} に！`]);
   for (const u of res.unlockedAll || []) g.push(['ally', `新しい${BOSSES[u] ? '幹部' : '仲間'}`, SKIN.names[u] || u]);

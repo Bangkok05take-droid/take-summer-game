@@ -3,7 +3,7 @@
 // 制圧した章（その章の最後のステージをクリア）の場所だけ、ふちをぼかした楕円で色つきの地図を見せる。
 // 2026-12-02：地図を新しい絵に差し替え。ゲームクリア（全10章を制圧）後は「魔王軍が世界を侵略した地図」（worldmap_conquered）を出す。
 import { CHAPTERS } from '../data/stages.js';
-import { isStageOpen } from '../data/progress.js';
+import { isStageOpen, completeDone, allComplete } from '../data/progress.js';
 
 const COLOR_SRC = 'assets/approved/ui/worldmap_color.jpg';
 const DARK_SRC = 'assets/approved/ui/worldmap_dark.jpg';
@@ -33,6 +33,20 @@ function load(src) {
 }
 export function preloadWorldMap() { load(COLOR_SRC); load(DARK_SRC); }
 
+// 章コンプリートで魔王軍の街になる場所（2026-12-09）。魔王軍版の地図（worldmap_conquered・構図が少し違う）から、街ごとにずれ（dx, dy）を直して切り出す
+//   cx, cy, rx, ry：街の建物のまわり（地図 1536×864 の画素）
+export const TOWNS = {
+  1: { cx: 175, cy: 640, rx: 130, ry: 95, dx: -48, dy: 60 },
+  2: { cx: 180, cy: 455, rx: 150, ry: 70, dx: 12, dy: 32 },
+  3: { cx: 165, cy: 265, rx: 110, ry: 75, dx: -4, dy: 12 },
+  4: { cx: 560, cy: 345, rx: 150, ry: 80, dx: 4, dy: 20 },
+  5: { cx: 820, cy: 590, rx: 200, ry: 110, dx: 56, dy: -4 },
+  6: { cx: 1255, cy: 515, rx: 200, ry: 95, dx: -52, dy: 12 },
+  7: { cx: 1110, cy: 350, rx: 125, ry: 85, dx: -28, dy: -4 },
+  8: { cx: 1300, cy: 275, rx: 135, ry: 85, dx: 8, dy: 0 },
+  9: { cx: 925, cy: 195, rx: 200, ry: 90, dx: -24, dy: -8 },
+  10: { cx: 1215, cy: 78, rx: 170, ry: 70, dx: 40, dy: 4 },
+};
 export const isConquered = (p, ch) => { const last = ch.stages[ch.stages.length - 1]; return !!(p.stages[last] && p.stages[last].cleared); };
 const isOpen = (p, ch) => isStageOpen(p, ch.stages[0]); // いま攻めている（入れる）章
 
@@ -40,9 +54,9 @@ const isOpen = (p, ch) => isStageOpen(p, ch.stages[0]); // いま攻めている
 export async function renderWorldMap(p, canvas, labels, countEl) {
   const done = CHAPTERS.filter((c) => isConquered(p, c));
   labels.innerHTML = '';
-  // ゲームクリア後：魔王軍が侵略した世界の地図（名前札は出さない）
-  if (done.length >= CHAPTERS.length) {
-    countEl.textContent = '世界征服 達成！';
+  // 全10章コンプリート（全ステージ★3）：魔王軍が侵略した世界の地図（名前札は出さない）。2026-12-09：全編クリアから変更
+  if (allComplete(p)) {
+    countEl.textContent = '完全制覇！ 魔王軍の世界';
     const conq = await load(CONQ_SRC);
     const ctx = canvas.getContext('2d'); canvas.width = MAP_W; canvas.height = MAP_H;
     if (conq) ctx.drawImage(conq, 0, 0, MAP_W, MAP_H); else { const c = await load(COLOR_SRC); if (c) ctx.drawImage(c, 0, 0, MAP_W, MAP_H); }
@@ -53,10 +67,11 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
     const r = REGIONS[c.id]; if (!r) continue;
     const el = document.createElement('div');
     const got = isConquered(p, c); const now = !got && isOpen(p, c);
-    el.className = 'worldLabel' + (got ? ' got' : now ? ' now' : ' unknown');
+    const comp = completeDone(p, c.id);
+    el.className = 'worldLabel' + (comp ? ' comp' : got ? ' got' : now ? ' now' : ' unknown');
     el.style.left = (r.cx / MAP_W * 100) + '%';
     el.style.top = ((r.cy + r.ry * 0.5) / MAP_H * 100) + '%';
-    el.innerHTML = `<b>第${c.id}章</b><span>${got ? r.label + ' <i>✓</i>' : now ? r.label : '？？？'}</span>${now ? '<small>侵略中</small>' : ''}`;
+    el.innerHTML = `<b>第${c.id}章</b><span>${got ? r.label + (comp ? ' <i>★</i>' : ' <i>✓</i>') : now ? r.label : '？？？'}</span>${now ? '<small>侵略中</small>' : comp ? '<small>魔王軍の街</small>' : ''}`;
     labels.appendChild(el);
   }
   const [color, dark] = await Promise.all([load(COLOR_SRC), load(DARK_SRC)]);
@@ -88,4 +103,16 @@ export async function renderWorldMap(p, canvas, labels, countEl) {
   mc.globalCompositeOperation = 'source-in';
   mc.drawImage(color, 0, 0, MAP_W, MAP_H);
   ctx.drawImage(m, 0, 0);
+  // 章コンプリートの街：魔王軍版の地図から街のまわりだけを重ねる（まわりの地形はそのまま）
+  const towns = CHAPTERS.filter((c) => completeDone(p, c.id) && TOWNS[c.id]);
+  if (towns.length) {
+    const conq = await load(CONQ_SRC);
+    if (conq) for (const c of towns) {
+      const t = TOWNS[c.id];
+      const tm = document.createElement('canvas'); tm.width = MAP_W; tm.height = MAP_H; const tc = tm.getContext('2d');
+      tc.filter = 'blur(20px)'; tc.fillStyle = '#fff'; tc.beginPath(); tc.ellipse(t.cx, t.cy, t.rx, t.ry, 0, 0, Math.PI * 2); tc.fill(); tc.filter = 'none';
+      tc.globalCompositeOperation = 'source-in'; tc.drawImage(conq, -t.dx, -t.dy, MAP_W, MAP_H);
+      ctx.drawImage(tm, 0, 0);
+    }
+  }
 }

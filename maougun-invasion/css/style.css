@@ -666,3 +666,22 @@ body.portrait #rotate { display: flex; }
 #ovCredits .crSub { margin: 0 0 calc(var(--u) * 8); color: #d9c7ff; letter-spacing: .3em; font-size: calc(var(--u) * 15); }
 #ovCredits .crEnd p { margin: 0 0 calc(var(--u) * 14); font-size: calc(var(--u) * 18); color: #e9dcff; }
 #btnCreditsSkip { position: absolute; top: calc(var(--u) * 12); right: calc(var(--u) * 14); z-index: 2; }
+
+/* ===== 星評価（2026-12-09） ===== */
+.stars { display: inline-flex; gap: .08em; line-height: 1; vertical-align: middle; }
+.stars i { font-style: normal; color: #4b3d66; text-shadow: 0 1px 0 #120724, 0 0 2px #120724; }
+.stars i.on { color: #ffd84d; text-shadow: 0 1px 0 #7a4a00, 0 0 .25em rgba(255, 210, 80, .8); }
+#scSelect .node .cardStars { position: absolute; left: 0; right: 0; top: 100%; margin-top: calc(var(--k) * 4); text-align: center; pointer-events: none; } /* カードの下に星 */
+#scSelect .node .cardStars .stars { background: rgba(20, 8, 40, .72); border: calc(var(--k) * 2) solid #b48a3c; border-radius: 999px; padding: .12em .5em; }
+.ssChapStars { left: calc(var(--k) * 724); top: calc(var(--k) * 46); padding: calc(var(--k) * 6) calc(var(--k) * 16); border-radius: 999px; background: rgba(20, 8, 40, .78); border: calc(var(--k) * 2) solid #b48a3c; color: #ffd84d; font-weight: 900; font-size: calc(var(--k) * 26); white-space: nowrap; text-shadow: 0 2px 2px #000; }
+.ssChapStars small { color: #d8c9f5; font-size: .75em; }
+.ssChapStars.done { background: linear-gradient(180deg, #ffe58a, #c98a1d); color: #3a1a00; text-shadow: none; border-color: #fff1b8; }
+.resStars { text-align: center; margin: calc(var(--u) * 2) 0 calc(var(--u) * 4); }
+.resStars .starsBig { font-size: calc(var(--u) * 44); }
+.resStars p { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 14); color: #e9dcff; font-weight: 800; }
+.resStars p .stars { font-size: 1.1em; }
+.resStars .new { color: #ffd84d; }
+.resGains .gain-complete { border-color: #ffd84d; background: linear-gradient(90deg, rgba(255, 200, 70, .3), rgba(120, 40, 200, .25)); }
+.worldLabel.comp { border-color: #ffd84d; color: #fff3d0; background: linear-gradient(180deg, rgba(120, 40, 200, .9), rgba(60, 10, 110, .9)); box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 210, 80, .7); }
+.worldLabel.comp i { font-style: normal; color: #ffd84d; }
+.worldLabel.comp small { font-size: .8em; color: #ffd84d; }
