@@ -912,7 +912,7 @@ test('第10章（天空・勇者の聖域）：5ステージ・台本どおり�
   assert.deepEqual(ENDING.TITLE, { eyebrow: 'WORLD CONQUEST COMPLETE', chapter: '世界征服達成', name: '魔王軍の世界侵略', text: '全10章クリア', end: 'THE END' });
   assert.equal(ENDING.EPILOGUE.length, 13); assert.equal(ENDING.EPILOGUE[12].text, '――そして、大魔王の退屈な日々が再び始まるのであった。');
   assert.equal(ENDING.END.end, 'THE END');
-  assert.deepEqual(ENDING.STEPS, ['lines', 'title', 'epilogue', 'end']);
+  assert.deepEqual(ENDING.STEPS, ['lines', 'title', 'epilogue', 'credits', 'end']);
   assert.equal(SKIN.movies.ending, null, 'ムービーは保留（差し込み口だけ）');
   // たけ・サイ・ヤナイは 10-5 より前に出ない（台詞・敵の両方）
   const heroKeys = ['take', 'sai', 'yanai'];

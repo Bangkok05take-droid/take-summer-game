@@ -657,7 +657,7 @@ export const FINAL_MARCH = {
  * 順番：LINES（大魔王復活）→ 世界征服達成画面（TITLE）→ EPILOGUE（おまけ会話「大魔王の退屈な日々」）→ THE END（END）→ 戦利品
  * ムービー：あとから組み込めるように、SKIN.movies.ending に { src, replaces } を入れると、replaces の段（'lines' など）の代わりに動画を流す（今は無し）*/
 export const ENDING = {
-  STEPS: ['lines', 'title', 'epilogue', 'end'],
+  STEPS: ['lines', 'title', 'epilogue', 'credits', 'end'], // 2026-12-09：エンドロール（credits）を追加
   LINES: [
       { who: 'マスター・ヤナイ', text: 'まさか……ここまで力を取り戻すとは……。' },
       { who: 'lord', text: 'ふっふっふ……。ようやく勝ったぞ、ヤナイ！', face: 'happy' },
