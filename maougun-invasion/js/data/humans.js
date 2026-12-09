@@ -288,11 +288,12 @@ export const HUMANS = {
   yanai: {
     name: 'マスター・ヤナイ', role: '勇者の師', hero: true, noKbFromSmall: true,
     note: 'たけとサイの師匠。大魔王を封印した勇者。鋭い剣技でなぎ払い、魔物を気絶させる', counter: 'たけ・サイを先に退け、最上位の魔物・呪文・幹部で総攻撃',
-    hp: 4400, atk: 60, range: 46, speed: 26, interval: 1.6, windup: 0.4, kb: 7, attack: 'single', guard: 0.15, mana: 2000, size: 1.55,
+    // 2026-12-09：ラスボスとして全ボスで一番強く（体力 4400→9000・攻撃 60→70・守り 15%→30%・技を強化）。10-5 では体力約99,000（聖竜 約82,000 より上）
+    hp: 9000, atk: 70, range: 46, speed: 26, interval: 1.6, windup: 0.4, kb: 7, attack: 'single', guard: 0.3, mana: 2000, size: 1.55,
     hits: 2, hitGap: 0.2,
     skills: [
-      { id: 'wave', name: '師匠の一閃', type: 'wave', every: 13, first: 5, windup: 1.0, recover: 0.4, reach: 280, mult: 1.6 },
-      { id: 'stun', name: '封印の剣気', type: 'stun', every: 17, first: 10, windup: 0.9, recover: 0.4, reach: 220, duration: 1.6 },
+      { id: 'wave', name: '師匠の一閃', type: 'wave', every: 10, first: 4, windup: 1.0, recover: 0.4, reach: 320, mult: 2.0 },
+      { id: 'stun', name: '封印の剣気', type: 'stun', every: 14, first: 8, windup: 0.9, recover: 0.4, reach: 260, duration: 2.0 },
     ],
   },
   // ---- 特殊イベント「壊滅した町」（2026-11-25・仮）。絵はビジュアル制作室の納品待ち（それまでは仮の絵） ----

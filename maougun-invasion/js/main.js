@@ -5,7 +5,8 @@ import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
 import { HUMANS } from './data/humans.js';
 import { STAGES, CONFIG, TEST_ENEMY_POWER } from './data/stages.js';
-import { UNIT_ORDER, BOSSES } from './data/units.js';
+import { UNIT_ORDER, BOSSES, BOSS_ORDER } from './data/units.js';
+import { STAFF, CREDITS_TIME } from './data/credits.js';
 import { startPointer } from './ui/pointer.js';
 import { STORY, CRYSTAL_EVENT, ULTIMATE_EVENT, FINAL_MARCH, ENDING, OPENING_SLIDES } from './data/story.js';
 import { SKIN } from './data/skin.js';
@@ -508,10 +509,37 @@ function playEnding(done) {
     if (st === 'lines') talk.play(ENDING.LINES, 'shrine', next);
     else if (st === 'title') { markConquest(app.profile); save(); showTitleCard(ENDING.TITLE, SKIN.images.endingBg, next); } // 世界征服達成をセーブ
     else if (st === 'epilogue') talk.play(ENDING.EPILOGUE, 'shrine', next);
+    else if (st === 'credits') playCredits(next);
     else if (st === 'end') showTitleCard(ENDING.END, SKIN.images.endingBg, next);
     else next();
   };
   next();
+}
+// エンドロール（2026-12-09）：スタッフとキャスト（ゲームのデータから）を下から上へ流す。タップで早送り、スキップで終わる
+const CREDITS_BGM = 'assets/bgm/bgm_title.mp3'; // エンドロールの曲（bgm_staff）が届いたら差し替える。今は魔王軍のテーマ
+function playCredits(done) {
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const sec = (title, items) => `<section><h3>${esc(title)}</h3>${items.map((t) => `<p>${esc(t)}</p>`).join('')}</section>`;
+  const nm = (k) => SKIN.names[k] || k;
+  const forms = (k) => [k, k + '_2', k + '_3a', k + '_3b'].map(nm).filter((v, i, a) => v && a.indexOf(v) === i).join(' ／ ');
+  const heroes = Object.values(HUMANS).filter((h) => h.hero && h.name !== '竜人オルド' && h.name !== '国王');
+  const html = `<div class="crTitle"><p class="crSub">― 封印の大魔王と側近 ―</p><h2>魔王軍の世界侵略</h2></div>`
+    + sec('大魔王', ['大魔王バーン']) + sec('側近', [SKIN.speakers.aide || 'ヴェイル'])
+    + sec('魔王軍の幹部', BOSS_ORDER.map(nm))
+    + sec('魔王軍の魔物たち', UNIT_ORDER.map(forms))
+    + sec('人間軍', heroes.map((h) => h.name))
+    + STAFF.map((x) => sec(x.role, x.names)).join('')
+    + `<div class="crEnd"><p>ご覧いただき、ありがとうございました</p><h2>魔王軍の世界侵略</h2></div>`;
+  const roll = $('creditRoll'); roll.innerHTML = html;
+  const ov = $('ovCredits'); ov.hidden = false;
+  const prevBgm = sound.bgmSrc; sound.playBgm(CREDITS_BGM);
+  const view = roll.parentElement; const H = view.clientHeight; const total = roll.scrollHeight + H;
+  let y = 0; let fast = false; let last = performance.now(); let raf = 0; let ended = false;
+  const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); ov.hidden = true; ov.onpointerdown = ov.onpointerup = null; $('btnCreditsSkip').onclick = null; sound.playBgm(prevBgm || null); done(); };
+  const step = (now) => { const dt = Math.min(0.1, (now - last) / 1000); last = now; y += (total / CREDITS_TIME) * dt * (fast ? 4 : 1); roll.style.transform = `translateY(${H - y}px)`; if (y >= total) { setTimeout(finish, 600); return; } raf = requestAnimationFrame(step); };
+  ov.onpointerdown = (e) => { if (e.target.id !== 'btnCreditsSkip') fast = true; }; ov.onpointerup = () => { fast = false; };
+  $('btnCreditsSkip').onclick = (e) => { e.stopPropagation(); finish(); };
+  roll.style.transform = `translateY(${H}px)`; raf = requestAnimationFrame(step);
 }
 function playMovie(src, done) {
   const v = $('movieVideo'); const ov = $('ovMovie');
@@ -636,7 +664,7 @@ if (enemyPower() !== 1) { const t = document.createElement('div'); t.id = 'testB
 window.__game = {
   app, clock, renderer, talk, SKIN, sound,
   get battle() { return app.battle; },
-  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced,
+  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced, playEnding,
 };
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'battle' && app.battle && !app.battle.result) setPaused(true); });
