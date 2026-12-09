@@ -514,12 +514,12 @@ try {
     const en = await readQ();
     const t1 = await q.evaluate(() => ({ vis: !document.getElementById('ovFinal').hidden, t: ['finEyebrow', 'finChapter', 'finName', 'finText', 'finEnd'].map((i) => document.getElementById(i).textContent), saved: JSON.parse(localStorage.getItem('maougunInvasion.save')).events.conquest }));
     await q.waitForTimeout(1500); await q.tap('#btnFinalNext'); await q.waitForTimeout(100);
-    const ep = await readQ();
-    // 2026-12-09：おまけ会話のあとはエンドロール。流れていることを確かめてスキップ
+    // 2026-12-09：世界征服達成のあとはエンドロール（おまけ会話の前）。流れていることを確かめてスキップ
     await q.waitForTimeout(300);
     const cr = await q.evaluate(() => ({ vis: !document.getElementById('ovCredits').hidden, text: document.getElementById('creditRoll').textContent }));
-    check('エンドロール：おまけ会話のあとに流れ、スタッフとキャストが並ぶ', cr.vis && cr.text.includes('大魔王バーン') && cr.text.includes('マスター・ヤナイ') && cr.text.includes('効果音ラボ'), JSON.stringify({ vis: cr.vis }));
     await q.tap('#btnCreditsSkip'); await q.waitForTimeout(200);
+    const ep = await readQ();
+    check('エンドロール：世界征服達成のあと・おまけ会話の前に流れ、スタッフとキャストが並ぶ', cr.text.includes('Takenori Aoki') && cr.text.includes('Kotaro Mura') && cr.vis && cr.text.includes('大魔王バーン') && cr.text.includes('マスター・ヤナイ') && cr.text.includes('効果音ラボ'), JSON.stringify({ vis: cr.vis }));
     const t2 = await q.evaluate(() => ({ vis: !document.getElementById('ovFinal').hidden, t: document.getElementById('finEnd').textContent, name: document.getElementById('finName').hidden }));
     await q.waitForTimeout(1500); await q.tap('#btnFinalNext'); await q.waitForTimeout(100);
     const loot = await q.evaluate(() => window.__game.app.screen === 'scSelect');
