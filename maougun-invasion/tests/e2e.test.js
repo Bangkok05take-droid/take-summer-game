@@ -350,7 +350,7 @@ try {
     const r = await read6();
     const st6 = await p6.evaluate(() => { const g = window.__game; const p = g.app.profile; return { screen: g.app.screen, ruin: p.events.ruin, ord: !!(p.units.ord && p.units.ord.unlocked), special: !!document.querySelector('.chapTab[data-chapter="ex"]') }; });
     check(`壊滅した町（${choice}）：①②16行 → 特殊戦闘 → 敗北のあと④8行 → 選択 → ⑤・⑥ → ステージ選択`, d.length === 16 && d[15] === '……承知いたしました。' && battle && a[0] === '――魔王軍、敗北。' && a.length === 8 && r[r.length - 1] === '――第4章「港町」へ。' && r.length === (choice === 'recruit' ? 19 : 10) && st6.screen === 'scSelect', JSON.stringify({ d: d.length, a: a.length, r: r.length, st6 }));
-    check(`壊滅した町（${choice}）：結果の記録・「特別」タブ`, st6.ruin.done && st6.ruin.choice === choice && st6.ord === (choice === 'recruit') && st6.special);
+    check(`壊滅した町（${choice}）：結果の記録・「特別」タブ（仲間にしたら出さない）`, st6.ruin.done && st6.ruin.choice === choice && st6.ord === (choice === 'recruit') && st6.special === (choice !== 'recruit'));
     if (choice === 'reject') {
       await p6.reload(); await p6.waitForFunction(() => window.__game); await p6.tap('#btnContinue'); await p6.waitForTimeout(150);
       check('敵対ルート：再読み込み後も再戦できる（特別タブの壊滅した町が押せる）', !(await p6.evaluate(() => { window.__game.toSelect({ ...window.__game.app, stages: ['ex-1'], special: true, id: 'ex', name: '壊滅した町' }); return document.querySelector('.node[data-stage="ex-1"]').disabled; })) && !(await p6.evaluate(() => window.__game.app.profile.units.ord.unlocked)));
