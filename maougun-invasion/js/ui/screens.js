@@ -47,8 +47,10 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   }
   // 章タブ：通常／選択中／特別。未解放は通常の絵に鍵
   const tabs = $('chapTabs'); tabs.innerHTML = '';
-  const ruinDone = !!(p.events && p.events.ruin && p.events.ruin.done); // 「特別」（壊滅した町）はイベントのあとだけ出す
-  for (const c of ruinDone ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
+  // 「特別」（壊滅した町）はイベントのあとだけ出す。オルドを仲間にしたあとは出さない（2026-12-09）
+  const ruinEv = p.events && p.events.ruin;
+  const ruinOpen = !!(ruinEv && ruinEv.done && !ruinEv.recruited);
+  for (const c of ruinOpen ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
     const on = c === ch; const open = c.special || isStageOpen(p, c.stages[0]);
     const kind = on ? 'selected' : c.special ? 'special' : 'normal';
     const t = document.createElement('button'); t.type = 'button'; t.className = `chapTab ${kind}` + (on ? ' on' : '') + (c.special ? ' special' : '') + (open ? '' : ' locked'); t.dataset.chapter = c.id;
