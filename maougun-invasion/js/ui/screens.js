@@ -4,7 +4,8 @@ import { sound } from '../core/sound.js';
 import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
 import { UNITS, BOSSES, UNIT_ORDER, BOSS_ORDER, ATTACK_TYPES, EVOLUTIONS, ALL_DEMONS } from '../data/units.js';
 import { HUMANS } from '../data/humans.js';
-import { enemiesOf, reconLine } from '../data/recon.js';
+import { enemiesOf, reconLine, reconTips } from '../data/recon.js';
+import { UNIT_DESC, FORM2_DESC, FORM3_DESC, evolveDesc } from '../data/unitinfo.js';
 import {
   UPGRADES, UPGRADE_GROUPS, unitLevelCost, levelCostFor, MAX_UNIT_LEVEL, resolveUnit, isStageOpen, nextStage, lordLevel,
   slotsFor, slotUnlockLv, normalizeFormation, canForm, MAX_UNIT_SLOTS, MAX_BOSS_SLOTS, SLOTS,
@@ -257,7 +258,7 @@ export function renderUnlock(key) {
 }
 
 // ---------- 強化 ----------
-export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch) {
+export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, onInfo = null) {
   $('upStones').textContent = p.stones;
   const ul = $('upUnits'); ul.innerHTML = '';
   for (const k of UNIT_ORDER) {
@@ -309,6 +310,9 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch) {
       btn.addEventListener('click', () => onUnit(k));
     }
     li.append(cv, info, btn);
+    // 2026-12-09：魔物（絵・名前）をタップすると、とくちょうと進化の説明
+    if (u.unlocked && onInfo) { li.classList.add('hasInfo'); li.addEventListener('click', (e) => { if (e.target.closest('button')) return; onInfo(k); });
+      const q = document.createElement('span'); q.className = 'infoMark'; q.textContent = '？'; q.setAttribute('aria-hidden', 'true'); li.appendChild(q); }
     ul.appendChild(li);
     Renderer.thumb(cv, u.formKey || k, UNITS[k].size);
     if (!u.unlocked) { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#1a1030'; c.fillRect(0, 0, cv.width, cv.height); }
@@ -352,27 +356,29 @@ function enemyCards(ul, stageId) {
     const li = document.createElement('li');
     li.className = 'enemy' + (e.hero ? ' hero' : '') + (e.isNew ? ' new' : '');
     li.dataset.enemy = e.key;
-    const cv = document.createElement('canvas'); cv.width = 96; cv.height = 80;
+    // 2026-12-09：登場のタイミングと対策は出さない（対策は側近のひとことにまとめる）。絵を大きく
+    const cv = document.createElement('canvas'); cv.width = 150; cv.height = 124;
     const tx = document.createElement('div');
-    tx.innerHTML = `<div class="nm"><b>${e.name}</b><small>${e.role}・${e.when}</small>${e.isNew ? '<em>NEW</em>' : ''}</div><div class="nt">${e.note}</div><div class="ct">対策：${e.counter}</div>`;
+    tx.innerHTML = `<div class="nm"><b>${e.name}</b>${e.isNew ? '<em>NEW</em>' : ''}</div><small class="rl">${e.role}</small><div class="nt">${e.note}</div>`;
     li.append(cv, tx);
     ul.appendChild(li);
     Renderer.thumb(cv, e.key, HUMANS[e.key].size, 'idle', 1);
   }
 }
-export function renderRecon(stageId) {
+export function renderRecon(stageId, p = null) {
   const st = STAGES[stageId];
   $('reconTitle').textContent = `${st.id}　${st.name}`;
   $('reconWho').textContent = SKIN.speakers.aide;
-  $('reconText').textContent = reconLine(stageId);
+  $('reconText').textContent = reconLine(stageId, p);
   const c = $('reconFace'); const g = c.getContext('2d');
   const img = getImage(SKIN.portraits.aide_normal || SKIN.portraits.aide);
   g.clearRect(0, 0, c.width, c.height);
   if (img) g.drawImage(img, 0, 0, c.width, c.height); else drawPortrait(g, 'aide', 'normal', c.width, c.height);
   enemyCards($('reconEnemies'), stageId);
 }
-export function renderEnemyInfo(stageId) {
+export function renderEnemyInfo(stageId, p = null) {
   $('ovEnemyTitle').textContent = `敵軍情報　${stageId}　${STAGES[stageId].name}`;
+  $('ovEnemyTip').innerHTML = `<b>${SKIN.speakers.aide}</b>${reconTips(stageId, p).join('')}`;
   enemyCards($('ovEnemyList'), stageId);
 }
 
@@ -421,11 +427,39 @@ export function renderFormation(p, stageId, onToggle) {
   $('btnSortie').disabled = f.units.length === 0;
 }
 
+// 魔物の説明（2026-12-09・強化画面で魔物をタップ）：とくちょう・いまの強さ・進化の道すじ（第3形態の能力）
+export function renderUnitInfo(p, key) {
+  const u = p.units[key]; const now = resolveUnit(key, p); const base = UNITS[key];
+  const at = ATTACK_TYPES[base.attackType];
+  $('uiName').textContent = SKIN.names[u.formKey || key] || SKIN.names[key];
+  $('uiType').textContent = `${at ? at.name + '・' : ''}${base.role}`;
+  $('uiDesc').textContent = UNIT_DESC[key] || base.role;
+  $('uiStats').innerHTML = [['Lv', u.level], ['HP', now.hp], ['攻撃', now.atk], ['射程', now.range], ['魔力', now.cost]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  Renderer.thumb($('uiArt'), u.formKey || key, base.size);
+  const ev = $('uiEvo'); ev.innerHTML = '';
+  const row = (k, label, desc, cur) => {
+    if (!EVOLUTIONS[k] && k !== key) return;
+    const li = document.createElement('li'); if (cur) li.className = 'cur';
+    const cv = document.createElement('canvas'); cv.width = 84; cv.height = 70;
+    const tx = document.createElement('div');
+    tx.innerHTML = `<small>${label}${cur ? '<em>いまの姿</em>' : ''}</small><b>${SKIN.names[k] || k}</b><p>${desc}</p>`;
+    li.append(cv, tx); ev.appendChild(li);
+    Renderer.thumb(cv, k, base.size);
+  };
+  const f = u.formKey || key;
+  row(key, '第1形態', UNIT_DESC[key] || '', f === key);
+  const k2 = base.evolvesTo; if (k2) row(k2, '第2形態', FORM2_DESC, f === k2);
+  const k3 = k2 && EVOLUTIONS[k2] && EVOLUTIONS[k2].evolvesTo;
+  if (Array.isArray(k3)) for (const t of k3) row(t, `第3形態 ${t.endsWith('a') ? 'A：純粋強化' : 'B：特殊能力'}`, FORM3_DESC[t] || '', f === t);
+  if (!k2) { const n = document.createElement('li'); n.className = 'note'; n.textContent = '進化先は準備中'; ev.appendChild(n); }
+}
+
 // 進化の確認（2026-11-25）：レベルが1に戻ることと、進化の前後の能力を見せる
 export function renderEvolveConfirm(p, key, toKey) {
   const now = resolveUnit(key, p);
   const after = resolveUnit(key, { ...p, units: { ...p.units, [key]: { ...p.units[key], formKey: toKey, form: EVOLUTIONS[toKey].tier - 1, level: Math.max(1, p.units[key].level - (EVOLVE_NEED.level - 1)) } } });
   $('evoTitle').textContent = `${SKIN.names[now.skin] || key} → ${SKIN.names[toKey] || toKey}`;
+  { const t = EVOLUTIONS[toKey]; $('evoDesc').innerHTML = `${t.tier >= 3 ? `<b>${t.variant === 'b' ? 'B：特殊能力' : 'A：純粋強化'}</b>` : ''}${evolveDesc(toKey)}`; }
   $('evoTable').innerHTML = [['レベル', `Lv${now.level}`, `Lv${after.level}`], ['HP', now.hp, after.hp], ['攻撃', now.atk, after.atk], ['召喚の魔力', now.cost, after.cost]]
     .map(([k, a, b]) => `<tr><th>${k}</th><td>${a}</td><td>→</td><td><b>${b}</b></td></tr>`).join('');
   $('evoCost').textContent = EVOLVE_NEED.stones(EVOLUTIONS[toKey].tier);

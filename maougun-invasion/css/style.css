@@ -690,3 +690,45 @@ body.portrait #rotate { display: flex; }
 .worldLabel.tap, .worldHit { pointer-events: auto; cursor: pointer; }
 .worldLabel.tap:active { transform: translate(-50%, -50%) scale(.94); }
 .worldHit { position: absolute; }
+
+/* 2026-12-09：敵軍情報をすっきり（登場タイミング・対策なし）・絵を大きく／側近のひとこと */
+.enemyList { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 270), 1fr)); }
+.enemy { grid-template-columns: calc(var(--u) * 84) 1fr; padding: calc(var(--u) * 6) calc(var(--u) * 10); }
+.enemy canvas { width: calc(var(--u) * 84); height: calc(var(--u) * 70); }
+.enemy .rl { display: block; font-size: calc(var(--u) * 11); color: var(--dim); font-weight: 700; }
+.enemy .nt { font-size: calc(var(--u) * 12.5); margin-top: calc(var(--u) * 2); }
+.enemyTip { width: 100%; text-align: left; background: rgba(90, 40, 140, .6); border: calc(var(--u) * 2) solid #b388ff; border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 6) calc(var(--u) * 12); font-size: calc(var(--u) * 13.5) !important; color: #fff !important; line-height: 1.5; }
+.enemyTip b { color: var(--gold); margin-right: calc(var(--u) * 8); }
+.enemyTip:empty { display: none; }
+.panel.wide .enemyList { max-height: calc(var(--u) * 320); }
+
+/* 強化画面：魔物をタップで説明 */
+.upCol li canvas { width: calc(var(--u) * 54); height: calc(var(--u) * 45); }
+.upCol li { grid-template-columns: calc(var(--u) * 54) 1fr auto; }
+.upCol li.hasInfo { position: relative; cursor: pointer; }
+.upCol li .infoMark { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 2); width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%; background: #b388ff; color: #1a0f33; font-size: calc(var(--u) * 11); font-weight: 900; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.upCol li.hasInfo:active { filter: brightness(1.2); }
+
+/* 魔物の説明 */
+.panel.unitInfo { width: calc(var(--u) * 820); max-width: calc(var(--u) * 820); max-height: calc(var(--u) * 510); overflow-y: auto; gap: calc(var(--u) * 8); text-align: left; align-items: stretch; }
+.unitInfo .uiTop { display: grid; grid-template-columns: calc(var(--u) * 170) 1fr; gap: calc(var(--u) * 14); align-items: center; }
+.unitInfo #uiArt { width: calc(var(--u) * 170); height: calc(var(--u) * 141); background: radial-gradient(ellipse at 50% 60%, rgba(179, 136, 255, .35), transparent 70%); border-radius: calc(var(--u) * 12); }
+.unitInfo h2 { font-size: calc(var(--u) * 26); }
+.unitInfo .eyebrow { margin: 0; }
+.unitInfo .uiDesc { color: #fff; font-size: calc(var(--u) * 15); line-height: 1.55; margin: calc(var(--u) * 4) 0; }
+.unitInfo .uiStats { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 6); margin: 0; }
+.unitInfo .uiStats div { display: flex; gap: calc(var(--u) * 5); background: rgba(0, 0, 0, .3); border-radius: calc(var(--u) * 8); padding: calc(var(--u) * 2) calc(var(--u) * 9); font-size: calc(var(--u) * 13); font-variant-numeric: tabular-nums; }
+.unitInfo .uiStats dt { color: var(--dim); }
+.unitInfo .uiStats dd { margin: 0; font-weight: 900; }
+.unitInfo h3 { margin: calc(var(--u) * 4) 0 0; color: var(--gold); font-size: calc(var(--u) * 15); }
+.uiEvo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * 6); }
+.uiEvo li { display: grid; grid-template-columns: calc(var(--u) * 64) 1fr; gap: calc(var(--u) * 8); align-items: center; background: rgba(60, 30, 100, .55); border: calc(var(--u) * 2) solid transparent; border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 4) calc(var(--u) * 8); }
+.uiEvo li.cur { border-color: var(--gold); }
+.uiEvo li.note { display: block; color: var(--dim); font-size: calc(var(--u) * 12); }
+.uiEvo canvas { width: calc(var(--u) * 64); height: calc(var(--u) * 53); }
+.uiEvo small { font-size: calc(var(--u) * 11); color: #c9b6ff; font-weight: 800; }
+.uiEvo small em { font-style: normal; margin-left: calc(var(--u) * 6); background: var(--gold); color: #2a1400; border-radius: calc(var(--u) * 5); padding: 0 calc(var(--u) * 5); }
+.uiEvo b { display: block; font-size: calc(var(--u) * 14.5); }
+.uiEvo p { margin: 0; font-size: calc(var(--u) * 12) !important; color: #e6dcff !important; line-height: 1.45; }
+.panel.evolve .evoDesc { color: #fff; font-size: calc(var(--u) * 14); max-width: calc(var(--u) * 560); line-height: 1.5; }
+.panel.evolve .evoDesc b { color: var(--gold); margin-right: calc(var(--u) * 8); }

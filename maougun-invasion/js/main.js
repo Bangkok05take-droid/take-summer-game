@@ -17,7 +17,7 @@ import {
 } from './data/progress.js';
 import { Renderer, VIEW_W, VIEW_H, MINIMAP } from './render/renderer.js';
 import { Hud, reasonText } from './ui/hud.js';
-import { TalkPlayer, renderSelect, renderRewards, renderUnlock, renderUpgrade, renderRecon, renderEnemyInfo, renderFormation, renderEvolveConfirm } from './ui/screens.js';
+import { TalkPlayer, renderSelect, renderRewards, renderUnlock, renderUpgrade, renderRecon, renderEnemyInfo, renderFormation, renderEvolveConfirm, renderUnitInfo } from './ui/screens.js';
 import { applyUiSkin } from './ui/uiskin.js';
 import { Tutor } from './ui/tutorial.js';
 import { RUIN_EVENT } from './data/event_ruin.js';
@@ -228,7 +228,7 @@ function showJoin(id, done) {
 function toRecon(id) {
   app.stageId = id;
   makeScene(id); renderer.camX = 0;
-  renderRecon(id);
+  renderRecon(id, app.profile);
   // 1-2：偵察の使い方を最初の1回だけ／1-3：2回以上負けたら助言を1つ
   const st = STAGES[id]; const rec = app.profile.stages[id];
   if (st.tutorial === 'hints' && !app.profile.story['tip:recon']) { $('reconText').textContent = SCREEN_TIPS.recon + '　' + $('reconText').textContent; app.profile.story['tip:recon'] = true; save(); }
@@ -260,8 +260,10 @@ function toForm(id) {
 }
 $('btnSortie').addEventListener('click', () => { if (normalizeFormation(app.profile).units.length) startStage(app.stageId); });
 $('btnFormBack').addEventListener('click', () => toRecon(app.stageId));
-$('btnEnemyInfo').addEventListener('click', () => { renderEnemyInfo(app.stageId); $('ovEnemy').hidden = false; });
+$('btnEnemyInfo').addEventListener('click', () => { renderEnemyInfo(app.stageId, app.profile); $('ovEnemy').hidden = false; });
 $('btnEnemyClose').addEventListener('click', () => { $('ovEnemy').hidden = true; });
+$('btnUnitClose').addEventListener('click', () => { $('ovUnit').hidden = true; });
+$('ovUnit').addEventListener('click', (e) => { if (e.target.id === 'ovUnit') $('ovUnit').hidden = true; });
 const speakerKey = (name) => ({ ティウ: 'tiw', モッ: 'mot', ワーン: 'waan', コイ: 'koi' }[name] || name);
 $('btnToTitle').addEventListener('click', toTitle);
 // 全体マップ（2026-11-29。「オープニングを見る」の場所に置きかえ）
@@ -273,7 +275,7 @@ $('btnFormUpgrade').addEventListener('click', () => { app.upBack = () => toForm(
 
 // ---------- 強化 ----------
 function toUpgrade() {
-  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('lord_up'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); });
+  const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('lord_up'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (k) => { sound.play('page'); renderUnitInfo(app.profile, k); $('ovUnit').hidden = false; });
   redraw();
   show('scUpgrade');
 }
