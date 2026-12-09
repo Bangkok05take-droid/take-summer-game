@@ -78,6 +78,7 @@ function makeScene(stageId) {
 
 // ---------- タイトル ----------
 function toTitle() {
+  app.playedChapter = null;
   makeScene('1-1');
   renderer.camX = 0;
   $('btnContinue').hidden = !hasSave();
@@ -172,7 +173,8 @@ $('btnResetYes').addEventListener('click', () => {
 // ch：見せる章（省略すると、つぎに攻めるステージの章）
 function toSelect(ch) {
   const id = nextStage(app.profile) || STAGE_ORDER[STAGE_ORDER.length - 1];
-  const show1 = ch && ch.stages ? ch : chapterOf(id);
+  const show1 = ch && ch.stages ? ch : app.playedChapter || chapterOf(id);
+  app.playedChapter = null;
   const sceneId = show1.stages.includes(id) ? id : show1.stages[0];
   makeScene(sceneId);
   renderer.centerOn(app.scene, app.scene.stage.length / 2);
@@ -263,7 +265,7 @@ $('btnEnemyClose').addEventListener('click', () => { $('ovEnemy').hidden = true;
 const speakerKey = (name) => ({ ティウ: 'tiw', モッ: 'mot', ワーン: 'waan', コイ: 'koi' }[name] || name);
 $('btnToTitle').addEventListener('click', toTitle);
 // 全体マップ（2026-11-29。「オープニングを見る」の場所に置きかえ）
-$('btnWorldMap').addEventListener('click', () => { sound.play('page'); show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount')); });
+$('btnWorldMap').addEventListener('click', () => { sound.play('page'); show('scWorld'); renderWorldMap(app.profile, $('worldMap'), $('worldLabels'), $('worldCount'), (c) => { sound.play('page'); toSelect(c); }); });
 $('btnWorldBack').addEventListener('click', () => toSelect(app.lastChapter));
 $('btnUpgrade').addEventListener('click', () => { app.upBack = null; toUpgrade(); });
 // 編成画面から強化へ（2026-12-05）。もどると編成画面に戻り、強化した数値で編成を見直せる
@@ -333,6 +335,8 @@ function startStage(id, opts = {}) {
   app.ruinBranch = null;
   if (joinPending(app.profile, id)) { joinBoss(app.profile, id); save(); } // 演出をとおらずに始めたときも、幹部は使えるように
   app.stageId = id;
+  // 2026-12-09：前の章のステージを遊んだら、終わったあとはその章のステージ選択に戻る（最新のステージなら、これまでどおり次の章へ進む）
+  { const c = chapterOf(id); app.playedChapter = c && c.stages && id !== nextStage(app.profile) ? c : null; }
   app.forced = !!opts.forced;
   const st = STAGES[id];
   const seed = Number(params.get('seed')) || ((Date.now() % 100000) + 1);

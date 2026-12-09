@@ -685,3 +685,8 @@ body.portrait #rotate { display: flex; }
 .worldLabel.comp { border-color: #ffd84d; color: #fff3d0; background: linear-gradient(180deg, rgba(120, 40, 200, .9), rgba(60, 10, 110, .9)); box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 210, 80, .7); }
 .worldLabel.comp i { font-style: normal; color: #ffd84d; }
 .worldLabel.comp small { font-size: .8em; color: #ffd84d; }
+
+/* 2026-12-09：全体マップの札をタップしてその章へ */
+.worldLabel.tap, .worldHit { pointer-events: auto; cursor: pointer; }
+.worldLabel.tap:active { transform: translate(-50%, -50%) scale(.94); }
+.worldHit { position: absolute; }
