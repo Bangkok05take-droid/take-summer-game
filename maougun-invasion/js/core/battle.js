@@ -270,6 +270,7 @@ export class Battle {
     if (e.stunHitCd > 0) e.stunHitCd -= dt;
     if (e.weak > 0) e.weak -= dt;     // 幻惑の霧（ヴェイル）：与えるダメージが減る
     if (e.shield > 0) e.shield -= dt; // 影の帳（ヴェイル）：受けるダメージが減る
+    if (e.root > 0) e.root -= dt; // 足止め（彩冠の呪術師「氷晶槍」）：前へ進めない（攻撃はできる）
     if (e.slow > 0) { e.slow -= dt; dt *= e.slowFactor || 0.5; }
     e.timer += dt;
     if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
@@ -333,7 +334,7 @@ export class Battle {
       this.events.push({ type: 'windup', id: e.id });
       return;
     }
-    if (d.speed > 0) {
+    if (d.speed > 0 && !(e.root > 0)) {
       e.x += e.dir * d.speed * dt;
       const b = this.enemyBase(e);
       const limit = b.x - e.dir * b.halfWidth;
@@ -513,6 +514,11 @@ export class Battle {
     if (o.def.hero) dur /= 2;
     o.poison = dur; o.poisonDps = Math.max(dps, o.poison > 0 ? o.poisonDps || 0 : 0); o.poisonAcc = o.poisonAcc || 0;
   }
+  applyRoot(o, dur) {
+    if (!o || o.state === 'dead') return false;
+    if (o.def.hero) dur /= 2;
+    o.root = Math.max(o.root || 0, dur); return true;
+  }
   isHealerUnit(o) { return !!(o.def && (o.def.heal || (o.def.skills || []).some((k) => k.type === 'heal'))); }
 
   useSkill(e, s) {
@@ -528,6 +534,18 @@ export class Battle {
       for (const t of this.targetsAhead(e, -12, s.reach)) {
         if (t.isBase) continue;
         this.damageUnit(t.target, Math.round(e.def.atk * s.mult), e, true);
+      }
+    } else if (s.type === 'blast') {
+      // 全体魔法（彩冠の呪術師・2026-12-10）：前方の敵全員に1回ずつ。炎は火傷（毒と同じ仕組みの継続ダメージ）、氷は足止め
+      ev.element = s.element; ev.hits = [];
+      for (const t of this.targetsAhead(e, -12, s.reach)) {
+        if (t.isBase || t.target.state === 'dead') continue;
+        const o = t.target;
+        ev.hits.push({ id: o.id, x: o.x, lane: o.lane });
+        this.damageUnit(o, Math.round(e.def.atk * s.mult), e);
+        if (o.state === 'dead') continue;
+        if (s.burn) this.applyPoison(o, s.burn.duration, e.def.atk * s.burn.ratio);
+        if (s.root) this.applyRoot(o, s.root);
       }
     } else if (s.type === 'stun') {
       for (const t of this.targetsAhead(e, -12, s.reach)) {

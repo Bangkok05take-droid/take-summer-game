@@ -175,7 +175,7 @@ const LIGHT = new Set(['mass', 'mass_2', 'mass_3a', 'mass_3b', 'fast', 'fast_2',
 // 重い攻撃（岩男系・木槌小鬼系・ワニ将軍）。キーは基本形（進化しても同じ）（第2弾・2026-12-03）
 const HEAVY = new Set(['tank', 'mallet', 'charger']);
 let spellWasReady = false;
-const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental']);
+const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental', 'shaman']);
 
 /* 1フレーム分の戦闘イベントから、鳴らす音を決める。
  * - 同じ攻撃で「斬撃」と「拠点命中」が重なるときは、拠点命中だけを1回
@@ -199,7 +199,8 @@ export function battleSounds(events, battle) {
     if (ev.type === 'spawn' && ev.summoned) want.add(BOSS_KEYS.has(ev.key) ? 'summon_boss' : 'summon'); // 幹部は重く派手に
     else if (ev.type === 'skill') { // 特技（第3弾）
       if (ev.skill === 'charge') want.add('charge');
-      else if (ev.skill === 'freeze') want.add('freeze');
+      else if (ev.skill === 'freeze' || ev.skill === 'hyosho') want.add('freeze'); // 氷晶槍（彩冠の呪術師）も凍る音
+      else if (ev.skill === 'guren') { want.add('explode'); want.add('fire'); } // 紅蓮砲
       else if (ev.skill === 'thunder') want.add('thunder');
       else if (ev.skill === 'fog') want.add('fog');   // ヴェイル（第5弾）
       else if (ev.skill === 'veil') want.add('veil');

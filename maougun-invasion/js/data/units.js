@@ -162,6 +162,19 @@ export const BOSSES = {
     interval: 2.8, windup: 0.7, kb: 6, attack: 'area', size: 1.6,
     skills: [{ id: 'freeze', name: '氷の息', type: 'stun', every: 14, first: 5, windup: 0.9, recover: 0.5, reach: 220, duration: 2.0 }],
   },
+  // 2026-12-10：彩冠の呪術師（幹部・ユーザーのデザイン）。第8章（魔法都市）コンプリートで仲間に。ふだんは中距離から呪いの魔法で1体ずつ攻撃。
+  //   「紅蓮砲」：前方の敵全体に炎（攻撃力×1.2）。当たった敵は4秒間「火傷」（毎秒 攻撃力の30%）
+  //   「氷晶槍」：前方の敵全体に氷の槍（攻撃力×1.0）。当たった敵は2.5秒「足止め」（その場から動けない。攻撃はできる）。強敵は時間が半分
+  //   2つの技は交互に（16秒ごと・最初は4秒後と12秒後）
+  shaman: {
+    attackType: 'mid', target: 'front', role: '幹部・炎と氷の呪術（敵全体を焼く・凍らせて足止め）', unique: true, ready: true, growth: GROWTH,
+    cost: 2200, needFurnace: 6, cooldown: 60, hp: 8000, atk: 170, range: 170, speed: 28,
+    interval: 2.4, windup: 0.6, kb: 6, attack: 'single', size: 1.5,
+    skills: [
+      { id: 'guren', name: '紅蓮砲', type: 'blast', element: 'fire', every: 16, first: 4, windup: 1.0, recover: 0.5, reach: 900, trigger: 300, mult: 1.2, burn: { duration: 4, ratio: 0.3 } },
+      { id: 'hyosho', name: '氷晶槍', type: 'blast', element: 'ice', every: 16, first: 12, windup: 1.0, recover: 0.5, reach: 900, trigger: 300, mult: 1.0, root: 2.5 },
+    ],
+  },
 };
 export const BOSS_ORDER = Object.keys(BOSSES);
 
