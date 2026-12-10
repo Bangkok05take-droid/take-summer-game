@@ -1337,3 +1337,15 @@ test('追加モンスター：魔馬騎士は第3章コンプリートで仲間�
   assert.equal(p.units.horseknight.formKey, 'horseknight_2'); assert.equal(p.units.horseknight.level, 1);
   p.units.vanguard.level = 10; assert.equal(pr.tryEvolve(p, 'vanguard', 'vanguard_2').reason, 'feature', 'ほかの魔物はこれまでどおり');
 });
+
+test('追加モンスター：炎斑獣は第1章コンプリートでガイコツ剣士と一緒に仲間になる・こうもりの上位互換・Lv10で紅蓮牙豹（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js');
+  const f = U.UNITS.flamecat; const b = U.UNITS.fast;
+  assert.ok(f.speed > b.speed && f.hp > b.hp && f.atk / f.interval > b.atk / b.interval, 'こうもりより速く・硬く・強い');
+  const p = pr.newProfile(); pr.applyResult(p, '1-1', 'win', 10); pr.applyResult(p, '1-2', 'win', 10);
+  const r = pr.applyResult(p, '1-3', 'win', 10);
+  assert.ok(r.unlockedAll.includes('skeleton') && r.unlockedAll.includes('flamecat'));
+  p.stones = 5000; p.units.flamecat.level = 10; assert.ok(pr.tryEvolve(p, 'flamecat', 'flamecat_2').ok);
+  const old = { version: 3, complete: { 1: true }, stages: {}, units: { skeleton: { unlocked: true, level: 3 } } };
+  assert.ok(pr.migrate(old).units.flamecat.unlocked, 'コンプリート済みのセーブにも渡す');
+});
