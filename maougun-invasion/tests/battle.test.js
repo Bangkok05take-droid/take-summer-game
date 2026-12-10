@@ -1349,3 +1349,18 @@ test('追加モンスター：炎斑獣は第1章コンプリートでガイコ�
   const old = { version: 3, complete: { 1: true }, stages: {}, units: { skeleton: { unlocked: true, level: 3 } } };
   assert.ok(pr.migrate(old).units.flamecat.unlocked, 'コンプリート済みのセーブにも渡す');
 });
+
+test('幹部：彩冠の呪術師（第8章コンプリート）。紅蓮砲は敵全体＋火傷、氷晶槍は敵全体＋足止め（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js');
+  assert.equal(pr.COMPLETE_REWARDS[8], 'shaman'); assert.ok(U.BOSSES.shaman.ready);
+  const b = makeBattle({ stageId: '2-1', seed: 1 }); b.spawnerOff = true; b.entities.length = 0;
+  const me = b.spawn('demon', { ...U.BOSSES.shaman, key: 'shaman' }, 700);
+  const foes = [500, 420, 300].map((x) => b.spawn('human', { ...HUMANS.swordsman, key: 'swordsman', hp: 5000 }, x));
+  const fire = U.BOSSES.shaman.skills.find((s) => s.id === 'guren'); const ice = U.BOSSES.shaman.skills.find((s) => s.id === 'hyosho');
+  b.useSkill(me, fire);
+  for (const f of foes) { assert.ok(f.hp < 5000, '全員に当たる'); assert.ok(f.poison > 0, '火傷'); }
+  b.useSkill(me, ice);
+  for (const f of foes) assert.ok(f.root > 0, '足止め');
+  const x0 = foes[0].x; for (let i = 0; i < 30; i++) b.updateEntity(foes[0], 1 / 30);
+  assert.equal(Math.round(foes[0].x), Math.round(x0), '足止めの間は進まない');
+});

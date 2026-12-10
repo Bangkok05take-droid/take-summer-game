@@ -18,6 +18,7 @@ if (SKIN.unitFx) preload(Object.values(SKIN.unitFx).flatMap((u) => Object.values
 // ユニット別エフェクトの設定（画像が読めていれば返す）
 const hfx = (name) => { const d = SKIN.humanFx && SKIN.humanFx[name]; return d && getImage(d.src) ? d : null; }; // 人間軍の攻撃エフェクト（2026-12-08）
 if (SKIN.humanFx) preload(Object.values(SKIN.humanFx).map((d) => d.src));
+if (SKIN.shamanFx) preload(Object.values(SKIN.shamanFx).map((d) => d.src));
 const ufx = (key, on) => { const d = SKIN.unitFx && SKIN.unitFx[key] && SKIN.unitFx[key][on]; return d && getImage(d.src) ? d : null; };
 
 export const VIEW_W = 960;
@@ -182,6 +183,23 @@ export class Renderer {
           break;
         }
         case 'skill':
+          if (ev.element && ev.hits) { // 彩冠の呪術師の全体魔法：当たった敵ごとに演出（少しずつずらす）
+            const F = SKIN.shamanFx || {}; const ok = (d) => d && getImage(d.src);
+            ev.hits.forEach((h, i) => {
+              const y = laneY(h.lane) + 4; const dl = Math.min(0.5, i * 0.05);
+              if (ev.element === 'fire') {
+                if (ok(F.firePillar)) this.add({ kind: 'ufx', d: F.firePillar, x: h.x, y, flip: 1, life: F.firePillar.life + dl, delay: dl });
+                if (ok(F.fireGround)) this.add({ kind: 'ufx', d: F.fireGround, x: h.x, y: y + 2, flip: 1, life: F.fireGround.life + dl + 0.15, delay: dl + 0.15 });
+                this.add({ kind: 'num', x: h.x, y: laneY(h.lane) - 78, text: '火傷', color: '#ff9a4a', life: 0.9, small: true });
+              } else {
+                if (ok(F.iceGround)) this.add({ kind: 'ufx', d: F.iceGround, x: h.x, y, flip: 1, life: F.iceGround.life + dl, delay: dl });
+                if (ok(F.iceCrystal)) this.add({ kind: 'ufx', d: F.iceCrystal, x: h.x, y, flip: 1, life: F.iceCrystal.life + dl, delay: dl });
+                this.add({ kind: 'num', x: h.x, y: laneY(h.lane) - 78, text: '足止め', color: '#8fe3ff', life: 0.9, small: true });
+              }
+            });
+            this.shake = Math.max(this.shake, 5);
+            break;
+          }
           if (ev.skill === 'wave' && ev.side === 'human' && hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave')) { // 人間軍の範囲攻撃（2026-12-08）
             const e = byId(ev.id); const d = hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave'); const y = laneY(e ? e.lane : 0.5) - 34;
             this.add({ kind: 'ufxShot', d, from: ev.x + ev.dir * 20, to: ev.x + ev.dir * (ev.reach || 240), y, ty: y, life: 0.4 });
@@ -616,6 +634,9 @@ export class Renderer {
           if (d.anim === 'pop') { sx = sy = 0.7 + 0.45 * Math.min(1, p * 2); a = p < 0.5 ? 1 : 1 - (p - 0.5) * 2; }
           else if (d.anim === 'ground') { sx = 0.6 + 0.6 * p; sy = 0.6 + 0.3 * p; a = p < 0.5 ? 1 : 1 - (p - 0.5) * 2; }
           else if (d.anim === 'rise') { sx = sy = 0.85 + 0.2 * p; dy = -14 * p; a = 1 - p * p; }
+          else if (d.anim === 'fall') { const q = Math.min(1, p / 0.35); dy = -300 * (1 - q); sx = sy = 1; a = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3; } // 空から落ちる（紅蓮砲）
+          else if (d.anim === 'erupt') { sx = 0.8 + 0.2 * Math.min(1, p / 0.2); sy = Math.min(1, p / 0.18); a = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; } // 足もとから突き出る（氷晶槍）
+          else if (d.anim === 'linger') { a = p < 0.08 ? p / 0.08 : p > 0.75 ? 1 - (p - 0.75) / 0.25 : 1; } // しばらく残る
           else if (d.anim === 'streak') { sx = sy = 0.9 + 0.2 * p; dy = 6 * p; a = 1 - p; }
           const k = d.w / img.naturalWidth;
           ctx.save(); ctx.globalAlpha = a; ctx.translate(f.x, f.y + dy); ctx.scale(f.flip * sx * k, sy * k);

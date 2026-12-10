@@ -46,3 +46,8 @@ export const FORM2_SPECIAL = {
   horseknight_2: '王の魔獣にまたがる双剣の騎兵。体力は2.5倍、二本の剣ですばやく斬りつけ、攻撃の間が短くなる。',
 };
 export const evolveDesc = (toKey) => FORM3_DESC[toKey] || FORM2_SPECIAL[toKey] || (/_2$/.test(toKey) ? FORM2_DESC : '');
+
+// 幹部の技（加入の画面で見せる・2026-12-10）
+export const BOSS_SKILL_DESC = {
+  shaman: '【紅蓮砲】前方の敵全体を炎で焼き、しばらく火傷でダメージが続く。【氷晶槍】前方の敵全体を氷の槍で貫き、しばらくその場から動けなくする。',
+};
