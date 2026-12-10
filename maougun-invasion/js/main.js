@@ -1,5 +1,6 @@
 /* 入口：画面の流れ（タイトル → ステージ選択 → 会話 → 戦闘 → 結果 → 報告・戦利品 → 解放 → ステージ選択）と、
  * 戦闘・時計・描画・操作をつなぐ */
+import { localizeDom, setLang, getLang } from './core/i18n.js';
 import { renderWorldMap, preloadWorldMap } from './ui/worldmap.js';
 import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
@@ -127,6 +128,12 @@ function playOpening(done) {
   app.slidesJustShown = false;
   talk.play(lines, 'shrine', () => { app.profile.story.opening = true; save(); done(); });
 }
+// ===== 言語（日本語／English）。端末ごとに保存し、切り替えたら読み直す（2026-12-10） =====
+for (const b of document.querySelectorAll('.langSw button')) {
+  b.classList.toggle('on', b.dataset.lang === getLang());
+  b.addEventListener('click', () => { if (b.dataset.lang !== getLang()) setLang(b.dataset.lang); });
+}
+localizeDom();
 // ===== テロップの文字の大きさ（小・中・大）。セーブとは別に端末へ保存 =====
 const TEXT_KEY = 'maougunInvasion.textSize';
 function setTextSize(v) {

@@ -732,3 +732,14 @@ body.portrait #rotate { display: flex; }
 .uiEvo p { margin: 0; font-size: calc(var(--u) * 12) !important; color: #e6dcff !important; line-height: 1.45; }
 .panel.evolve .evoDesc { color: #fff; font-size: calc(var(--u) * 14); max-width: calc(var(--u) * 560); line-height: 1.5; }
 .panel.evolve .evoDesc b { color: var(--gold); margin-right: calc(var(--u) * 8); }
+
+/* ===== 言語の切り替え（日本語／English・2026-12-10） ===== */
+.langSw { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); z-index: 3; display: flex; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4); border-radius: calc(var(--u) * 12); background: rgba(20, 8, 36, .75); border: calc(var(--u) * 1.5) solid #6d6585; }
+.langSw button { min-width: calc(var(--u) * 70); padding: calc(var(--u) * 5) calc(var(--u) * 10); border-radius: calc(var(--u) * 9); border: calc(var(--u) * 1.5) solid transparent; background: transparent; color: #d9cfe8; font-weight: 900; font-size: calc(var(--u) * 14); }
+.langSw button.on { border-color: #f2c85b; background: linear-gradient(180deg, #8b45f0, #5b1fc0); color: #fff; }
+#game.lang-en #scTitle.art { background-image: url(../assets/approved/ui/title_en.jpg); }
+#game.lang-en .ssBanner h2 { font-size: calc(var(--k) * 36); letter-spacing: 0; }
+/* 英語の名前は長いので、カードの名前は小さめの2行まで */
+#game.lang-en .slot .name, #game.lang-en .fcard .nm { top: calc(var(--u) * 53); font-size: calc(var(--u) * 9.5); line-height: 1.08; white-space: normal; text-overflow: clip;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+#game.lang-en .fcard .at { top: calc(var(--u) * 35); }
