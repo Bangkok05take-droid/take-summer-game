@@ -7,7 +7,9 @@ import { getImage, preload } from './images.js';
 import { SKIN } from '../data/skin.js';
 
 // 魔法使いの火球の画像は先に読み込んでおく（最初の1発から出るように）
-if (SKIN.mageFire) preload([SKIN.mageFire.charge.src, SKIN.mageFire.shot.src, SKIN.mageFire.impact.src]);
+for (const m of [SKIN.mageFire, SKIN.witchFx]) if (m) preload([m.charge.src, m.shot.src, m.impact.src]);
+// 溜め → 飛ぶ弾 → 着弾 の魔法（魔法使いの火球・魔女の闇の魔弾）。ユニットの key から設定を引く
+const magicFx = (key) => [SKIN.mageFire, SKIN.witchFx].find((m) => m && m.keys.includes(key));
 if (SKIN.goblinArrow) preload([SKIN.goblinArrow.src]);
 if (SKIN.ordThunder) preload(Object.values(SKIN.ordThunder).map((d) => d.src));
 if (SKIN.chargeFx) preload([SKIN.chargeFx.wind.src, SKIN.chargeFx.dust.src, SKIN.chargeFx.impact.src]);
@@ -95,13 +97,13 @@ export class Renderer {
         case 'shot': {
           const e = byId(ev.id);
           // 魔法使いの火球：頭上から敵の足元へ斜めに飛び、着いた瞬間に足元へ炎の輪
-          const mf = SKIN.mageFire;
-          if (e && mf && mf.keys.includes(e.key) && getImage(mf.shot.src)) {
+          const mf = e && magicFx(e.key);
+          if (mf && getImage(mf.shot.src)) {
             const hy = this.headY(e);
             const gy = laneY(ev.toLane ?? e.lane) + 2;
             const fl = ev.delay || mf.shot.life; // 届くまでの時間（ダメージもこの時に入る）
-            this.add({ kind: 'fireball', from: e.x + e.dir * 10, fromY: hy, to: ev.to, toY: gy - 6, life: fl });
-            if (!ev.miss) this.add({ kind: 'fireRing', x: ev.to, y: gy, delay: fl, life: fl + mf.impact.life });
+            this.add({ kind: 'fireball', m: mf, from: e.x + e.dir * 10, fromY: hy, to: ev.to, toY: mf.impact.burst ? gy - 30 : gy - 6, life: fl });
+            if (!ev.miss) this.add({ kind: 'fireRing', m: mf, x: ev.to, y: mf.impact.burst ? gy - 30 : gy, delay: fl, life: fl + mf.impact.life });
             break;
           }
           // 特殊魔法の大当たり：弾は重ねず、着弾側に金紫の閃光
@@ -501,8 +503,8 @@ export class Renderer {
     ctx.restore();
 
     // 魔法使いの火球の溜め：攻撃の準備のあいだ頭上で膨らみ、最後に小さく脈打つ（攻撃が止まれば消える）
-    const mf = SKIN.mageFire;
-    if (mf && mf.keys.includes(e.key) && e.state === 'attack' && e.timer < d.windup && e.stun <= 0) {
+    const mf = magicFx(e.key);
+    if (mf && e.state === 'attack' && e.timer < d.windup && e.stun <= 0) {
       const img = getImage(mf.charge.src);
       if (img) {
         const q = e.timer / d.windup;
@@ -510,7 +512,7 @@ export class Renderer {
         const k = mf.charge.w * grow / img.naturalWidth;
         const cx = x + e.dir * 10; const cy = this.headY(e, sh, float);
         ctx.drawImage(img, cx - mf.charge.ax * k, cy - mf.charge.ay * k, img.naturalWidth * k, img.naturalHeight * k);
-        ctx.fillStyle = `rgba(200,120,255,${0.35 * (1 - q)})`; ctx.beginPath(); ctx.arc(x - e.dir * 14, y - sh * 0.75, 7, 0, Math.PI * 2); ctx.fill(); // 杖の宝玉の紫の光
+        if (!mf.tint) { ctx.fillStyle = `rgba(200,120,255,${0.35 * (1 - q)})`; ctx.beginPath(); ctx.arc(x - e.dir * 14, y - sh * 0.75, 7, 0, Math.PI * 2); ctx.fill(); } // 杖の宝玉の紫の光
       }
     }
     // 竜人オルドの溜め：最初の0.25秒に落雷、足元から雷のオーラ（発射直前に強まる）
@@ -562,7 +564,7 @@ export class Renderer {
       if (this.approvedFx(ctx, f, p)) continue; // 承認済みのエフェクト画像があれば、そちらで描く
       switch (f.kind) {
         case 'fireball': { // 先端（基準点）を軌道上に置き、尾は進む向きの反対へ
-          const d = SKIN.mageFire.shot; const img = getImage(d.src); if (!img) break;
+          const d = (f.m || SKIN.mageFire).shot; const img = getImage(d.src); if (!img) break;
           const x = f.from + (f.to - f.from) * p; const y = f.fromY + (f.toY - f.fromY) * p;
           const k = d.w / img.naturalWidth;
           ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(f.toY - f.fromY, f.to - f.from) - d.angle);
@@ -678,8 +680,13 @@ export class Renderer {
         }
         case 'fireRing': { // 低い炎の輪：横に広がりながら消える（敵を覆う高さにはしない）
           if (f.age < f.delay) break;
-          const d = SKIN.mageFire.impact; const img = getImage(d.src); if (!img) break;
+          const d = (f.m || SKIN.mageFire).impact; const img = getImage(d.src); if (!img) break;
           const q = (f.age - f.delay) / (f.life - f.delay);
+          if (d.burst) { // 魔女の着弾：その場で弾けて広がり、少し回りながら消える
+            const k = (0.6 + 0.6 * q) * d.w / img.naturalWidth;
+            ctx.save(); ctx.globalAlpha = q < 0.5 ? 1 : 1 - (q - 0.5) / 0.5; ctx.translate(f.x, f.y); ctx.rotate(q * 0.6); ctx.scale(k, k); ctx.drawImage(img, -d.ax, -d.ay); ctx.restore();
+            ctx.globalAlpha = 1; break;
+          }
           const sx = (0.55 + 0.6 * q) * d.w / img.naturalWidth; const sy = (0.7 + 0.25 * q) * d.w / img.naturalWidth;
           ctx.globalAlpha = q < 0.6 ? 1 : 1 - (q - 0.6) / 0.4;
           ctx.drawImage(img, f.x - d.ax * sx, f.y - d.ay * sy, img.naturalWidth * sx, img.naturalHeight * sy);
