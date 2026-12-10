@@ -175,6 +175,13 @@ export const BOSSES = {
       { id: 'hyosho', name: '氷晶槍', type: 'blast', element: 'ice', every: 16, first: 12, windup: 1.0, recover: 0.5, reach: 900, trigger: 300, mult: 1.0, root: 2.5 },
     ],
   },
+  // 2026-12-10：翠角の双刃鬼（幹部・ユーザーのデザイン）。第10章（天空の聖域）コンプリートで仲間に。とにかく最強。
+  //   技はなし。双刃の斧で前方110をまとめてなぎ払い（範囲・吹き飛ばし）、攻撃がとても速い。呼べたら勝ちが決まるくらいの強さ
+  jadeoni: {
+    attackType: 'melee', target: 'front', role: '幹部・最強の双刃（広い範囲をすばやくなぎ払う）', unique: true, ready: true, special: true, growth: GROWTH, // special：オルドと同じ別枠（召喚費用 3000）
+    cost: 3000, needFurnace: 7, cooldown: 60, hp: 150000, atk: 2500, range: 110, speed: 40, // 1体だけで第9〜10章を勝ちきれる強さ（シミュレーションで確認）
+    interval: 0.8, windup: 0.2, kb: 8, attack: 'area', size: 1.6, blowAway: true, guard: 0.3,
+  },
 };
 export const BOSS_ORDER = Object.keys(BOSSES);
 

@@ -415,7 +415,7 @@ test('幹部：別の幹部は同時に出せる。同じ幹部は戦場に1体�
 
 test('幹部の召喚費用は 1200〜2200、必要な魔力炉Lvは 2〜8', () => {
   for (const [k, d] of Object.entries(BOSSES)) {
-    if (d.special) continue; // 竜人オルドは別枠（とても高い）
+    if (d.special) continue; // 竜人オルド・翠角の双刃鬼は別枠（とても高い）
     assert.ok(d.cost >= 1200 && d.cost <= 2200, k);
     assert.ok(d.needFurnace >= 2 && d.needFurnace <= 8, k);
     assert.equal(d.cooldown, 60, k);
@@ -1363,4 +1363,15 @@ test('幹部：彩冠の呪術師（第8章コンプリート）。紅蓮砲は�
   for (const f of foes) assert.ok(f.root > 0, '足止め');
   const x0 = foes[0].x; for (let i = 0; i < 30; i++) b.updateEntity(foes[0], 1 / 30);
   assert.equal(Math.round(foes[0].x), Math.round(x0), '足止めの間は進まない');
+});
+
+test('幹部：翠角の双刃鬼（第10章コンプリート）。1体だけで最終章を勝ちきる（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js');
+  assert.equal(pr.COMPLETE_REWARDS[10], 'jadeoni');
+  const p = profileFor('10-5'); p.units.jadeoni.unlocked = true;
+  const b = makeBattle({ stageId: '10-5', seed: 1, profile: p });
+  const def = { ...pr.resolveUnit('jadeoni', p), key: 'jadeoni', skin: 'jadeoni' };
+  let j = null;
+  run(b, 900, (bt) => { if (bt.t >= 30 && !j) j = bt.spawn('demon', def, bt.spawnX('demon')); });
+  assert.equal(b.result, 'win');
 });
