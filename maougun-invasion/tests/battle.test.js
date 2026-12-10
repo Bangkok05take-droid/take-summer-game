@@ -1325,3 +1325,15 @@ test('追加モンスター：ガイコツ剣士は第1章コンプリートで�
   const old = { version: 2, stages: { '1-1': { cleared: true, bestTime: 10 }, '1-2': { cleared: true, bestTime: 10 }, '1-3': { cleared: true, bestTime: 10 } }, units: {} };
   assert.ok(pr.migrate(old).units.skeleton.unlocked, '古いセーブでもコンプリート済みなら渡す');
 });
+
+test('追加モンスター：魔馬騎士は第3章コンプリートで仲間になり、魔力結晶の前でも Lv10 で白髭双剣王に進化できる（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js');
+  assert.ok(U.UNITS.horseknight.speed > U.UNITS.vanguard.speed && U.EVOLUTIONS.horseknight_2);
+  assert.equal(pr.COMPLETE_REWARDS[3], 'horseknight');
+  const p = pr.newProfile(); p.units.horseknight.unlocked = true; p.stones = 5000;
+  p.units.horseknight.level = 9; assert.equal(pr.tryEvolve(p, 'horseknight', 'horseknight_2').reason, 'level');
+  p.units.horseknight.level = 10; assert.ok(!pr.crystalDone(p));
+  assert.ok(pr.tryEvolve(p, 'horseknight', 'horseknight_2').ok, '魔力結晶の前でも進化');
+  assert.equal(p.units.horseknight.formKey, 'horseknight_2'); assert.equal(p.units.horseknight.level, 1);
+  p.units.vanguard.level = 10; assert.equal(pr.tryEvolve(p, 'vanguard', 'vanguard_2').reason, 'feature', 'ほかの魔物はこれまでどおり');
+});
