@@ -1,4 +1,5 @@
 /* 戦闘以外の画面：ステージ選択・会話・戦利品・ユニット解放・強化 */
+import { tr, isEn } from '../core/i18n.js';
 import { SKIN } from '../data/skin.js';
 import { sound } from '../core/sound.js';
 import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
@@ -49,7 +50,8 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
     if (cs && cs.max) { el.innerHTML = completeDone(p, ch.id) ? '<b>COMPLETE</b>' : `★ ${cs.got}<small>/${cs.max}</small>`; el.classList.toggle('done', completeDone(p, ch.id)); }
   }
   { // 章の帯に収まるように、長い題名は文字を小さく（帯の文字の幅 537・基準 50）
-    const n = [...(($('selChap').textContent) + '　' + ch.name)].length;
+    const t = tr($('selChap').textContent) + '　' + tr(ch.name);
+    const n = isEn() ? t.length * 0.56 : [...t].length; // 英語は1文字がおよそ半分の幅
     $('selChap').parentElement.style.fontSize = `calc(var(--k) * ${Math.min(50, 520 / n)})`;
   }
   // 章タブ：通常／選択中／特別。未解放は通常の絵に鍵
