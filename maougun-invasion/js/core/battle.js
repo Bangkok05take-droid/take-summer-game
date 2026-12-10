@@ -343,6 +343,7 @@ export class Battle {
   }
 
   tickHeal(e, h, dt) {
+    if (h.alternate && e.state === 'attack') return; // 交互型：戦っているあいだは攻撃と交互に回復する（resolveAttack）
     e.healTimer += dt;
     if (e.healTimer < h.every) return;
     const hurt = this.entities.filter((o) => o.side === e.side && o.state !== 'dead' && o.hp < o.maxHp && Math.abs(o.x - e.x) <= h.radius);
@@ -385,6 +386,18 @@ export class Battle {
 
   resolveAttack(e) {
     const d = e.def;
+    // 魔法攻撃と回復を交互に（癒し角の子鬼・2026-12-10）：前の行動が攻撃で、傷ついた仲間が近くにいれば今回は回復
+    if (d.heal && d.heal.alternate) {
+      const h = d.heal;
+      const hurt = e.altHeal ? this.entities.filter((o) => o.side === e.side && o.state !== 'dead' && o.hp < o.maxHp && Math.abs(o.x - e.x) <= h.radius) : [];
+      if (hurt.length) {
+        e.altHeal = false; e.healTimer = 0;
+        this.events.push({ type: 'healCast', id: e.id, x: e.x, radius: h.radius, side: e.side });
+        for (const o of hurt) this.healUnit(o, Math.round(o.maxHp * h.ratio), e);
+        return;
+      }
+      e.altHeal = true;
+    }
     const all = this.targetsInRange(e, 10); // 準備のあいだに少し離れても当たる
     let list = all;
     if (d.target === 'backline') list = this.backlineTargets(all);

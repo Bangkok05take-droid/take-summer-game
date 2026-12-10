@@ -226,7 +226,10 @@ export const SKIN = {
       heal: { src: 'assets/approved/fx/forest_heal.png', ax: 128, ay: 144, w: 62, life: 0.45, anim: 'rise' },
       shot: { src: 'assets/approved/fx/forest_seed.png', ax: 70, ay: 48, w: 30 },
     },
-    hornimp: { heal: { src: 'assets/approved/fx/forest_heal.png', ax: 128, ay: 144, w: 62, life: 0.45, anim: 'rise' } }, // 癒し角の子鬼：回復の光は森のお化けと同じ
+    hornimp: { // 癒し角の子鬼：魔法の弾（緑の光弾）と回復の光は森のお化けと同じ絵
+      heal: { src: 'assets/approved/fx/forest_heal.png', ax: 128, ay: 144, w: 62, life: 0.45, anim: 'rise' },
+      shot: { src: 'assets/approved/fx/forest_seed.png', ax: 70, ay: 48, w: 34 },
+    },
     special: {
       shot: { src: 'assets/approved/fx/imp_magic.png', ax: 79, ay: 57, w: 34 },
       jackpot: { src: 'assets/approved/fx/imp_jackpot.png', ax: 160, ay: 133, w: 96, life: 0.4, anim: 'pop' },
