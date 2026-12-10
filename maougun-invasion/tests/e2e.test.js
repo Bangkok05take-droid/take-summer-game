@@ -326,6 +326,10 @@ try {
   await p5.waitForSelector('#scResult:not([hidden])', { timeout: 3000 });
   await p5.tap('#btnReport'); await p5.waitForTimeout(150);
   const t33 = await readTalk();
+  // 2026-12-10：速攻クリアで第3章コンプリート → 魔馬騎士の加入画面をはさんでから、壊滅した町のイベントへ
+  let gotHk = false; while (await p5.locator('#scUnlock').isVisible()) { gotHk = gotHk || (await p5.locator('#unlockName').textContent()) === '魔馬騎士'; await p5.tap('#btnUnlockNext'); await p5.waitForTimeout(150); }
+  t33.push(...await readTalk());
+  check('第3章コンプリートで魔馬騎士が仲間になる', gotHk);
   check('3-3 勝利後：「まったく……」→「――第3章クリア。」→ すぐ壊滅した町のイベントへ続く', t33.length >= 12 && t33[11] === '：――王国の城を制圧した魔王軍は、港町へ向かっていた。しかし、その途中で異様な光景を目にする。' && t33[9].endsWith('まったく……いつになったら、この祠から出られるんじゃ……。') && t33[10] === '：――第3章クリア。' && !t33.some((t) => t.includes('遭遇へ続く')), JSON.stringify(t33.slice(8)));
   check('第3章でエラーが無い', e5.length === 0, e5.join(' / '));
   await ctx5.close();
