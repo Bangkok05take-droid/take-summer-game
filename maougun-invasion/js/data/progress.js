@@ -99,7 +99,7 @@ export function migrate(p) {
   for (const [id, r] of Object.entries(out.stages)) if (r && r.cleared && STAR_TIMES[id]) out.stages[id] = { ...r, stars: Math.max(r.stars || 0, starsFor(id, r.bestTime)) };
   out.complete = { ...(p.complete || {}) };
   for (const ch of CHAPTERS) if (chapterComplete(out, ch)) out.complete[ch.id] = true;
-  for (const [cid, ru] of Object.entries(COMPLETE_REWARDS)) if (out.complete[cid] && out.units[ru] && !out.units[ru].unlocked) { out.units[ru].unlocked = true; out.seen[ru] = false; } // コンプリートずみなら報酬のモンスターを渡す
+  for (const [cid, r] of Object.entries(COMPLETE_REWARDS)) for (const ru of [].concat(r)) if (out.complete[cid] && out.units[ru] && !out.units[ru].unlocked) { out.units[ru].unlocked = true; out.seen[ru] = false; } // コンプリートずみなら報酬のモンスターを渡す
   out.seen = { ...base.seen, ...(p.seen || {}) };
   out.story = { ...(p.story || {}) };
   out.loot = Array.isArray(p.loot) ? p.loot.slice() : [];
@@ -210,15 +210,16 @@ export function applyResult(p, stageId, result, time) {
   const ch = chapterOf(stageId);
   if (result === 'win' && ch && !ch.special && !(p.complete || (p.complete = {}))[ch.id] && chapterComplete(p, ch)) {
     p.complete[ch.id] = true; out.chapterComplete = ch.id;
-    const ru = COMPLETE_REWARDS[ch.id]; // 報酬のモンスター
-    if (ru && p.units[ru] && !p.units[ru].unlocked) { p.units[ru].unlocked = true; out.unlockedAll.push(ru); out.unlocked = out.unlocked || ru; addToFormation(p, ru); }
+    for (const ru of [].concat(COMPLETE_REWARDS[ch.id] || [])) { // 報酬のモンスター（複数あり）
+      if (p.units[ru] && !p.units[ru].unlocked) { p.units[ru].unlocked = true; out.unlockedAll.push(ru); out.unlocked = out.unlocked || ru; addToFormation(p, ru); }
+    }
   }
   return out;
 }
 
 // ---------- 星評価・章コンプリート（2026-12-09） ----------
 // 章コンプリートの報酬モンスター（2026-12-09）。章の番号 → 解放する魔物
-export const COMPLETE_REWARDS = { 1: 'skeleton', 3: 'horseknight' };
+export const COMPLETE_REWARDS = { 1: ['skeleton', 'flamecat'], 3: 'horseknight' }; // 2026-12-10：第1章に炎斑獣を追加（複数のときは配列）
 export const starTarget = (id) => STAR_TIMES[id] || null; // [星2の秒, 星3の秒]
 export function starsFor(id, time) {
   const t = STAR_TIMES[id]; if (!t || time == null) return 0;

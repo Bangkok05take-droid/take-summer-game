@@ -39,7 +39,7 @@ const CATS = [
   { id: 'heal', has: (h) => !h.hero && h.line === 'back' && !!(h.heal || (h.skills || []).some((s) => /heal/.test(s.type))),
     say: (n) => `${n}が仲間を回復します。`, use: ['mallet', 'ranged'], tip: (x) => `${x}を入れて、回復役を先に倒しましょう。`, none: '魔王の呪文で、回復役ごと吹き飛ばしましょう。' },
   { id: 'back', has: (h) => !h.hero && (h.line === 'back' || h.range >= 150),
-    say: (n) => `${n}が後ろから撃ってきます。`, use: ['fast', 'mallet', 'ranged'], tip: (x) => `${x}で、後ろの敵を先に倒しましょう。`, none: '前衛で持ちこたえ、魔王の呪文で後ろを狙いましょう。' },
+    say: (n) => `${n}が後ろから撃ってきます。`, use: ['flamecat', 'fast', 'mallet', 'ranged'], tip: (x) => `${x}で、後ろの敵を先に倒しましょう。`, none: '前衛で持ちこたえ、魔王の呪文で後ろを狙いましょう。' },
   { id: 'armor', has: (h) => !h.hero && h.line !== 'back' && (h.guard || 0) >= 0.15,
     say: (n) => `${n}は守りが硬い相手です。`, use: ['area', 'tank'], tip: (x) => `${x}を入れて、じっくり崩しましょう。`, none: '数をそろえて、じっくり崩しましょう。' },
   { id: 'hero', has: (h) => !!h.hero,

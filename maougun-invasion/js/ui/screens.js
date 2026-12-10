@@ -269,7 +269,7 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
     const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.unit = k;
     if (!u.unlocked) {
       li.className = 'locked';
-      { const rc = Object.entries(COMPLETE_REWARDS).find(([, u]) => u === k); // 章コンプリートの報酬モンスター
+      { const rc = Object.entries(COMPLETE_REWARDS).find(([, u]) => [].concat(u).includes(k)); // 章コンプリートの報酬モンスター
         info.innerHTML = `<div class="nm">？？？</div><div class="ds">${UNITS[k].role}（${rc ? `第${rc[0]}章をコンプリート（全ステージ★3）で解放` : 'ステージをクリアで解放'}）</div>`; }
       btn.textContent = '未解放'; btn.disabled = true;
     } else {
