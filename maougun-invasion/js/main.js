@@ -534,7 +534,7 @@ function playCredits(done) {
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const sec = (title, items) => `<section><h3>${esc(title)}</h3>${items.map((t) => `<p>${esc(t)}</p>`).join('')}</section>`;
   const nm = (k) => SKIN.names[k] || k;
-  const forms = (k) => [k, k + '_2', k + '_3a', k + '_3b'].map(nm).filter((v, i, a) => v && a.indexOf(v) === i).join(' ／ ');
+  const forms = (k) => [k, k + '_2', k + '_3a', k + '_3b'].map((f) => SKIN.names[f]).filter((v, i, a) => v && a.indexOf(v) === i).join(' ／ '); // 名前の無い形（まだ無い最終進化）は出さない
   const heroes = Object.values(HUMANS).filter((h) => h.hero && h.name !== '竜人オルド' && h.name !== '国王');
   const html = `<div class="crTitle"><p class="crSub">― 封印の大魔王と側近 ―</p><h2>魔王軍の世界侵略</h2></div>`
     + sec('大魔王', ['大魔王バーン']) + sec('側近', [SKIN.speakers.aide || 'ヴェイル'])

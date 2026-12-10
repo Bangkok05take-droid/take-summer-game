@@ -2,6 +2,8 @@
  * 日本語の文言を直したら、ここの左側（キー）も同じに直す。キーが無い文は日本語のまま出る。
  * 名前の方針：魔物は意味で訳す（闇の騎士 → Dark Knight）。人物名は読みのまま（バーン → Burn、ヴェイル → Veil）。 */
 
+import { EN_STORY } from './i18n_en_story.js';
+
 export const EN = {
   // ===== 言語切り替え =====
   '日本語': '日本語',
@@ -282,6 +284,8 @@ export const EN = {
   '「魔力の器」を強化すると、戦いを始めるときの最大魔力が増えます。押してみてください。': 'Upgrading the "Mana Vessel" raises max mana at the start of battle. Try pressing it.',
   '戦闘中の「魔力炉」はその戦いの間だけ。ここでの強化は、ずっと続きます。魔界石はステージを制圧すると手に入ります。': 'The in-battle "Furnace" lasts only for that battle. Upgrades here are permanent. You earn Demon Stones by conquering stages.',
 };
+
+Object.assign(EN, EN_STORY);
 
 // 数字や名前が入る文（上から順に試す）。m＝正規表現の結果、t＝1つ訳す、tl＝名前の並びを訳す
 const n = (x) => x;

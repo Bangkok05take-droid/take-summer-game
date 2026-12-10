@@ -49,7 +49,11 @@ function translate(s) {
   if (EN[core] !== undefined) return lead + EN[core] + trail;
   // 文がいくつか続くときは1文ずつ
   const sents = core.match(/[^。！？]+[。！？]+|[^。！？]+$/g);
-  if (sents && sents.length > 1) return lead + sents.map((x) => tr(x.trim())).join(' ').replace(/\s+/g, ' ').trim() + trail;
+  if (sents && sents.length > 1) {
+    const parts = sents.map((x) => tr(x.trim()));
+    if (parts.some((x) => JP.test(x))) { missing.add(core); return s; } // 1文でも訳せなければ日本語のまま
+    return lead + parts.join(' ').replace(/\s+/g, ' ').trim() + trail;
+  }
   for (const [re, fn] of EN_PATTERNS) {
     const m = core.match(re);
     if (m) return lead + fn(m, tr, trList) + trail;
