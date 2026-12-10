@@ -219,7 +219,7 @@ export function applyResult(p, stageId, result, time) {
 
 // ---------- 星評価・章コンプリート（2026-12-09） ----------
 // 章コンプリートの報酬モンスター（2026-12-09）。章の番号 → 解放する魔物
-export const COMPLETE_REWARDS = { 1: ['skeleton', 'flamecat'], 3: 'horseknight', 8: 'shaman', 10: 'jadeoni' }; // 2026-12-10：第1章に炎斑獣を追加（複数のときは配列）
+export const COMPLETE_REWARDS = { 1: ['skeleton', 'flamecat'], 3: 'horseknight', 8: 'shaman', 9: 'goldoni', 10: 'jadeoni' }; // 2026-12-10：第1章に炎斑獣を追加（複数のときは配列）
 export const starTarget = (id) => STAR_TIMES[id] || null; // [星2の秒, 星3の秒]
 export function starsFor(id, time) {
   const t = STAR_TIMES[id]; if (!t || time == null) return 0;

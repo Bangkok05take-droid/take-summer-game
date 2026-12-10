@@ -175,6 +175,13 @@ export const BOSSES = {
       { id: 'hyosho', name: '氷晶槍', type: 'blast', element: 'ice', every: 16, first: 12, windup: 1.0, recover: 0.5, reach: 900, trigger: 300, mult: 1.0, root: 2.5 },
     ],
   },
+  // 2026-12-10：金甲の双刀鬼（幹部・ユーザーのデザイン）。第9章（王都）コンプリートで仲間に。
+  //   meleeOnly：直接攻撃（近くからの打撃・斬撃）以外は一切受けつけない。魔法・矢・砲弾・技・状態異常は無効。攻撃力も高い
+  goldoni: {
+    attackType: 'melee', target: 'front', role: '幹部・金の甲殻（直接攻撃しか効かない）', unique: true, ready: true, growth: GROWTH,
+    cost: 2000, needFurnace: 6, cooldown: 60, hp: 9000, atk: 320, range: 50, speed: 30,
+    interval: 1.6, windup: 0.4, kb: 6, attack: 'area', size: 1.5, meleeOnly: true,
+  },
   // 2026-12-10：翠角の双刃鬼（幹部・ユーザーのデザイン）。第10章（天空の聖域）コンプリートで仲間に。とにかく最強。
   //   技はなし。双刃の斧で前方110をまとめてなぎ払い（範囲・吹き飛ばし）、攻撃がとても速い。呼べたら勝ちが決まるくらいの強さ
   jadeoni: {

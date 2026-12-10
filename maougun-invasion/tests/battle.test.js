@@ -1371,3 +1371,19 @@ test('幹部：翠角の双刃鬼（第10章コンプリート）。魔力6500�
   const d = BOSSES.jadeoni;
   assert.deepEqual([d.cost, d.needFurnace, d.hp, d.atk], [6500, 9, 40000, 600]);
 });
+
+test('幹部：金甲の双刀鬼（第9章コンプリート）。直接攻撃しか効かない（魔法・矢・技・状態異常は無効）（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js');
+  assert.equal(pr.COMPLETE_REWARDS[9], 'goldoni');
+  const b = makeBattle({ stageId: '2-1', seed: 1 }); b.spawnerOff = true; b.entities.length = 0;
+  const g = b.spawn('demon', { ...BOSSES.goldoni, key: 'goldoni' }, 700);
+  const sw = b.spawn('human', { ...HUMANS.swordsman, key: 'swordsman' }, 660);
+  const ar = b.spawn('human', { ...HUMANS.archer, key: 'archer' }, 500);
+  const mg = b.spawn('human', { ...HUMANS.court_mage, key: 'court_mage' }, 500);
+  const hp0 = g.hp;
+  b.damageUnit(g, 100, ar); b.damageUnit(g, 100, mg); b.damageUnit(g, 100, null);
+  assert.equal(g.hp, hp0, '矢・魔法・出どころのない攻撃は無効');
+  sw.state = 'skill'; b.damageUnit(g, 100, sw); assert.equal(g.hp, hp0, '技も無効'); sw.state = 'attack';
+  b.damageUnit(g, 100, sw); assert.ok(g.hp < hp0, '剣の直接攻撃は効く');
+  assert.equal(b.applyStun(g, 2), false); b.applyPoison(g, 3, 50); assert.ok(!(g.poison > 0));
+});

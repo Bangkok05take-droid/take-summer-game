@@ -498,24 +498,24 @@ export class Battle {
 
   // 状態異常（2026-11-26 承認）：同じ種類は重ならない（強い・長いほうだけ）。ボス・勇者は時間が半分。気絶が解けたあと3秒はふたたび気絶しない
   applyStun(o, dur) {
-    if (!o || o.state === 'dead' || o.stunImmune > 0) return false;
+    if (!o || o.state === 'dead' || o.stunImmune > 0 || o.def.meleeOnly) return false; // 金甲の双刀鬼には状態異常が効かない
     if (o.def.hero) dur /= 2;
     o.stun = Math.max(o.stun || 0, dur); o.wasStunned = true;
     return true;
   }
   applySlow(o, dur, factor) {
-    if (!o || o.state === 'dead') return;
+    if (!o || o.state === 'dead' || o.def.meleeOnly) return;
     if (o.def.hero) dur /= 2;
     if (o.slow > 0 && (o.slowFactor ?? 1) < factor) { return; } // もっと強い鈍足がかかっている
     if (o.slow > 0 && (o.slowFactor ?? 1) === factor) o.slow = Math.max(o.slow, dur); else { o.slow = dur; o.slowFactor = factor; }
   }
   applyPoison(o, dur, dps) {
-    if (!o || o.state === 'dead') return;
+    if (!o || o.state === 'dead' || o.def.meleeOnly) return;
     if (o.def.hero) dur /= 2;
     o.poison = dur; o.poisonDps = Math.max(dps, o.poison > 0 ? o.poisonDps || 0 : 0); o.poisonAcc = o.poisonAcc || 0;
   }
   applyRoot(o, dur) {
-    if (!o || o.state === 'dead') return false;
+    if (!o || o.state === 'dead' || o.def.meleeOnly) return false;
     if (o.def.hero) dur /= 2;
     o.root = Math.max(o.root || 0, dur); return true;
   }
@@ -623,6 +623,8 @@ export class Battle {
   damageUnit(o, dmg, src, forceKb = false) {
     if (o.state === 'dead') return;
     const cut = o.def.guard || 0; // 被ダメージの軽減率
+    // 金甲の双刀鬼（meleeOnly）：直接攻撃（射程60以内の通常攻撃）以外は受けつけない。魔法・矢・砲弾・技は「無効」
+    if (o.def.meleeOnly && (!src || !src.def || (src.def.range || 0) > 60 || src.def.projectile || src.state === 'skill')) { this.events.push({ type: 'blocked', id: o.id, x: o.x, side: o.side, lane: o.lane }); return; }
     // 影の帳（ヴェイル）：守られている間はダメージを受けない
     if (o.shield > 0) { this.events.push({ type: 'blocked', id: o.id, x: o.x, side: o.side, lane: o.lane }); return; }
     // 幻惑の霧（ヴェイル）：惑わされた相手の攻撃は当たりにくい。はじめは霧が濃く 1/3、晴れてくると 2/3 の確率で当たる
