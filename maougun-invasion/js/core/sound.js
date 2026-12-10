@@ -166,7 +166,7 @@ export const sound = new Sound();
 /* ---------- 戦闘の効果音：どの命中にどの音か ---------- */
 // 剣で斬る者（魔王軍の闇の騎士系・竜人オルド／人間軍の剣を持つ兵・勇者）
 const SWORD = new Set([
-  'skeleton', 'skeleton_2', 'horseknight', 'horseknight_2', 'jadeoni', 'vanguard', 'vanguard_2', 'vanguard_3a', 'vanguard_3b', 'ord',
+  'skeleton', 'skeleton_2', 'horseknight', 'horseknight_2', 'jadeoni', 'goldoni', 'vanguard', 'vanguard_2', 'vanguard_3a', 'vanguard_3b', 'ord',
   'swordsman', 'knight_commander', 'captain', 'knight', 'king', 'harbor_captain', 'naval_soldier', 'paladin', 'holy_captain',
   'ancient_soldier', 'magic_knight', 'royal_guard', 'supreme_commander', 'celestial_knight', 'yanai', 'take',
 ]);
@@ -175,7 +175,7 @@ const LIGHT = new Set(['mass', 'mass_2', 'mass_3a', 'mass_3b', 'fast', 'fast_2',
 // 重い攻撃（岩男系・木槌小鬼系・ワニ将軍）。キーは基本形（進化しても同じ）（第2弾・2026-12-03）
 const HEAVY = new Set(['tank', 'mallet', 'charger']);
 let spellWasReady = false;
-const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental', 'shaman', 'jadeoni']);
+const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental', 'shaman', 'jadeoni', 'goldoni']);
 
 /* 1フレーム分の戦闘イベントから、鳴らす音を決める。
  * - 同じ攻撃で「斬撃」と「拠点命中」が重なるときは、拠点命中だけを1回
