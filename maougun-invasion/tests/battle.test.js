@@ -1412,6 +1412,20 @@ test('追加モンスター：癒し角の子鬼は第7章コンプリートで�
   assert.equal(pr.tryEvolve(p, 'hornimp', 'hornimp_2').reason, 'level');
   p.units.hornimp.level = 5; assert.ok(pr.tryEvolve(p, 'hornimp', 'hornimp_2').ok); assert.equal(p.units.hornimp.level, 1);
   p.units.hornimp.level = 5; const r = pr.tryEvolve(p, 'hornimp', 'hornimp_3a'); assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(pr.resolveUnit('hornimp', p).heal.every, 4);
+  assert.equal(pr.resolveUnit('hornimp', p).heal.every, 3.5);
   assert.equal(pr.branchSwitchTarget(p, 'hornimp'), null, '分岐なし');
+});
+
+test('癒し角の子鬼：魔法攻撃と回復を交互にくり返す（2026-12-10）', () => {
+  const b = makeBattle({ stage: stage({ spawns: [{ who: 'swordsman', start: 0, every: 4, max: 6 }] }), deck: ['hornimp', 'tank'] });
+  b.mana = 9999; b.queue({ type: 'summon', key: 'tank' }); b.step();
+  b.mana = 9999; b.queue({ type: 'summon', key: 'hornimp' });
+  const seq = []; let n = 0;
+  run(b, 40, (bb) => {
+    const me = bb.entities.find((e) => e.key === 'hornimp');
+    const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length; // その歩で新しく起きた出来事だけ
+    for (const ev of evs) if (me && ev.id === me.id && (ev.type === 'shot' || ev.type === 'healCast')) seq.push(ev.type);
+  });
+  assert.ok(seq.includes('shot') && seq.includes('healCast'), seq.join(','));
+  for (let i = 1; i < seq.length; i++) if (seq[i] === 'healCast') assert.notEqual(seq[i - 1], 'healCast', '回復が続けて出ない：' + seq.join(','));
 });
