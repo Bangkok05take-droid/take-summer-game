@@ -16,7 +16,7 @@
  *   story       { [scene]: true }  見た会話（opening・before:1-2・after:1-1 …）
  *   loot        集めた戦利品（手がかり）のステージID
  */
-import { ALL_DEMONS, UNIT_ORDER, BOSSES, BOSS_ORDER, EVOLUTIONS } from './units.js';
+import { ALL_DEMONS, UNITS, UNIT_ORDER, BOSSES, BOSS_ORDER, EVOLUTIONS } from './units.js';
 import { STAGES, CHAPTER1, CHAPTERS, STAGE_ORDER, chapterOf, STAR_TIMES } from './stages.js';
 
 export const SAVE_KEY = 'maougunInvasion.save';
@@ -218,7 +218,7 @@ export function applyResult(p, stageId, result, time) {
 
 // ---------- 星評価・章コンプリート（2026-12-09） ----------
 // 章コンプリートの報酬モンスター（2026-12-09）。章の番号 → 解放する魔物
-export const COMPLETE_REWARDS = { 1: 'skeleton' };
+export const COMPLETE_REWARDS = { 1: 'skeleton', 3: 'horseknight' };
 export const starTarget = (id) => STAR_TIMES[id] || null; // [星2の秒, 星3の秒]
 export function starsFor(id, time) {
   const t = STAR_TIMES[id]; if (!t || time == null) return 0;
@@ -352,7 +352,7 @@ export function evolveUnit(p, key, toKey) {
   if (!evolutionChoices(p, key).includes(toKey)) return { ok: false, reason: 'invalid' };
   if (EVOLUTIONS[toKey].ready === false) return { ok: false, reason: 'planned' };
   u.formKey = toKey; u.form = EVOLUTIONS[toKey].tier - 1;
-  u.level = Math.max(1, u.level - (EVOLVE_NEED.level - 1)); // 2026-11-25 確定：レベルを一部引き継ぐ（進化前のLv−4。Lv5→Lv1・Lv10→Lv6）
+  u.level = Math.max(1, u.level - (evolveLevelFor(key) - 1)); // 2026-11-25 確定：レベルを一部引き継ぐ（進化前のLv−4。Lv5→Lv1・Lv10→Lv6）
   return { ok: true };
 }
 
@@ -397,15 +397,19 @@ export const EVOLVED_LEVEL_COST = 1.5; // 進化形のレベル上げは基本�
 // そのモンスターの今のレベル上げ費用（進化形は高い）
 export function levelCostFor(p, key) { const u = p.units[key]; const c = unitLevelCost(u.level); return u && u.form > 0 ? Math.round(c * EVOLVED_LEVEL_COST / 10) * 10 : c; }
 // 進化する。{ ok, reason }：'feature'＝まだ進化できない（魔力結晶の前）／'tier'＝最上位はまだ／'level'／'stones'／'planned'（進化先のデザイン待ち）など
+// 2026-12-10：魔物ごとの進化のレベル（evolveAt があれば、魔力結晶を待たずにそのレベルで第2形態へ）
+export const evolveLevelFor = (key) => (UNITS[key] && UNITS[key].evolveAt) || EVOLVE_NEED.level;
+export const canEvolveNow = (p, key) => crystalDone(p) || !!(UNITS[key] && UNITS[key].evolveAt);
+export const evolveCapFor = (p, key) => Math.max(evolveTierCap(p), UNITS[key] && UNITS[key].evolveAt ? 2 : 1);
 export function tryEvolve(p, key, toKey) {
-  if (!crystalDone(p)) return { ok: false, reason: 'feature' };
+  if (!canEvolveNow(p, key)) return { ok: false, reason: 'feature' };
   const to = EVOLUTIONS[toKey];
   if (!to) return { ok: false, reason: 'invalid' };
-  if (to.tier > evolveTierCap(p)) return { ok: false, reason: 'tier' };
+  if (to.tier > evolveCapFor(p, key)) return { ok: false, reason: 'tier' };
   const u = p.units[key];
   if (!u || !u.unlocked) return { ok: false, reason: 'locked' };
   if (!evolutionChoices(p, key).includes(toKey)) return { ok: false, reason: 'invalid' }; // 今の形から進化できない（2回目など）
-  if (u.level < EVOLVE_NEED.level) return { ok: false, reason: 'level', need: EVOLVE_NEED.level };
+  if (u.level < evolveLevelFor(key)) return { ok: false, reason: 'level', need: evolveLevelFor(key) };
   const cost = EVOLVE_NEED.stones(to.tier);
   if (p.stones < cost) return { ok: false, reason: 'stones', need: cost - p.stones };
   const r = evolveUnit(p, key, toKey);

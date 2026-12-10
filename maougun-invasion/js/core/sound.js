@@ -166,7 +166,7 @@ export const sound = new Sound();
 /* ---------- 戦闘の効果音：どの命中にどの音か ---------- */
 // 剣で斬る者（魔王軍の闇の騎士系・竜人オルド／人間軍の剣を持つ兵・勇者）
 const SWORD = new Set([
-  'skeleton', 'vanguard', 'vanguard_2', 'vanguard_3a', 'vanguard_3b', 'ord',
+  'skeleton', 'skeleton_2', 'horseknight', 'horseknight_2', 'vanguard', 'vanguard_2', 'vanguard_3a', 'vanguard_3b', 'ord',
   'swordsman', 'knight_commander', 'captain', 'knight', 'king', 'harbor_captain', 'naval_soldier', 'paladin', 'holy_captain',
   'ancient_soldier', 'magic_knight', 'royal_guard', 'supreme_commander', 'celestial_knight', 'yanai', 'take',
 ]);

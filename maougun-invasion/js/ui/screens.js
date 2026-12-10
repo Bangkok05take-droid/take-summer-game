@@ -5,11 +5,11 @@ import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
 import { UNITS, BOSSES, UNIT_ORDER, BOSS_ORDER, ATTACK_TYPES, EVOLUTIONS, ALL_DEMONS } from '../data/units.js';
 import { HUMANS } from '../data/humans.js';
 import { enemiesOf, reconLine, reconTips } from '../data/recon.js';
-import { UNIT_DESC, FORM2_DESC, FORM3_DESC, evolveDesc } from '../data/unitinfo.js';
+import { UNIT_DESC, FORM2_DESC, FORM2_SPECIAL, FORM3_DESC, evolveDesc } from '../data/unitinfo.js';
 import {
   UPGRADES, UPGRADE_GROUPS, unitLevelCost, levelCostFor, MAX_UNIT_LEVEL, resolveUnit, isStageOpen, nextStage, lordLevel,
   slotsFor, slotUnlockLv, normalizeFormation, canForm, MAX_UNIT_SLOTS, MAX_BOSS_SLOTS, SLOTS,
-  crystalDone, evolutionChoices, evolveTierCap, EVOLVE_NEED, branchSwitchTarget, BRANCH_SWITCH_COST,
+  crystalDone, evolutionChoices, evolveTierCap, EVOLVE_NEED, evolveLevelFor, canEvolveNow, evolveCapFor, branchSwitchTarget, BRANCH_SWITCH_COST,
   starTarget, chapterStars, completeDone, COMPLETE_REWARDS,
 } from '../data/progress.js';
 import { Renderer } from '../render/renderer.js';
@@ -281,10 +281,11 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
       const up = (a, b) => (next ? `${a}<span class="up">→${b}</span>` : `${a}`);
       info.innerHTML = `<div class="nm">${SKIN.names[u.formKey || k] || SKIN.names[k]}　Lv${u.level}</div><div class="ds">HP ${up(now.hp, next && next.hp)}・攻撃 ${up(now.atk, next && next.atk)}</div>`;
       // 上位進化（古代の魔力結晶のあと）：進化先ごとのボタン。進化先のデザインが届いていなければ「準備中」
-      if (crystalDone(p)) {
+      if (canEvolveNow(p, k)) {
+        const need = evolveLevelFor(k);
         const ev = document.createElement('div'); ev.className = 'evo';
-        const ch = evolutionChoices(p, k).filter((t) => EVOLUTIONS[t].tier <= evolveTierCap(p));
-        if (!ch.length && now.tier < 3) ev.textContent = now.tier === 2 && evolveTierCap(p) < 3 ? '最終進化：8-4 のあとに解放' : '進化：進化先は準備中';
+        const ch = evolutionChoices(p, k).filter((t) => EVOLUTIONS[t].tier <= evolveCapFor(p, k));
+        if (!ch.length && now.tier < 3 && now.evolvesTo) ev.textContent = now.tier === 2 && evolveTierCap(p) < 3 ? '最終進化：8-4 のあとに解放' : '進化：進化先は準備中';
         // 最終進化ずみ：分岐の入れかえ（魔界石600・レベルはそのまま）
         const sw = branchSwitchTarget(p, k);
         if (sw) {
@@ -298,8 +299,8 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
           const cost = EVOLVE_NEED.stones(EVOLUTIONS[t].tier);
           const ready = EVOLUTIONS[t].ready !== false;
           b2.textContent = ready ? `進化：${SKIN.names[t] || t} ${cost}` : `進化：${SKIN.names[t] || t}（デザイン待ち）`;
-          b2.disabled = !ready || u.level < EVOLVE_NEED.level || p.stones < cost;
-          if (ready && u.level < EVOLVE_NEED.level) { b2.title = `Lv${EVOLVE_NEED.level}から`; b2.textContent += `（Lv${EVOLVE_NEED.level}から）`; }
+          b2.disabled = !ready || u.level < need || p.stones < cost;
+          if (ready && u.level < need) { b2.title = `Lv${need}から`; b2.textContent += `（Lv${need}から）`; }
           if (onEvolve) b2.addEventListener('click', () => onEvolve(k, t));
           ev.appendChild(b2);
         }
@@ -448,7 +449,7 @@ export function renderUnitInfo(p, key) {
   };
   const f = u.formKey || key;
   row(key, '第1形態', UNIT_DESC[key] || '', f === key);
-  const k2 = base.evolvesTo; if (k2) row(k2, '第2形態', FORM2_DESC, f === k2);
+  const k2 = base.evolvesTo; if (k2) row(k2, '第2形態', FORM2_SPECIAL[k2] || FORM2_DESC, f === k2);
   const k3 = k2 && EVOLUTIONS[k2] && EVOLUTIONS[k2].evolvesTo;
   if (Array.isArray(k3)) for (const t of k3) row(t, `第3形態 ${t.endsWith('a') ? 'A：純粋強化' : 'B：特殊能力'}`, FORM3_DESC[t] || '', f === t);
   if (!k2) { const n = document.createElement('li'); n.className = 'note'; n.textContent = '進化先は準備中'; ev.appendChild(n); }
@@ -457,7 +458,8 @@ export function renderUnitInfo(p, key) {
 // 進化の確認（2026-11-25）：レベルが1に戻ることと、進化の前後の能力を見せる
 export function renderEvolveConfirm(p, key, toKey) {
   const now = resolveUnit(key, p);
-  const after = resolveUnit(key, { ...p, units: { ...p.units, [key]: { ...p.units[key], formKey: toKey, form: EVOLUTIONS[toKey].tier - 1, level: Math.max(1, p.units[key].level - (EVOLVE_NEED.level - 1)) } } });
+  const after = resolveUnit(key, { ...p, units: { ...p.units, [key]: { ...p.units[key], formKey: toKey, form: EVOLUTIONS[toKey].tier - 1, level: Math.max(1, p.units[key].level - (evolveLevelFor(key) - 1)) } } });
+  $('evoDrop').textContent = `今のレベル−${evolveLevelFor(key) - 1}`;
   $('evoTitle').textContent = `${SKIN.names[now.skin] || key} → ${SKIN.names[toKey] || toKey}`;
   { const t = EVOLUTIONS[toKey]; $('evoDesc').innerHTML = `${t.tier >= 3 ? `<b>${t.variant === 'b' ? 'B：特殊能力' : 'A：純粋強化'}</b>` : ''}${evolveDesc(toKey)}`; }
   $('evoTable').innerHTML = [['レベル', `Lv${now.level}`, `Lv${after.level}`], ['HP', now.hp, after.hp], ['攻撃', now.atk, after.atk], ['召喚の魔力', now.cost, after.cost]]

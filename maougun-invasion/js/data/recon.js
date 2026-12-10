@@ -45,7 +45,7 @@ const CATS = [
   { id: 'hero', has: (h) => !!h.hero,
     say: (n) => `最後に${n}が現れます。`, use: [], tip: () => '', none: '魔王の呪文と幹部は、そのときまでとっておきましょう。' },
   { id: 'fast', has: (h) => !h.hero && h.speed >= 70,
-    say: (n) => `足の速い${n}が一気に迫ってきます。`, use: ['tank', 'skeleton', 'vanguard'], tip: (x) => `${x}を前に置いて、足止めしましょう。`, none: 'グミを並べて足止めしましょう。' },
+    say: (n) => `足の速い${n}が一気に迫ってきます。`, use: ['tank', 'skeleton', 'horseknight', 'vanguard'], tip: (x) => `${x}を前に置いて、足止めしましょう。`, none: 'グミを並べて足止めしましょう。' },
   { id: 'swarm', has: (h) => !h.hero && h.hp <= 150 && h.line !== 'back',
     say: (n) => `${n}が数で押してきます。`, use: ['area'], tip: (x) => `${x}の範囲攻撃で、まとめて倒しましょう。`, none: 'グミを並べて受け止めましょう。' },
 ];
