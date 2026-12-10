@@ -49,5 +49,6 @@ export const evolveDesc = (toKey) => FORM3_DESC[toKey] || FORM2_SPECIAL[toKey] |
 
 // 幹部の技（加入の画面で見せる・2026-12-10）
 export const BOSS_SKILL_DESC = {
+  jadeoni: '技はないが、双刃の斧で前方の広い範囲をすばやくなぎ払い、敵を吹き飛ばしながら進む。とにかく最強。',
   shaman: '【紅蓮砲】前方の敵全体を炎で焼き、しばらく火傷でダメージが続く。【氷晶槍】前方の敵全体を氷の槍で貫き、しばらくその場から動けなくする。',
 };
