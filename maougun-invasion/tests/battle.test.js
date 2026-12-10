@@ -1365,13 +1365,9 @@ test('幹部：彩冠の呪術師（第8章コンプリート）。紅蓮砲は�
   assert.equal(Math.round(foes[0].x), Math.round(x0), '足止めの間は進まない');
 });
 
-test('幹部：翠角の双刃鬼（第10章コンプリート）。1体だけで最終章を勝ちきる（2026-12-10）', async () => {
+test('幹部：翠角の双刃鬼（第10章コンプリート）。魔力6500・魔力炉Lv最大・体力40000・攻撃600（2026-12-10 ユーザー指定）', async () => {
   const pr = await import('../js/data/progress.js');
   assert.equal(pr.COMPLETE_REWARDS[10], 'jadeoni');
-  const p = profileFor('10-5'); p.units.jadeoni.unlocked = true;
-  const b = makeBattle({ stageId: '10-5', seed: 1, profile: p });
-  const def = { ...pr.resolveUnit('jadeoni', p), key: 'jadeoni', skin: 'jadeoni' };
-  let j = null;
-  run(b, 900, (bt) => { if (bt.t >= 30 && !j) j = bt.spawn('demon', def, bt.spawnX('demon')); });
-  assert.equal(b.result, 'win');
+  const d = BOSSES.jadeoni;
+  assert.deepEqual([d.cost, d.needFurnace, d.hp, d.atk], [6500, 9, 40000, 600]);
 });
