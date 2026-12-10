@@ -1387,3 +1387,16 @@ test('幹部：金甲の双刀鬼（第9章コンプリート）。直接攻撃�
   b.damageUnit(g, 100, sw); assert.ok(g.hp < hp0, '剣の直接攻撃は効く');
   assert.equal(b.applyStun(g, 2), false); b.applyPoison(g, 3, 50); assert.ok(!(g.poison > 0));
 });
+
+test('追加モンスター：魔眼の魔女は第2章コンプリートで仲間になる・呪いの魔弾で敵が遅くなる・Lv10で紅翼の夜魔（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js');
+  const w = U.UNITS.witch;
+  assert.ok(w.projectile && w.slowHit && w.evolveAt === 10 && U.EVOLUTIONS.witch_2.atk > w.atk);
+  const p = pr.newProfile(); for (const id of ['1-1', '1-2', '1-3', '2-1', '2-2']) pr.applyResult(p, id, 'win', 10);
+  assert.ok(!p.units.witch.unlocked);
+  const r = pr.applyResult(p, '2-3', 'win', 10);
+  assert.ok(r.unlockedAll.includes('witch'));
+  p.stones = 5000; p.units.witch.level = 10; assert.ok(pr.tryEvolve(p, 'witch', 'witch_2').ok);
+  const old = { version: 3, complete: { 1: true, 2: true }, stages: {}, units: {} };
+  assert.ok(pr.migrate(old).units.witch.unlocked, 'コンプリート済みのセーブにも渡す');
+});

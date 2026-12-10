@@ -216,6 +216,7 @@ export function battleSounds(events, battle) {
       if (k === 'turret') want.add('cannon'); // 移動式大砲
       else if (ev.kind === 'arrow') want.add('arrow');
       else if (ev.kind === 'magic' && k === 'area') want.add('fire');
+      else if (ev.kind === 'magic' && /^witch/.test(k || '')) want.add('magic'); // 魔眼の魔女の闇の魔弾
       else if (ev.kind === 'orb' && ev.side === 'human') want.add('magic');
     }
     else if (ev.type === 'healCast') want.add('heal');

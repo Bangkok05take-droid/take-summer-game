@@ -92,6 +92,13 @@ export const UNITS = {
     cost: 160, cooldown: 4, hp: 320, atk: 24, range: 30, speed: 125,
     interval: 0.7, windup: 0.18, kb: 3, attack: 'single', size: 0.9,
   },
+  // 2026-12-10：魔眼の魔女（追加モンスター・第2章コンプリートの報酬）。後ろから闇の魔弾を撃つ。当たった敵は呪いでしばらく遅くなる（動きも攻撃も）
+  witch: {
+    role: '呪いの魔弾（敵を遅くする）', attackType: 'long', target: 'front', line: 'back', tier: 1, evolvesTo: 'witch_2', growth: GROWTH, evolveAt: 10,
+    cost: 240, cooldown: 7, hp: 200, atk: 44, range: 190, speed: 34,
+    interval: 2.4, windup: 0.6, kb: 2, attack: 'single', projectile: 'magic', size: 0.9,
+    flight: [0.2, 0.32], slowHit: { duration: 2, factor: 0.7 },
+  },
   // 後衛狙撃型（2026-11-24 追加。仮称：木槌小鬼）。木槌を投げて敵の後衛（回復役・弓兵など）と拠点だけを狙う。
   // 高火力・高コスト・低HP・長い構え。3段階に進化し、最終形態は2方向に分かれる（EVOLUTIONS）
   mallet: {
@@ -203,13 +210,14 @@ export const LORD = {
 /* 第2形態（2026-11-25 企画回答 Ver.1）：基本形の役割のまま純粋に強くなる。能力は基本形から自動で作る（EVOLVE_FORM2）。
  * ready: false＝デザイン待ち（森のお化け・木槌小鬼）。第3形態は保留 */
 // 2026-11-25 確定：HP・攻撃は基本形の2.5倍（Lv1でも基本形Lv10の2.08倍より強い）。召喚の魔力は役割ごとに上げる
-export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3 } };
+export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4 } };
 const form2 = (key, ready) => { const b = UNITS[key]; return { ...b, tier: 2, evolvesTo: null, ready, baseKey: key, hp: Math.round(b.hp * EVOLVE_FORM2.stat), atk: Math.round(b.atk * EVOLVE_FORM2.stat), cost: Math.round(b.cost * EVOLVE_FORM2.cost[key] / 10) * 10 }; };
 export const EVOLUTIONS = {
   mass_2: form2('mass', true), vanguard_2: form2('vanguard', true), tank_2: form2('tank', true), ranged_2: form2('ranged', true),
   fast_2: form2('fast', true), area_2: form2('area', true), healer_2: form2('healer', true), mallet_2: form2('mallet', true),
   skeleton_2: form2('skeleton', true), // スカルファイター（第2形態まで・2026-12-09）
   flamecat_2: form2('flamecat', true), // 紅蓮牙豹（第2形態まで・2026-12-10）
+  witch_2: form2('witch', true), // 紅翼の夜魔（第2形態まで・2026-12-10）
   horseknight_2: form2('horseknight', true), // 白髭双剣王（第2形態まで・2026-12-10）。双剣なので攻撃の間が短い
 };
 EVOLUTIONS.horseknight_2.interval = 1.2; EVOLUTIONS.horseknight_2.atk = Math.round(UNITS.horseknight.atk * 2.3);
@@ -252,4 +260,4 @@ Object.assign(EVOLUTIONS, {
 
 export const ALL_DEMONS = { ...UNITS, ...BOSSES, ...EVOLUTIONS };
 // 2026-11-25：通常モンスターは8体。プチデビル（special）は外した（データは残す）
-export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
+export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
