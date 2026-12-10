@@ -1400,3 +1400,18 @@ test('追加モンスター：魔眼の魔女は第2章コンプリートで仲�
   const old = { version: 3, complete: { 1: true, 2: true }, stages: {}, units: {} };
   assert.ok(pr.migrate(old).units.witch.unlocked, 'コンプリート済みのセーブにも渡す');
 });
+
+test('追加モンスター：癒し角の子鬼は第7章コンプリートで仲間に・Lv5で2回進化（結晶・究極進化なし）・レベルは−4（2026-12-10）', async () => {
+  const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js'); const st = await import('../js/data/stages.js');
+  assert.ok(U.UNITS.hornimp.heal && U.EVOLUTIONS.hornimp_2.heal.ratio > U.UNITS.hornimp.heal.ratio && U.EVOLUTIONS.hornimp_3a.heal.ratio > U.EVOLUTIONS.hornimp_2.heal.ratio);
+  const p = pr.newProfile(); const ids = st.STAGE_ORDER.slice(0, st.STAGE_ORDER.indexOf('7-2'));
+  for (const id of ids) pr.applyResult(p, id, 'win', 10);
+  assert.ok(!p.units.hornimp.unlocked);
+  assert.ok(pr.applyResult(p, '7-2', 'win', 10).unlockedAll.includes('hornimp'));
+  p.stones = 9999; p.units.hornimp.level = 4;
+  assert.equal(pr.tryEvolve(p, 'hornimp', 'hornimp_2').reason, 'level');
+  p.units.hornimp.level = 5; assert.ok(pr.tryEvolve(p, 'hornimp', 'hornimp_2').ok); assert.equal(p.units.hornimp.level, 1);
+  p.units.hornimp.level = 5; const r = pr.tryEvolve(p, 'hornimp', 'hornimp_3a'); assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(pr.resolveUnit('hornimp', p).heal.every, 4);
+  assert.equal(pr.branchSwitchTarget(p, 'hornimp'), null, '分岐なし');
+});

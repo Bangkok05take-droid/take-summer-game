@@ -219,7 +219,7 @@ export function applyResult(p, stageId, result, time) {
 
 // ---------- 星評価・章コンプリート（2026-12-09） ----------
 // 章コンプリートの報酬モンスター（2026-12-09）。章の番号 → 解放する魔物
-export const COMPLETE_REWARDS = { 1: ['skeleton', 'flamecat'], 2: 'witch', 3: 'horseknight', 8: 'shaman', 9: 'goldoni', 10: 'jadeoni' }; // 2026-12-10：第1章に炎斑獣を追加（複数のときは配列）
+export const COMPLETE_REWARDS = { 1: ['skeleton', 'flamecat'], 2: 'witch', 3: 'horseknight', 7: 'hornimp', 8: 'shaman', 9: 'goldoni', 10: 'jadeoni' }; // 2026-12-10：第1章に炎斑獣を追加（複数のときは配列）
 export const starTarget = (id) => STAR_TIMES[id] || null; // [星2の秒, 星3の秒]
 export function starsFor(id, time) {
   const t = STAR_TIMES[id]; if (!t || time == null) return 0;
@@ -401,7 +401,7 @@ export function levelCostFor(p, key) { const u = p.units[key]; const c = unitLev
 // 2026-12-10：魔物ごとの進化のレベル（evolveAt があれば、魔力結晶を待たずにそのレベルで第2形態へ）
 export const evolveLevelFor = (key) => (UNITS[key] && UNITS[key].evolveAt) || EVOLVE_NEED.level;
 export const canEvolveNow = (p, key) => crystalDone(p) || !!(UNITS[key] && UNITS[key].evolveAt);
-export const evolveCapFor = (p, key) => Math.max(evolveTierCap(p), UNITS[key] && UNITS[key].evolveAt ? 2 : 1);
+export const evolveCapFor = (p, key) => Math.max(evolveTierCap(p), UNITS[key] && UNITS[key].evolveAt ? UNITS[key].evolveMax || 2 : 1); // evolveMax：第3形態まで自分で進化できる魔物（癒し角の子鬼）
 export function tryEvolve(p, key, toKey) {
   if (!canEvolveNow(p, key)) return { ok: false, reason: 'feature' };
   const to = EVOLUTIONS[toKey];
