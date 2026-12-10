@@ -453,7 +453,7 @@ export function renderUnitInfo(p, key) {
   row(key, '第1形態', UNIT_DESC[key] || '', f === key);
   const k2 = base.evolvesTo; if (k2) row(k2, '第2形態', FORM2_SPECIAL[k2] || FORM2_DESC, f === k2);
   const k3 = k2 && EVOLUTIONS[k2] && EVOLUTIONS[k2].evolvesTo;
-  if (Array.isArray(k3)) for (const t of k3) row(t, `第3形態 ${t.endsWith('a') ? 'A：純粋強化' : 'B：特殊能力'}`, FORM3_DESC[t] || '', f === t);
+  if (Array.isArray(k3)) for (const t of k3) row(t, EVOLUTIONS[t].variant === null ? '第3形態' : `第3形態 ${t.endsWith('a') ? 'A：純粋強化' : 'B：特殊能力'}`, FORM3_DESC[t] || '', f === t);
   if (!k2) { const n = document.createElement('li'); n.className = 'note'; n.textContent = '進化先は準備中'; ev.appendChild(n); }
 }
 
@@ -463,10 +463,10 @@ export function renderEvolveConfirm(p, key, toKey) {
   const after = resolveUnit(key, { ...p, units: { ...p.units, [key]: { ...p.units[key], formKey: toKey, form: EVOLUTIONS[toKey].tier - 1, level: Math.max(1, p.units[key].level - (evolveLevelFor(key) - 1)) } } });
   $('evoDrop').textContent = `今のレベル−${evolveLevelFor(key) - 1}`;
   $('evoTitle').textContent = `${SKIN.names[now.skin] || key} → ${SKIN.names[toKey] || toKey}`;
-  { const t = EVOLUTIONS[toKey]; $('evoDesc').innerHTML = `${t.tier >= 3 ? `<b>${t.variant === 'b' ? 'B：特殊能力' : 'A：純粋強化'}</b>` : ''}${evolveDesc(toKey)}`; }
+  { const t = EVOLUTIONS[toKey]; $('evoDesc').innerHTML = `${t.tier >= 3 && t.variant ? `<b>${t.variant === 'b' ? 'B：特殊能力' : 'A：純粋強化'}</b>` : ''}${evolveDesc(toKey)}`; }
   $('evoTable').innerHTML = [['レベル', `Lv${now.level}`, `Lv${after.level}`], ['HP', now.hp, after.hp], ['攻撃', now.atk, after.atk], ['召喚の魔力', now.cost, after.cost]]
     .map(([k, a, b]) => `<tr><th>${k}</th><td>${a}</td><td>→</td><td><b>${b}</b></td></tr>`).join('');
   $('evoCost').textContent = EVOLVE_NEED.stones(EVOLUTIONS[toKey].tier);
-  $('evoBack').textContent = EVOLUTIONS[toKey].tier >= 3 ? `最終進化の分岐（A／B）は、あとで魔界石${BRANCH_SWITCH_COST}で入れかえられます。` : '元の姿には戻せません。';
+  $('evoBack').textContent = EVOLUTIONS[toKey].tier >= 3 && EVOLUTIONS[toKey].variant ? `最終進化の分岐（A／B）は、あとで魔界石${BRANCH_SWITCH_COST}で入れかえられます。` : '元の姿には戻せません。';
   Renderer.thumb($('evoFrom'), now.skin, UNITS[key].size); Renderer.thumb($('evoTo'), toKey, UNITS[key].size);
 }

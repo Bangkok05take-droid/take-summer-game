@@ -99,6 +99,14 @@ export const UNITS = {
     interval: 2.4, windup: 0.6, kb: 2, attack: 'single', projectile: 'magic', size: 0.9,
     flight: [0.2, 0.32], slowHit: { duration: 2, factor: 0.7 },
   },
+  // 2026-12-10：癒し角の子鬼（追加モンスター・第7章コンプリートの報酬）。前に出て拳で戦いながら、まわりの仲間を回復する前衛の回復役。
+  //   3段階に進化（evolveMax: 3）。どちらの進化も Lv5 で、魔力結晶・究極進化を待たずにできる（進化するとレベルは −4）
+  hornimp: {
+    role: '回復前衛（拳で戦う回復役）', attackType: 'melee', target: 'front', tier: 1, evolvesTo: 'hornimp_2', growth: GROWTH, evolveAt: 5, evolveMax: 3,
+    cost: 220, cooldown: 10, hp: 420, atk: 18, range: 36, speed: 40,
+    interval: 1.4, windup: 0.3, kb: 3, attack: 'single', size: 0.85,
+    heal: { every: 5, ratio: 0.12, radius: 150 },
+  },
   // 後衛狙撃型（2026-11-24 追加。仮称：木槌小鬼）。木槌を投げて敵の後衛（回復役・弓兵など）と拠点だけを狙う。
   // 高火力・高コスト・低HP・長い構え。3段階に進化し、最終形態は2方向に分かれる（EVOLUTIONS）
   mallet: {
@@ -210,7 +218,7 @@ export const LORD = {
 /* 第2形態（2026-11-25 企画回答 Ver.1）：基本形の役割のまま純粋に強くなる。能力は基本形から自動で作る（EVOLVE_FORM2）。
  * ready: false＝デザイン待ち（森のお化け・木槌小鬼）。第3形態は保留 */
 // 2026-11-25 確定：HP・攻撃は基本形の2.5倍（Lv1でも基本形Lv10の2.08倍より強い）。召喚の魔力は役割ごとに上げる
-export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4 } };
+export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4, hornimp: 1.3 } };
 const form2 = (key, ready) => { const b = UNITS[key]; return { ...b, tier: 2, evolvesTo: null, ready, baseKey: key, hp: Math.round(b.hp * EVOLVE_FORM2.stat), atk: Math.round(b.atk * EVOLVE_FORM2.stat), cost: Math.round(b.cost * EVOLVE_FORM2.cost[key] / 10) * 10 }; };
 export const EVOLUTIONS = {
   mass_2: form2('mass', true), vanguard_2: form2('vanguard', true), tank_2: form2('tank', true), ranged_2: form2('ranged', true),
@@ -218,6 +226,7 @@ export const EVOLUTIONS = {
   skeleton_2: form2('skeleton', true), // スカルファイター（第2形態まで・2026-12-09）
   flamecat_2: form2('flamecat', true), // 紅蓮牙豹（第2形態まで・2026-12-10）
   witch_2: form2('witch', true), // 紅翼の夜魔（第2形態まで・2026-12-10）
+  hornimp_2: { ...form2('hornimp', true), evolvesTo: ['hornimp_3a'], heal: { every: 4.5, ratio: 0.15, radius: 170 } }, // 金角の祈祷鬼（2026-12-10）
   horseknight_2: form2('horseknight', true), // 白髭双剣王（第2形態まで・2026-12-10）。双剣なので攻撃の間が短い
 };
 EVOLUTIONS.horseknight_2.interval = 1.2; EVOLUTIONS.horseknight_2.atk = Math.round(UNITS.horseknight.atk * 2.3);
@@ -253,6 +262,8 @@ Object.assign(EVOLUTIONS, {
   // 森のお化け：A 生命樹（回復を強く・広く・速く）／B 守護樹（回復はそのまま＋仲間1体に最大HPの20%の盾・12秒ごと）
   healer_3a: form3('healer', 'a', 400, { heal: { every: 3.5, ratio: 0.24, radius: 220 } }),
   healer_3b: form3('healer', 'b', 380, { skills: [{ id: 'barrier', name: '守護の盾', type: 'barrier', every: 12, first: 4, windup: 0.5, recover: 0.3, radius: 220, ratio: 0.2, duration: 10 }] }),
+  // 癒し角の子鬼の第3形態（分岐なし・2026-12-10）：緑晶の長老鬼。回復が強く・広く・速くなる
+  hornimp_3a: { ...form3('hornimp', 'a', 420, { heal: { every: 4, ratio: 0.2, radius: 200 } }), variant: null },
   // 木槌小鬼：A 破城槌鬼（一撃が重い）／B 連槌鬼（木槌3本を別々の後衛へ・1本は破城槌鬼の約40%）
   mallet_3a: form3('mallet', 'a', 760),
   mallet_3b: form3('mallet', 'b', 720, { multi: 3, atk: Math.round(F2('mallet').atk * 1.6 * 0.4) }),
@@ -260,4 +271,4 @@ Object.assign(EVOLUTIONS, {
 
 export const ALL_DEMONS = { ...UNITS, ...BOSSES, ...EVOLUTIONS };
 // 2026-11-25：通常モンスターは8体。プチデビル（special）は外した（データは残す）
-export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
+export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch', 'hornimp']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
