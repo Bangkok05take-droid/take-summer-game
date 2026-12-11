@@ -29,7 +29,7 @@ export const SKIN = {
   },
   speakers: {
     lord: '大魔王', aide: 'ヴェイル', narr: '', ord: 'オルド', // aide：影の側近（2026-11-24 命名。既存作品の名前に近い「ミスト」を避けた）
-    tiw: 'ティウ', mot: 'モッ', waan: 'ワーン', koi: 'コイ', take: '勇者たけ', sai: '勇者サイ', yanai: 'マスター・ヤナイ',
+    tiw: 'ティウ', mot: 'モッ', waan: 'ワーン', koi: 'コイ', take: '勇者たけ', sai: '賢者サイ', yanai: 'マスター・ヤナイ',
   },
   // エンディングのムービー（保留中・2026-11-25）。{ src: 'assets/approved/movie/…mp4', replaces: ['lines'] } を入れると、その段の代わりに動画を流す
   movies: { ending: null },
@@ -489,7 +489,7 @@ SKIN.images.pixelBaseScale = 1.1; // 承認済みの絵が無い拠点（第2章
 const HFX = 'assets/approved/fx/human/';
 SKIN.humanFx = {
   slash: { src: HFX + 'human_sword_slash.png', ax: 122, ay: 125, w: 56, life: 0.16, anim: 'pop', ahead: 20, up: 30 }, // 剣など近接の攻撃
-  orb: { src: HFX + 'human_magic_orb.png', ax: 8, ay: 125, w: 40 },                                // 魔法弾（魔導士・神官・勇者サイなど）
+  orb: { src: HFX + 'human_magic_orb.png', ax: 8, ay: 125, w: 40 },                                // 魔法弾（魔導士・神官・賢者サイなど）
   orbHit: { src: HFX + 'human_magic_hit.png', ax: 127, ay: 128, w: 46, life: 0.22, anim: 'pop' },
   arrow: { src: HFX + 'human_arrow.png', ax: 9, ay: 129, w: 40 },                                   // 弓兵・兵器技師の矢
   bubble: { src: HFX + 'priest_bubble.png', ax: 12, ay: 127, w: 22 },                               // 見習い僧侶の水の泡
