@@ -454,7 +454,7 @@ export function renderUnitInfo(p, key) {
   const k2 = base.evolvesTo; if (k2) row(k2, '第2形態', FORM2_SPECIAL[k2] || FORM2_DESC, f === k2);
   const k3 = k2 && EVOLUTIONS[k2] && EVOLUTIONS[k2].evolvesTo;
   if (Array.isArray(k3)) for (const t of k3) row(t, EVOLUTIONS[t].variant === null ? '第3形態' : `第3形態 ${t.endsWith('a') ? 'A：純粋強化' : 'B：特殊能力'}`, FORM3_DESC[t] || '', f === t);
-  if (!k2) { const n = document.createElement('li'); n.className = 'note'; n.textContent = '進化先は準備中'; ev.appendChild(n); }
+  if (!k2) { const n = document.createElement('li'); n.className = 'note'; n.textContent = base.noEvolve ? '進化しない（レベルを上げるほど強くなる）' : '進化先は準備中'; ev.appendChild(n); }
 }
 
 // 進化の確認（2026-11-25）：レベルが1に戻ることと、進化の前後の能力を見せる

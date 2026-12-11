@@ -202,11 +202,14 @@ export function battleSounds(events, battle) {
       else if (ev.skill === 'freeze' || ev.skill === 'hyosho') want.add('freeze'); // 氷晶槍（彩冠の呪術師）も凍る音
       else if (ev.skill === 'guren') { want.add('explode'); want.add('fire'); } // 紅蓮砲
       else if (ev.skill === 'thunder') want.add('thunder');
+      else if (ev.skill === 'tornado') want.add('wave'); // 大竜巻（まぐれ悪魔）
+      else if (ev.skill === 'heal' && ev.side === 'demon') want.add('heal'); // 癒しの風（まぐれ悪魔）
       else if (ev.skill === 'fog') want.add('fog');   // ヴェイル（第5弾）
       else if (ev.skill === 'veil') want.add('veil');
       else if ((ent(ev.id) || {}).def && ent(ev.id).def.hero && /wave/.test(ev.skill)) want.add('wave'); // ボス・勇者の範囲攻撃
     }
     else if (ev.type === 'stun') want.add('stun');
+    else if (ev.type === 'fizzle' && ev.trip) want.add('miss'); // まぐれ悪魔がすっ転ぶ
     else if (ev.type === 'reap') want.add('reap');   // 第4弾
     else if (ev.type === 'slow') want.add('slow');
     else if (ev.type === 'miss') want.add('miss');
