@@ -265,6 +265,7 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
   const ul = $('upUnits'); ul.innerHTML = '';
   for (const k of UNIT_ORDER) {
     const u = p.units[k];
+    if (!u.unlocked) continue; // 2026-12-11：まだ仲間になっていない魔物は出さない
     const li = document.createElement('li');
     const cv = document.createElement('canvas'); cv.width = 88; cv.height = 74;
     const info = document.createElement('div');
@@ -314,8 +315,7 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
     }
     li.append(cv, info, btn);
     // 2026-12-09：魔物（絵・名前）をタップすると、とくちょうと進化の説明
-    if (u.unlocked && onInfo) { li.classList.add('hasInfo'); li.addEventListener('click', (e) => { if (e.target.closest('button')) return; onInfo(k); });
-      const q = document.createElement('span'); q.className = 'infoMark'; q.textContent = '？'; q.setAttribute('aria-hidden', 'true'); li.appendChild(q); }
+    if (u.unlocked && onInfo) { li.classList.add('hasInfo'); li.addEventListener('click', (e) => { if (e.target.closest('button')) return; onInfo(k); }); } // 2026-12-11：？マークはなし（タップで見られることは強化の説明で伝える）
     ul.appendChild(li);
     Renderer.thumb(cv, u.formKey || k, UNITS[k].size);
     if (!u.unlocked) { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#1a1030'; c.fillRect(0, 0, cv.width, cv.height); }
