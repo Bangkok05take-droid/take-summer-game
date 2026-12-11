@@ -11,6 +11,7 @@ for (const m of [SKIN.mageFire, SKIN.witchFx]) if (m) preload([m.charge.src, m.s
 // 溜め → 飛ぶ弾 → 着弾 の魔法（魔法使いの火球・魔女の闇の魔弾）。ユニットの key から設定を引く
 const magicFx = (key) => [SKIN.mageFire, SKIN.witchFx].find((m) => m && m.keys.includes(key));
 if (SKIN.goblinArrow) preload([SKIN.goblinArrow.src]);
+if (SKIN.whimFx) preload(Object.values(SKIN.whimFx).map((d) => d.src));
 if (SKIN.ordThunder) preload(Object.values(SKIN.ordThunder).map((d) => d.src));
 if (SKIN.chargeFx) preload([SKIN.chargeFx.wind.src, SKIN.chargeFx.dust.src, SKIN.chargeFx.impact.src]);
 if (SKIN.malletThrow) preload([SKIN.malletThrow.shot.src, SKIN.malletThrow.impact.src]);
@@ -86,7 +87,9 @@ export class Renderer {
           if (ev.hero) this.add({ kind: 'banner', text: `${(b.humanDefs[ev.key] || {}).name || '強敵'} 撤退！`, color: '#5b2a99', life: 1.8 }); // 死亡の描写はしない
           break;
         }
-        case 'pierceHit': { const d = SKIN.ordThunder && SKIN.ordThunder.hit; if (d && getImage(d.src)) this.add({ kind: 'oHit', x: ev.x, y: ev.big ? GROUND_Y - 50 : laneY(ev.lane) - 28, big: ev.big, life: ev.big ? 0.35 : 0.22 }); if (ev.big) this.shake = Math.max(this.shake, 5); break; }
+        case 'pierceHit': { const wb = ev.tornado && SKIN.whimFx && SKIN.whimFx.burst; // 大竜巻：当たった所に緑の風の刃
+          if (wb && getImage(wb.src)) { this.add({ kind: 'ufx', d: { ...wb, w: ev.big ? wb.wBig : wb.w }, x: ev.x, y: ev.big ? GROUND_Y - 50 : laneY(ev.lane) - 28, flip: 1, life: wb.life }); if (ev.big) this.shake = Math.max(this.shake, 5); break; }
+          const d = SKIN.ordThunder && SKIN.ordThunder.hit; if (d && getImage(d.src)) this.add({ kind: 'oHit', x: ev.x, y: ev.big ? GROUND_Y - 50 : laneY(ev.lane) - 28, big: ev.big, life: ev.big ? 0.35 : 0.22 }); if (ev.big) this.shake = Math.max(this.shake, 5); break; }
         case 'immune': this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 70, text: '効かない！', color: '#ff9aa8', life: 1.0, big: true }); break;
         case 'manaGain': this.add({ kind: 'num', x: ev.x, y: GROUND_Y - 84, text: '+' + ev.amount, color: '#e2c6ff', life: 0.9, small: true }); break;
         case 'heal': if (ev.amount > 0 && ev.srcKey && ufx(ev.srcKey, 'heal')) { const d = ufx(ev.srcKey, 'heal'); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(ev.lane) + 2, flip: 1, life: d.life }); }
@@ -165,6 +168,7 @@ export class Renderer {
         }
         case 'fizzle': {
           const e = byId(ev.id); const d = e && ufx(e.key, 'fizzle');
+          if (ev.trip) this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 70, text: 'すってん！', color: '#e8c8ff', life: 1.0, small: true }); // まぐれ悪魔の失敗
           if (d) { this.add({ kind: 'ufx', d, x: ev.x + e.dir * 12, y: laneY(ev.lane) - 26, flip: 1, life: d.life }); break; } // 手元に小さな煙
           this.add({ kind: 'fizzle', x: ev.x, y: laneY(ev.lane) - 60, life: 1.0 }); break;
         }
@@ -206,6 +210,7 @@ export class Renderer {
             const e = byId(ev.id); const d = hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave'); const y = laneY(e ? e.lane : 0.5) - 34;
             this.add({ kind: 'ufxShot', d, from: ev.x + ev.dir * 20, to: ev.x + ev.dir * (ev.reach || 240), y, ty: y, life: 0.4 });
           } else if (ev.skill === 'wave') this.add({ kind: 'wave', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.45 });
+          else if (ev.skill === 'tornado' && SKIN.whimFx && getImage(SKIN.whimFx.swirl.src)) { const e = byId(ev.id); const d = SKIN.whimFx.swirl; this.add({ kind: 'ufx', d, x: ev.x + ev.dir * 20, y: laneY(e ? e.lane : 0.5) + 4, flip: 1, life: d.life }); } // 大竜巻：足元に風の渦
           else if (ev.skill === 'stun') this.add({ kind: 'lightBurst', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.6 });
           else if (ev.skill === 'heal' && ev.side === 'human' && hfx('heal')) { const d = hfx('heal'); const e = byId(ev.id); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: d.life }); this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#ffe9a0', life: 0.9, w: 260 }); }
           else if (ev.skill === 'heal') this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#a8ffcf', life: 0.9, w: 260 });
@@ -553,7 +558,14 @@ export class Renderer {
     // 進んでいる貫通斬撃（戦闘の状態をそのまま描く。カメラの外でも進む）
     if (!screen && b && b.pierces && SKIN.ordThunder) {
       const d = SKIN.ordThunder.slash; const img = getImage(d.src);
-      if (img) for (const pc of b.pierces) {
+      const tw = SKIN.whimFx && SKIN.whimFx.tornado; const ti = tw && getImage(tw.src);
+      if (img || ti) for (const pc of b.pierces) {
+        if (pc.tornado && ti) { // 大竜巻：地面に立って進み、少し揺れながら回る
+          const k = tw.h / ti.naturalHeight; const wob = Math.sin(this.time * 18 + pc.id) * 0.06;
+          ctx.save(); ctx.translate(pc.x, GROUND_Y + pc.lane * LANE_DEPTH + 4); ctx.scale(k * (1 + wob) * (Math.sin(this.time * 30) > 0 ? 1 : -1), k); ctx.drawImage(ti, -tw.ax, -tw.ay); ctx.restore();
+          continue;
+        }
+        if (!img) continue;
         const k = d.w / img.naturalWidth;
         ctx.save(); ctx.translate(pc.x, GROUND_Y + pc.lane * LANE_DEPTH - 40); ctx.scale(-pc.dir * k, k); ctx.drawImage(img, -d.ax, -d.ay); ctx.restore();
       }

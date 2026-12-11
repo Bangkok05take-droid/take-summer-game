@@ -386,6 +386,7 @@ export class Battle {
 
   resolveAttack(e) {
     const d = e.def;
+    if (d.whim) { this.resolveWhim(e, d.whim); return; } // まぐれ悪魔：運だめし
     // 魔法攻撃と回復を交互に（子鬼・2026-12-10）：前の行動が攻撃で、傷ついた仲間が近くにいれば今回は回復
     if (d.heal && d.heal.alternate) {
       const h = d.heal;
@@ -481,13 +482,13 @@ export class Battle {
         if (o.x < lo || o.x > hi) continue;
         p.hit.add(o.id);
         this.damageUnit(o, p.dmg, p.src, true);
-        this.events.push({ type: 'pierceHit', x: o.x, lane: o.lane, big: false });
+        this.events.push({ type: 'pierceHit', x: o.x, lane: o.lane, big: false, tornado: p.tornado });
       }
       const b = p.side === 'demon' ? this.base : this.shrine;
       const face = b.x - p.dir * b.halfWidth;
       if ((p.x - face) * p.dir >= 0) {
         this.damageBase(b, p.dmg, p.src);
-        this.events.push({ type: 'pierceHit', x: face, lane: 0.5, big: true });
+        this.events.push({ type: 'pierceHit', x: face, lane: 0.5, big: true, tornado: p.tornado });
         p.done = true;
       }
     }
@@ -532,6 +533,22 @@ export class Battle {
     if (o.def.hero) dur /= 2;
     o.root = Math.max(o.root || 0, dur); return true;
   }
+  // まぐれ悪魔（2026-12-11）：失敗（すっ転ぶ）か、幹部の技からランダムに1つ。回復は傷ついた味方がいるときだけ候補に入る
+  resolveWhim(e, w) {
+    const lv = e.def.level || 1;
+    const fail = Math.max(0.05, w.fail - w.failPerLv * (lv - 1));
+    if (this.rng() < fail) {
+      e.stun = Math.max(e.stun || 0, w.failStun);
+      this.events.push({ type: 'fizzle', id: e.id, x: e.x, side: e.side, lane: e.lane, trip: true });
+      return;
+    }
+    const hurt = this.entities.some((o) => o.side === e.side && o.state !== 'dead' && o.hp < o.maxHp * 0.8);
+    const list = w.spells.filter((s) => s.type !== 'heal' || hurt);
+    const s = list[Math.min(list.length - 1, Math.floor(this.rng() * list.length))];
+    this.events.push({ type: 'skillStart', id: e.id, skill: s.id, side: e.side, x: e.x, name: s.name, whim: true });
+    this.useSkill(e, s);
+  }
+
   isHealerUnit(o) { return !!(o.def && (o.def.heal || (o.def.skills || []).some((k) => k.type === 'heal'))); }
 
   useSkill(e, s) {
@@ -539,7 +556,7 @@ export class Battle {
     this.events.push(ev);
     if (s.type === 'pierce') {
       // 貫通斬撃（竜人オルド）：剣先から敵の砦へ向かって進み、途中の敵すべてに1回ずつ、砦にも1回当たる（止まらない）
-      this.pierces.push({ id: this.nextId++, src: e, side: e.side, dir: e.dir, x: e.x + e.dir * 30, prevX: e.x, speed: s.speed || 900, dmg: Math.round(e.def.atk * s.mult), hit: new Set(), done: false, lane: e.lane });
+      this.pierces.push({ id: this.nextId++, src: e, side: e.side, dir: e.dir, x: e.x + e.dir * 30, prevX: e.x, speed: s.speed || 900, dmg: Math.round(e.def.atk * s.mult), hit: new Set(), done: false, lane: e.lane, tornado: !!s.tornado });
       return;
     }
     if (s.type === 'wave') {

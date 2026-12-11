@@ -1446,3 +1446,26 @@ test('追加モンスター：棍棒鬼は第4章コンプリートで仲間に�
   run(b, 40, (bb) => { const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length; for (const ev of evs) if (ev.type === 'skill' && ev.name === 'なぎ払い' && !used) used = bb.t; });
   assert.ok(used != null, 'なぎ払いを使う');
 });
+
+test('追加モンスター：まぐれ悪魔は第5章コンプリートで仲間に・失敗してすっ転ぶか幹部の大技をランダムに使う・Lvで成功しやすく体力も大きく伸びる（2026-12-11）', async () => {
+  const pr = await import('../js/data/progress.js'); const st = await import('../js/data/stages.js');
+  const p = pr.newProfile(); const last = st.CHAPTER5.stages.at(-1);
+  for (const id of st.STAGE_ORDER.slice(0, st.STAGE_ORDER.indexOf(last))) pr.applyResult(p, id, 'win', 10);
+  assert.ok(!p.units.whim.unlocked);
+  assert.ok(pr.applyResult(p, last, 'win', 10).unlockedAll.includes('whim'));
+  assert.ok(pr.resolveUnit('whim', { ...p, units: { ...p.units, whim: { ...p.units.whim, level: 10 } } }).hp >= pr.resolveUnit('whim', p).hp * 8, 'Lv10で体力が大きく伸びる');
+  const runWith = (lv) => {
+    const q = { ...p, units: { ...p.units, whim: { ...p.units.whim, level: lv } } };
+    const b = makeBattle({ stage: stage({ spawns: [{ who: 'swordsman', start: 0, every: 3, max: 30 }] }), deck: ['whim', 'tank'], profile: q, seed: 7 });
+    b.mana = 99999; b.queue({ type: 'summon', key: 'tank' }); b.step(); b.mana = 99999; b.queue({ type: 'summon', key: 'whim' });
+    const c = { trip: 0, spell: 0, ids: new Set() }; let n = 0;
+    run(b, 120, (bb) => { bb.mana = 99999; const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length;
+      for (const ev of evs) { if (ev.type === 'fizzle' && ev.trip) c.trip++; if (ev.type === 'skillStart' && ev.whim) { c.spell++; c.ids.add(ev.skill); } }
+      if (!bb.entities.some((e) => e.key === 'whim' && e.state !== 'dead') && bb.canSummon('whim').ok) bb.queue({ type: 'summon', key: 'whim' }); });
+    return c;
+  };
+  const lo = runWith(1); const hi = runWith(10);
+  assert.ok(lo.trip > lo.spell, 'Lv1はたいてい失敗：' + JSON.stringify({ ...lo, ids: [...lo.ids] }));
+  assert.ok(hi.spell / (hi.spell + hi.trip) > lo.spell / (lo.spell + lo.trip), 'Lvが上がると成功しやすい');
+  assert.ok(hi.ids.size >= 3, '技はいろいろ：' + [...hi.ids]);
+});
