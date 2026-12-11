@@ -56,7 +56,7 @@ export const EN = {
   // ===== 人物 =====
   'ヴェイル': 'Veil', '大魔王バーン': 'Demon Lord Burn', '竜人オルド': 'Ord the Dragonkin', 'オルド': 'Ord',
   'ティウ': 'Tiu', 'モッ': 'Mo', 'ワーン': 'Wan', 'コイ': 'Koi', 'たけ': 'Take', 'サイ': 'Sai',
-  '勇者たけ': 'Hero Take', '勇者サイ': 'Hero Sai', 'マスター・ヤナイ': 'Master Yanai', '側近': 'Aide',
+  '勇者たけ': 'Hero Take', '賢者サイ': 'Sage Sai', '賢者': 'Sage', 'マスター・ヤナイ': 'Master Yanai', '側近': 'Aide',
   '門番': 'Gatekeeper', '商人': 'Merchant', '王国兵': 'Royal Soldier', '港の警備兵': 'Harbor Guard', '人間軍兵士': 'Human Soldier',
   '人間軍技師': 'Human Engineer', '守備兵': 'Garrison Soldier', '王国軍': 'Royal Army', '人間軍魔法使い': 'Human Wizard', '人間軍指揮官': 'Human Commander',
   '大魔王様。': 'My Lord.', '一気に攻めこみましょう。': 'Let us strike all at once.', '大魔王様': 'My Lord',
@@ -148,7 +148,7 @@ export const EN = {
   '門を閉めろ！ 盾兵は前へ、僧侶さんはそのうしろで手当てを！': 'Close the gate! Shields to the front, priests behind them to tend the wounded!',
   '盾は分厚く打っておいた。そう簡単には抜かれないぞ。': "I forged those shields thick. They won't break through easily.",
   'みんな、広場まで下がって！ 勇者さまたちが来てくれるまで、ふんばるよ！': 'Everyone, fall back to the square! Hold on until the heroes arrive!',
-  '勇者たけとサイが帰ってきたら、魔物なんてあっという間さ！ ……たぶん。': "Once heroes Take and Sai are back, those monsters won't last a minute! ...Probably.",
+  '勇者たけと賢者サイが帰ってきたら、魔物なんてあっという間さ！ ……たぶん。': "Once Hero Take and Sage Sai are back, those monsters won't last a minute! ...Probably.",
   '魔物の軍勢だ！ 門を閉めろ！ 盾兵は前へ！': 'A monster army! Close the gate! Shields to the front!',
 
   // ===== 画面（index.html） =====

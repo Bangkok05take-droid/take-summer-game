@@ -159,7 +159,7 @@ test('ノックバック：決まった回数ごとに後ろ（人間は左）�
 });
 
 // ---------- 勇者 ----------
-test('1-5：拠点HP70%で勇者たけ、40%で勇者サイが1回だけ登場する', () => {
+test('1-5：拠点HP70%で勇者たけ、40%で賢者サイが1回だけ登場する', () => {
   const b = makeBattle({ stageId: '1-5', stage: { ...STAGES['1-5'], spawns: STAGES['1-5'].spawns.filter((r) => r.trigger) } });
   const count = (k) => b.entities.filter((e) => e.key === k).length;
   b.damageBase(b.base, b.base.maxHp * 0.29); run(b, 3);
@@ -184,7 +184,7 @@ test('勇者たけ：2連撃・飛ぶ斬撃', () => {
   assert.ok(ms.every((m) => m.kbDone >= 0 && m.hp < m.maxHp), '前方の魔物全員にダメージ');
 });
 
-test('勇者サイ：回復と行動妨害', () => {
+test('賢者サイ：回復と行動妨害', () => {
   const b = makeBattle({ stage: noEnemies() });
   const s = b.spawnHuman('sai'); s.x = 1000;
   const ally = b.spawnHuman('swordsman'); ally.x = 1050; ally.hp = 50;
