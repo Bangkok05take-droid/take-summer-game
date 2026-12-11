@@ -191,7 +191,7 @@ export const EN = {
 
   // ===== screens.js =====
   '（未解放）': '(locked)', 'オルド加入ずみ': 'Ord recruited', '再戦できる': 'Replayable', 'クリア済み': 'Cleared', 'つぎの挑戦': 'Next', '未解放': 'Locked',
-  '獲得した魔界石': 'Demon Stones earned', '評価アップ！': 'Rank up!', '最高': 'Best', '最高評価！': 'Top rank!',
+  '獲得した魔界石': 'Demon Stones earned', '評価アップ！': 'Rank up!', '最高': 'Best', '最高評価！': 'Top rank!', 'ベストタイム': 'Best time', 'ベストタイム更新！': 'New best time!',
   '大魔王の魔力が戻った': "The Demon Lord's mana returns", '最大魔力 +60・魔力回復 +1.5/秒': 'Max mana +60 · Mana regen +1.5/s',
   '支配力が戻った': 'Dominion returns', '進化の解放': 'Evolution unlocked', '上位モンスター進化が解放される！': 'Higher evolutions unlocked!',
   '最上位モンスター進化が解放される！': 'Ultimate evolutions unlocked!', '幹部を呼び戻せるようになった！': 'Officers can now be summoned again!',
@@ -333,6 +333,7 @@ export const EN_PATTERNS = [
   [/^テスト中：敵の強さ (\d+)%$/, (m) => `TEST: enemy power ${m[1]}%`],
   [/^(\d+-\d+|ex-\d+) (.+?)(（ボス）)?・(.+)$/, (m, t) => `${m[1]} ${t(m[2])}${m[3] ? ' (Boss)' : ''} · ${t(m[4])}`],
   [/^最速 (.+)$/, (m) => `Best ${m[1]}`],
+  [/^ベスト (.+)$/, (m) => `Best ${m[1]}`],
   [/^星(\d)$/, (m) => `${m[1]} stars`],
   [/^つぎの★(\d)：(.+) 以内にクリア$/, (m) => `Next ★${m[1]}: clear within ${m[2]}`],
   [/^第(.+)章 コンプリート！$/, (m) => `Chapter ${m[1]} complete!`],

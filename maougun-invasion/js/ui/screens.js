@@ -115,7 +115,7 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
       + `<span class="id" style="top:${d.id[0] * 100}%;font-size:calc(var(--k) * ${d.id[1] * S})">${label}${st.boss ? '<b class="bossTag">BOSS</b>' : ''}</span>`
       + `<span class="nm" style="top:${d.nm[0] * 100}%;font-size:calc(var(--k) * ${nmSize})">${st.name}</span>`
       + badge + (c.id === 'ex-1' ? `<span class="exSt">${status}</span>` : '')
-      + (starTarget(c.id) && c.cleared ? `<span class="cardStars" style="font-size:calc(var(--k) * ${38 * S})">${starsHtml((c.rec && c.rec.stars) || 0)}</span>` : ''); // 星評価（2026-12-09）
+      + (starTarget(c.id) && c.cleared ? `<span class="cardStars" style="font-size:calc(var(--k) * ${38 * S})">${starsHtml((c.rec && c.rec.stars) || 0)}${(c.rec && c.rec.stars >= 3 && c.rec.bestTime != null) ? `<span class="cardBest">ベスト ${fmtTime(c.rec.bestTime)}</span>` : ''}</span>` : ''); // ★3なら、その下にベストタイム（2026-12-11） // 星評価（2026-12-09）
     b.disabled = !c.open;
     b.setAttribute('aria-label', `${c.id} ${st.name}${st.boss ? '（ボス）' : ''}・${status}`);
     if (c.cleared && c.rec.bestTime) b.title = `最速 ${fmtTime(c.rec.bestTime)}`; // 最速タイムは長押し・マウスを重ねると見える
@@ -230,7 +230,10 @@ export function renderRewards(stageId, res, win, p) {
     const best = (p.stages[stageId] && p.stages[stageId].stars) || res.stars;
     const nextT = res.stars >= 3 ? null : res.stars === 2 ? tg[1] : tg[0];
     box.innerHTML = starsHtml(res.stars, 'starsBig') + `<p>${res.stars > (res.starsBefore || 0) && res.starsBefore ? '<b class="new">評価アップ！</b> ' : ''}${best > res.stars ? `最高 ${starsHtml(best)}　` : ''}`
-      + (nextT ? `つぎの★${res.stars + 1}：${mmss(nextT)} 以内にクリア` : '最高評価！') + `</p>`;
+      + (nextT ? `つぎの★${res.stars + 1}：${mmss(nextT)} 以内にクリア` : res.bestTime != null ? '' : '最高評価！') + `</p>`;
+    // タイムアタック（2026-12-11）：★3をとったステージは、ベストタイムを出す。更新したら「ベストタイム更新！」
+    if (res.bestTime != null) box.innerHTML += `${res.bestNew ? '<p class="ta"><b class="new best">ベストタイム更新！</b></p>' : ''}<p class="ta"><span>ベストタイム</span> <b class="bt">${mmss(res.bestTime)}</b>`
+      + (res.bestNew && res.bestPrev != null ? ` <small>（${mmss(res.bestPrev)} → ${mmss(res.bestTime)}）</small>` : '') + `</p>`;
     box.hidden = false;
   } else box.hidden = true;
   const g = [];
