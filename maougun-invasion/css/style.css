@@ -681,6 +681,12 @@ body.portrait #rotate { display: flex; }
 .resStars p { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 14); color: #e9dcff; font-weight: 800; }
 .resStars p .stars { font-size: 1.1em; }
 .resStars .new { color: #ffd84d; }
+.resStars .ta { font-size: calc(var(--u) * 15); } /* タイムアタック（2026-12-11） */
+.resStars .ta .bt { color: #ffffff; font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.resStars .ta small { color: #c9b6ee; font-size: .85em; }
+.resStars .new.best { display: inline-block; padding: 0 .5em; border-radius: 999px; background: linear-gradient(90deg, #ff8a3d, #ffd84d); color: #3a1600; animation: bestPop .6s ease-out; }
+@keyframes bestPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+#scSelect .node .cardBest { display: block; width: max-content; margin: .15em auto 0; padding: .05em .55em; font-size: .5em; font-weight: 800; color: #fff3d0; background: rgba(20, 8, 40, .8); border-radius: 999px; font-variant-numeric: tabular-nums; }
 .resGains .gain-complete { border-color: #ffd84d; background: linear-gradient(90deg, rgba(255, 200, 70, .3), rgba(120, 40, 200, .25)); }
 .worldLabel.comp { border-color: #ffd84d; color: #fff3d0; background: linear-gradient(180deg, rgba(120, 40, 200, .9), rgba(60, 10, 110, .9)); box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 210, 80, .7); }
 .worldLabel.comp i { font-style: normal; color: #ffd84d; }

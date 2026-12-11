@@ -1482,3 +1482,16 @@ test('追加モンスター：岩投げ獅子は第6章コンプリートで仲�
   run(b, 30, (bb) => { const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length; for (const ev of evs) if (ev.type === 'shot' && ev.kind === 'rock' && !ev.miss) rocks++; });
   assert.ok(rocks >= 3, '岩を何度も投げる：' + rocks);
 });
+
+test('タイムアタック：★3をとった後はベストタイムを出し、速くクリアしたら「更新」（2026-12-11）', async () => {
+  const pr = await import('../js/data/progress.js');
+  const p = pr.newProfile(); const tg = pr.starTarget('1-1');
+  const r1 = pr.applyResult(p, '1-1', 'win', tg[0] + 30); // ★1
+  assert.equal(r1.bestTime, undefined, '★3前はベストタイムを出さない');
+  const r2 = pr.applyResult(p, '1-1', 'win', tg[1] - 5); // ★3（初）
+  assert.equal(r2.stars, 3); assert.equal(r2.bestTime, tg[1] - 5); assert.ok(!r2.bestNew, '★3を初めてとったときは「更新」は出さない');
+  const r3 = pr.applyResult(p, '1-1', 'win', tg[1] - 2); // 遅い
+  assert.equal(r3.bestTime, tg[1] - 5); assert.ok(!r3.bestNew);
+  const r4 = pr.applyResult(p, '1-1', 'win', tg[1] - 9); // 速い
+  assert.ok(r4.bestNew); assert.equal(r4.bestTime, tg[1] - 9); assert.equal(r4.bestPrev, tg[1] - 5);
+});

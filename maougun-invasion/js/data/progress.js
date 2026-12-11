@@ -184,9 +184,12 @@ export function applyResult(p, stageId, result, time) {
     out.stones = out.firstClear ? stage.reward.stones : Math.round(stage.reward.stones * (conquestDone(p) ? 0.6 : 0.5)); // 2回目以降は初回の半分（2026-12-08・40%→50%）。世界征服のあとは60%（2026-11-26）
     rec.cleared = true;
     rec.clears++;
+    const bestBefore = rec.bestTime;
     rec.bestTime = rec.bestTime == null ? time : Math.min(rec.bestTime, time);
     // 星評価（2026-12-09）：今回の星と、最高の星（下がらない）
-    if (STAR_TIMES[stageId]) { out.stars = starsFor(stageId, time); out.starsBefore = rec.stars || 0; rec.stars = Math.max(rec.stars || 0, out.stars); }
+    if (STAR_TIMES[stageId]) { out.stars = starsFor(stageId, time); out.starsBefore = rec.stars || 0; rec.stars = Math.max(rec.stars || 0, out.stars);
+      // タイムアタック（2026-12-11）：★3をとった後は、ベストタイムを競う。★3ずみで前のベストより速ければ「更新」
+      if (rec.stars >= 3) { out.bestTime = rec.bestTime; out.bestNew = out.starsBefore >= 3 && bestBefore != null && time < bestBefore; out.bestPrev = out.starsBefore >= 3 ? bestBefore : null; } }
     if (!p.loot.includes(stageId)) p.loot.push(stageId);
     // 解放（1つ、または配列で複数）。out.unlocked は最初の1体（互換）、out.unlockedAll は全部
     for (const u of [].concat(stage.reward.unlock || [])) {
