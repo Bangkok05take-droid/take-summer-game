@@ -173,7 +173,7 @@ const SWORD = new Set([
 // 小型の魔物で、殴る・体当たりする者（グミ系・こうもり系）
 const LIGHT = new Set(['mass', 'mass_2', 'mass_3a', 'mass_3b', 'fast', 'fast_2', 'fast_3a', 'fast_3b', 'flamecat', 'flamecat_2']);
 // 重い攻撃（岩男系・木槌小鬼系・ワニ将軍）。キーは基本形（進化しても同じ）（第2弾・2026-12-03）
-const HEAVY = new Set(['tank', 'mallet', 'charger']);
+const HEAVY = new Set(['tank', 'mallet', 'charger', 'ogre']);
 let spellWasReady = false;
 const BOSS_KEYS = new Set(['charger', 'ord', 'reaper', 'mist', 'elemental', 'shaman', 'jadeoni', 'goldoni']);
 

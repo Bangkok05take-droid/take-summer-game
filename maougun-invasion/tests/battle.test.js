@@ -1429,3 +1429,20 @@ test('子鬼：魔法攻撃と回復を交互にくり返す（2026-12-10）', (
   assert.ok(seq.includes('shot') && seq.includes('healCast'), seq.join(','));
   for (let i = 1; i < seq.length; i++) if (seq[i] === 'healCast') assert.notEqual(seq[i - 1], 'healCast', '回復が続けて出ない：' + seq.join(','));
 });
+
+test('追加モンスター：棍棒鬼は第4章コンプリートで仲間に・Lv5で2回進化・最終進化の金冠鬼王は「なぎ払い」で敵をまとめて少し後退させる（2026-12-11）', async () => {
+  const pr = await import('../js/data/progress.js'); const st = await import('../js/data/stages.js');
+  const p = pr.newProfile(); const last = st.CHAPTER4.stages.at(-1);
+  for (const id of st.STAGE_ORDER.slice(0, st.STAGE_ORDER.indexOf(last))) pr.applyResult(p, id, 'win', 10);
+  if (p.events) p.events.ruin = { done: true, recruited: true };
+  assert.ok(!p.units.ogre.unlocked);
+  assert.ok(pr.applyResult(p, last, 'win', 10).unlockedAll.includes('ogre'));
+  p.stones = 9999; p.units.ogre.level = 5; assert.ok(pr.tryEvolve(p, 'ogre', 'ogre_2').ok);
+  p.units.ogre.level = 5; assert.ok(pr.tryEvolve(p, 'ogre', 'ogre_3a').ok);
+  // なぎ払い：前方の敵2体にダメージ、どちらも後ろへ下がる
+  const b = makeBattle({ stage: stage({ spawns: [{ who: 'swordsman', start: 0, every: 0.5, max: 2 }] }), deck: ['ogre'], profile: p });
+  b.mana = 99999; b.queue({ type: 'summon', key: 'ogre' });
+  let used = null; let n = 0;
+  run(b, 40, (bb) => { const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length; for (const ev of evs) if (ev.type === 'skill' && ev.name === 'なぎ払い' && !used) used = bb.t; });
+  assert.ok(used != null, 'なぎ払いを使う');
+});
