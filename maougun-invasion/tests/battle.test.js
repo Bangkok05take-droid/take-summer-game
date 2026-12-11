@@ -1469,3 +1469,16 @@ test('追加モンスター：まぐれ悪魔は第5章コンプリートで仲�
   assert.ok(hi.spell / (hi.spell + hi.trip) > lo.spell / (lo.spell + lo.trip), 'Lvが上がると成功しやすい');
   assert.ok(hi.ids.size >= 3, '技はいろいろ：' + [...hi.ids]);
 });
+
+test('追加モンスター：岩投げ獅子は第6章コンプリートで仲間に・進化しない・岩を投げて当てる（2026-12-11）', async () => {
+  const pr = await import('../js/data/progress.js'); const st = await import('../js/data/stages.js');
+  const p = pr.newProfile(); const last = st.CHAPTER6.stages.at(-1);
+  for (const id of st.STAGE_ORDER.slice(0, st.STAGE_ORDER.indexOf(last))) pr.applyResult(p, id, 'win', 10);
+  assert.ok(!p.units.lion.unlocked);
+  assert.ok(pr.applyResult(p, last, 'win', 10).unlockedAll.includes('lion'));
+  const b = makeBattle({ stage: stage({ spawns: [{ who: 'swordsman', start: 0, every: 2, max: 6 }] }), deck: ['lion'], profile: p });
+  b.mana = 99999; b.queue({ type: 'summon', key: 'lion' });
+  let rocks = 0; let n = 0;
+  run(b, 30, (bb) => { const evs = bb.events.slice(bb.events.length < n ? 0 : n); n = bb.events.length; for (const ev of evs) if (ev.type === 'shot' && ev.kind === 'rock' && !ev.miss) rocks++; });
+  assert.ok(rocks >= 3, '岩を何度も投げる：' + rocks);
+});

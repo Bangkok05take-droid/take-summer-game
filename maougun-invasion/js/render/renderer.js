@@ -11,6 +11,7 @@ for (const m of [SKIN.mageFire, SKIN.witchFx]) if (m) preload([m.charge.src, m.s
 // 溜め → 飛ぶ弾 → 着弾 の魔法（魔法使いの火球・魔女の闇の魔弾）。ユニットの key から設定を引く
 const magicFx = (key) => [SKIN.mageFire, SKIN.witchFx].find((m) => m && m.keys.includes(key));
 if (SKIN.goblinArrow) preload([SKIN.goblinArrow.src]);
+if (SKIN.lionRock) preload([...SKIN.lionRock.rocks.map((r) => r.src), SKIN.lionRock.trail.src, SKIN.lionRock.impact.src]);
 if (SKIN.whimFx) preload(Object.values(SKIN.whimFx).map((d) => d.src));
 if (SKIN.ordThunder) preload(Object.values(SKIN.ordThunder).map((d) => d.src));
 if (SKIN.chargeFx) preload([SKIN.chargeFx.wind.src, SKIN.chargeFx.dust.src, SKIN.chargeFx.impact.src]);
@@ -121,6 +122,17 @@ export class Renderer {
             const fl = ev.delay || 0.45;
             this.add({ kind: 'mThrow', sx, sy, ex, ey, lift: ev.over ? 70 : null, life: fl }); // 空振りは前線の頭上を越える高い弧
             if (getImage(mt.impact.src)) this.add({ kind: 'ufx', d: { ...mt.impact, anim: 'ground' }, x: ex, y: ey + 14, flip: 1, delay: fl, life: fl + mt.impact.life });
+            break;
+          }
+          // 岩投げ獅子の岩：頭の高さから山なりに回りながら飛び、後ろに砂の筋。届いたら岩くずが弾ける
+          const lr = SKIN.lionRock;
+          if (e && lr && lr.keys.includes(e.key) && getImage(lr.rocks[0].src)) {
+            const sx = e.x + e.dir * 14; const sy = laneY(e.lane) - this.headDrop(e) * 0.8;
+            const ex = ev.to; const ey = ev.miss ? laneY(e.lane) - 6 : ev.toLane != null ? laneY(ev.toLane) - 24 : GROUND_Y - 50;
+            const fl = ev.delay || 0.36;
+            e._rock = ((e._rock || 0) + 1) % lr.rocks.length;
+            this.add({ kind: 'lRock', r: lr.rocks[e._rock], sx, sy, ex, ey, lift: ev.over ? 80 : lr.lift, life: fl });
+            if (getImage(lr.impact.src)) this.add({ kind: 'ufx', d: lr.impact, x: ex, y: ey + 6, flip: 1, delay: fl, life: fl + lr.impact.life });
             break;
           }
           // 弓ゴブリンの矢：弓の位置から放物線で飛び、届いたら黄緑の火花
@@ -601,6 +613,22 @@ export class Renderer {
           const d = SKIN.chargeFx.impact; const img = getImage(d.src); if (!img) break;
           const k = d.w / img.naturalWidth;
           ctx.save(); ctx.globalAlpha = p < 0.5 ? 1 : (1 - p) * 2; ctx.translate(f.x, f.y); ctx.scale(-f.dir * k * (0.7 + 0.6 * p), k); ctx.drawImage(img, -d.ax, -d.ay); ctx.restore(); break;
+        }
+        case 'lRock': { // 岩：放物線＋回転。進む向きの後ろに砂の筋（進行方向に傾ける）
+          const img = getImage(f.r.src); if (!img) break;
+          const pos = (u) => [f.sx + (f.ex - f.sx) * u, f.sy + (f.ey - f.sy) * u - 4 * f.lift * u * (1 - u)];
+          const [x, y] = pos(p); const [x2, y2] = pos(Math.min(1, p + 0.02));
+          const s = Math.sign(f.ex - f.sx) || -1;
+          const tr = SKIN.lionRock.trail; const ti = getImage(tr.src);
+          if (ti) { // 絵は左へ進む向き（左端が岩側）。右へ飛ぶときは左右反転
+            const kt = tr.w / ti.naturalWidth; const ang = Math.atan2(y2 - y, (x2 - x) || s * 0.001);
+            ctx.save(); ctx.globalAlpha = 0.85; ctx.translate(x, y); ctx.rotate(s < 0 ? ang - Math.PI : ang); if (s > 0) ctx.scale(-1, 1);
+            ctx.scale(kt, kt); ctx.drawImage(ti, -tr.ax, -tr.ay); ctx.restore();
+          }
+          const k = f.r.w / img.naturalWidth;
+          ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, y); ctx.rotate(-s * p * Math.PI * 2.2); ctx.scale(k, k);
+          ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2); ctx.restore();
+          break;
         }
         case 'mThrow': { // ゆるい弧＋約1回転。同じ絵を薄く短く重ねて残像
           const d = SKIN.malletThrow.shot; const img = getImage(d.src); if (!img) break;

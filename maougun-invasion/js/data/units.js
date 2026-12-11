@@ -99,6 +99,14 @@ export const UNITS = {
     interval: 2.4, windup: 0.6, kb: 2, attack: 'single', projectile: 'magic', size: 0.9,
     flight: [0.2, 0.32], slowHit: { duration: 2, factor: 0.7 },
   },
+  // 2026-12-11：岩投げ獅子（追加モンスター・第6章コンプリートの報酬）。投てき・進化しない。
+  //   体力も攻撃も高く、投げる間隔も短い扱いやすい主力。そのぶん召喚魔力が重く、再召喚も長い
+  lion: {
+    role: '投てき（岩を投げる）', attackType: 'long', target: 'front', line: 'back', tier: 1, evolvesTo: null, noEvolve: true, growth: GROWTH,
+    cost: 520, cooldown: 25, hp: 1100, atk: 80, range: 180, speed: 32,
+    interval: 1.6, windup: 0.35, kb: 2, attack: 'single', projectile: 'rock', size: 1.05,
+    flight: [0.3, 0.42], // 投げた岩が届いた瞬間にダメージ（演出の飛ぶ時間）
+  },
   // 2026-12-11：まぐれ悪魔（追加モンスター・第5章コンプリートの報酬）。特殊・遠距離。進化しない。
   //   行動のたびに運だめし（whim）：ふだんは失敗してすっ転ぶ（failStun 秒動けない）。成功すると幹部の技からランダムに1つ：
   //   紅蓮砲（前方の敵全体＋火傷）・氷晶槍（前方の敵全体＋足止め）・大竜巻（前方の敵すべてと敵の拠点を貫く竜巻）・回復（味方全体）
@@ -244,7 +252,7 @@ export const LORD = {
 /* 第2形態（2026-11-25 企画回答 Ver.1）：基本形の役割のまま純粋に強くなる。能力は基本形から自動で作る（EVOLVE_FORM2）。
  * ready: false＝デザイン待ち（森のお化け・木槌小鬼）。第3形態は保留 */
 // 2026-11-25 確定：HP・攻撃は基本形の2.5倍（Lv1でも基本形Lv10の2.08倍より強い）。召喚の魔力は役割ごとに上げる
-export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4, hornimp: 1.3, ogre: 1.4, whim: 1 } };
+export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4, hornimp: 1.3, ogre: 1.4, whim: 1, lion: 1 } };
 const form2 = (key, ready) => { const b = UNITS[key]; return { ...b, tier: 2, evolvesTo: null, ready, baseKey: key, hp: Math.round(b.hp * EVOLVE_FORM2.stat), atk: Math.round(b.atk * EVOLVE_FORM2.stat), cost: Math.round(b.cost * EVOLVE_FORM2.cost[key] / 10) * 10 }; };
 export const EVOLUTIONS = {
   mass_2: form2('mass', true), vanguard_2: form2('vanguard', true), tank_2: form2('tank', true), ranged_2: form2('ranged', true),
@@ -300,4 +308,4 @@ Object.assign(EVOLUTIONS, {
 
 export const ALL_DEMONS = { ...UNITS, ...BOSSES, ...EVOLUTIONS };
 // 2026-11-25：通常モンスターは8体。プチデビル（special）は外した（データは残す）
-export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch', 'hornimp', 'ogre', 'whim']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
+export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch', 'hornimp', 'ogre', 'whim', 'lion']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
