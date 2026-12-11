@@ -99,6 +99,13 @@ export const UNITS = {
     interval: 2.4, windup: 0.6, kb: 2, attack: 'single', projectile: 'magic', size: 0.9,
     flight: [0.2, 0.32], slowHit: { duration: 2, factor: 0.7 },
   },
+  // 2026-12-11：棍棒鬼（追加モンスター・第4章コンプリートの報酬）。トゲの棍棒で殴る壁役。岩男より安く・打撃は強く・体力は少し低い。
+  //   3段階に進化（evolveMax: 3）。どちらの進化も Lv5。最終進化（金冠鬼王）は「なぎ払い」：前方の敵まとめて攻撃し、少し後退させる
+  ogre: {
+    role: 'タンク（棍棒で殴る壁役）', attackType: 'melee', target: 'front', tier: 1, evolvesTo: 'ogre_2', growth: GROWTH, evolveAt: 5, evolveMax: 3,
+    cost: 360, cooldown: 12, hp: 2300, atk: 42, range: 38, speed: 22,
+    interval: 2.4, windup: 0.6, kb: 2, attack: 'single', size: 1.25,
+  },
   // 2026-12-10：子鬼（追加モンスター・第7章コンプリートの報酬）。後ろから魔法攻撃と回復を交互にくり返す回復役（heal.alternate）。
   //   敵が射程にいるあいだは「魔法の弾 → 回復 → 魔法の弾 …」。敵がいないときは every 秒ごとに回復する。
   //   3段階に進化（evolveMax: 3）。どちらの進化も Lv5 で、魔力結晶・究極進化を待たずにできる（進化するとレベルは −4）
@@ -219,7 +226,7 @@ export const LORD = {
 /* 第2形態（2026-11-25 企画回答 Ver.1）：基本形の役割のまま純粋に強くなる。能力は基本形から自動で作る（EVOLVE_FORM2）。
  * ready: false＝デザイン待ち（森のお化け・木槌小鬼）。第3形態は保留 */
 // 2026-11-25 確定：HP・攻撃は基本形の2.5倍（Lv1でも基本形Lv10の2.08倍より強い）。召喚の魔力は役割ごとに上げる
-export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4, hornimp: 1.3 } };
+export const EVOLVE_FORM2 = { stat: 2.5, cost: { mass: 1.2, vanguard: 1.4, tank: 1.5, ranged: 1.3, fast: 1.2, area: 1.5, healer: 1.3, mallet: 1.4, skeleton: 1.4, horseknight: 1.4, flamecat: 1.3, witch: 1.4, hornimp: 1.3, ogre: 1.4 } };
 const form2 = (key, ready) => { const b = UNITS[key]; return { ...b, tier: 2, evolvesTo: null, ready, baseKey: key, hp: Math.round(b.hp * EVOLVE_FORM2.stat), atk: Math.round(b.atk * EVOLVE_FORM2.stat), cost: Math.round(b.cost * EVOLVE_FORM2.cost[key] / 10) * 10 }; };
 export const EVOLUTIONS = {
   mass_2: form2('mass', true), vanguard_2: form2('vanguard', true), tank_2: form2('tank', true), ranged_2: form2('ranged', true),
@@ -227,6 +234,7 @@ export const EVOLUTIONS = {
   skeleton_2: form2('skeleton', true), // スカルファイター（第2形態まで・2026-12-09）
   flamecat_2: form2('flamecat', true), // 紅蓮牙豹（第2形態まで・2026-12-10）
   witch_2: form2('witch', true), // 紅翼の夜魔（第2形態まで・2026-12-10）
+  ogre_2: { ...form2('ogre', true), evolvesTo: ['ogre_3a'] }, // 鉄鎖鬼（2026-12-11）
   hornimp_2: { ...form2('hornimp', true), evolvesTo: ['hornimp_3a'], heal: { every: 4, ratio: 0.15, radius: 190, alternate: true } }, // 祈祷鬼（2026-12-10）
   horseknight_2: form2('horseknight', true), // 白髭双剣王（第2形態まで・2026-12-10）。双剣なので攻撃の間が短い
 };
@@ -265,6 +273,8 @@ Object.assign(EVOLUTIONS, {
   healer_3b: form3('healer', 'b', 380, { skills: [{ id: 'barrier', name: '守護の盾', type: 'barrier', every: 12, first: 4, windup: 0.5, recover: 0.3, radius: 220, ratio: 0.2, duration: 10 }] }),
   // 子鬼の第3形態（分岐なし・2026-12-10）：長老鬼。回復が強く・広く・速くなる
   hornimp_3a: { ...form3('hornimp', 'a', 420, { interval: 2.0, heal: { every: 3.5, ratio: 0.2, radius: 210, alternate: true } }), variant: null },
+  // 棍棒鬼の第3形態（分岐なし・2026-12-11）：金冠鬼王。【なぎ払い】10秒ごとに前方の敵まとめて攻撃し、少し後退させる（wave＝吹き飛ばし0.6倍）
+  ogre_3a: { ...form3('ogre', 'a', 640, { skills: [{ id: 'wave', name: 'なぎ払い', type: 'wave', every: 10, first: 4, windup: 0.8, recover: 0.4, reach: 120, trigger: 70, mult: 1.5 }] }), variant: null },
   // 木槌小鬼：A 破城槌鬼（一撃が重い）／B 連槌鬼（木槌3本を別々の後衛へ・1本は破城槌鬼の約40%）
   mallet_3a: form3('mallet', 'a', 760),
   mallet_3b: form3('mallet', 'b', 720, { multi: 3, atk: Math.round(F2('mallet').atk * 1.6 * 0.4) }),
@@ -272,4 +282,4 @@ Object.assign(EVOLUTIONS, {
 
 export const ALL_DEMONS = { ...UNITS, ...BOSSES, ...EVOLUTIONS };
 // 2026-11-25：通常モンスターは8体。プチデビル（special）は外した（データは残す）
-export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch', 'hornimp']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
+export const UNIT_ORDER = ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet', 'skeleton', 'horseknight', 'flamecat', 'witch', 'hornimp', 'ogre']; // 2026-12-10：炎斑獣も追加 // 2026-12-09：ガイコツ剣士／2026-12-10：魔馬騎士を追加（章コンプリートの報酬で解放）
