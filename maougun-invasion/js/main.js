@@ -194,6 +194,22 @@ function toSelect(ch) {
   const r12 = app.profile.stages['1-2'];
   if (r12 && r12.cleared && !app.profile.story['tip:upgrade'] && !stutor.active) stutor.start(UPGRADE_GUIDE, () => { app.profile.story['tip:upgrade'] = true; save(); });
 }
+// 2026-12-11：ステージ選択で横にスワイプすると、となりの章へ（左へ→つぎの章／右へ→前の章）。鍵のかかった章は飛ばさない
+{
+  const sc = document.getElementById('scSelect'); let st = null; let swiped = 0;
+  sc.addEventListener('pointerdown', (e) => { st = (e.isPrimary && !stutor.active) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+  sc.addEventListener('pointerup', (e) => {
+    if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y; const dt = performance.now() - st.t; st = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 700) return;
+    const tabs = [...document.querySelectorAll('#chapTabs .chapTab')]; const i = tabs.findIndex((t) => t.classList.contains('on'));
+    const to = tabs[i + (dx < 0 ? 1 : -1)];
+    if (!to || to.disabled) { swiped = performance.now(); const m = document.getElementById('stageMap'); m.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx < 0 ? -12 : 12}px)` }, { transform: 'translateX(0)' }], { duration: 220 }); return; } // 端・鍵：少し揺れるだけ
+    to.click(); swiped = performance.now();
+    document.getElementById('stageMap').animate([{ transform: `translateX(${dx < 0 ? 60 : -60}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  });
+  sc.addEventListener('pointercancel', () => { st = null; });
+  sc.addEventListener('click', (e) => { if (performance.now() - swiped < 300) { e.preventDefault(); e.stopPropagation(); } }, true); // スワイプの指を離した所のカードは押さない
+}
 function pickStage(id) {
   if (!isStageOpen(app.profile, id)) return;
   const key = 'before:' + id;
