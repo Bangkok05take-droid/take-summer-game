@@ -189,7 +189,9 @@ export function applyResult(p, stageId, result, time) {
     // 星評価（2026-12-09）：今回の星と、最高の星（下がらない）
     if (STAR_TIMES[stageId]) { out.stars = starsFor(stageId, time); out.starsBefore = rec.stars || 0; rec.stars = Math.max(rec.stars || 0, out.stars);
       // タイムアタック（2026-12-11）：★3をとった後は、ベストタイムを競う。★3ずみで前のベストより速ければ「更新」
-      if (rec.stars >= 3) { out.bestTime = rec.bestTime; out.bestNew = out.starsBefore >= 3 && bestBefore != null && time < bestBefore; out.bestPrev = out.starsBefore >= 3 ? bestBefore : null; } }
+      // 2026-12-11 改：初回クリアのタイムを基準に、2回目以降に縮めたら「更新」（★の数は問わない）。ベストタイムの表示は★3か更新したとき
+      out.bestNew = bestBefore != null && time < bestBefore; out.bestPrev = out.bestNew ? bestBefore : null; out.bestCut = out.bestNew ? Math.round((bestBefore - time) * 100) / 100 : 0;
+      if (rec.stars >= 3 || out.bestNew) out.bestTime = rec.bestTime; }
     if (!p.loot.includes(stageId)) p.loot.push(stageId);
     // 解放（1つ、または配列で複数）。out.unlocked は最初の1体（互換）、out.unlockedAll は全部
     for (const u of [].concat(stage.reward.unlock || [])) {

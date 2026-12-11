@@ -222,6 +222,7 @@ export class TalkPlayer {
 // 星3つ（取った数だけ金色）
 export const starsHtml = (n, cls = '') => `<span class="stars ${cls}" aria-label="星${n}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const mmssCC = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`; // ベストタイム用（0.01秒まで）
 export function renderRewards(stageId, res, win, p) {
   $('resStones').innerHTML = `<span>獲得した魔界石</span><b>+${res.stones}</b>`;
   // 星評価（2026-12-09）：今回の星・最高の星・次の星の目標
@@ -232,8 +233,8 @@ export function renderRewards(stageId, res, win, p) {
     box.innerHTML = starsHtml(res.stars, 'starsBig') + `<p>${res.stars > (res.starsBefore || 0) && res.starsBefore ? '<b class="new">評価アップ！</b> ' : ''}${best > res.stars ? `最高 ${starsHtml(best)}　` : ''}`
       + (nextT ? `つぎの★${res.stars + 1}：${mmss(nextT)} 以内にクリア` : res.bestTime != null ? '' : '最高評価！') + `</p>`;
     // タイムアタック（2026-12-11）：★3をとったステージは、ベストタイムを出す。更新したら「ベストタイム更新！」
-    if (res.bestTime != null) box.innerHTML += `${res.bestNew ? '<p class="ta"><b class="new best">ベストタイム更新！</b></p>' : ''}<p class="ta"><span>ベストタイム</span> <b class="bt">${mmss(res.bestTime)}</b>`
-      + (res.bestNew && res.bestPrev != null ? ` <small>（${mmss(res.bestPrev)} → ${mmss(res.bestTime)}）</small>` : '') + `</p>`;
+    if (res.bestTime != null) box.innerHTML += `${res.bestNew ? '<p class="ta"><b class="new best">ベストタイム更新！</b></p>' : ''}<p class="ta"><span>ベストタイム</span> <b class="bt">${mmssCC(res.bestTime)}</b>`
+      + (res.bestNew && res.bestPrev != null ? ` <small>（${mmssCC(res.bestPrev)} → ${mmssCC(res.bestTime)}）</small>` : '') + `</p>`;
     box.hidden = false;
   } else box.hidden = true;
   const g = [];

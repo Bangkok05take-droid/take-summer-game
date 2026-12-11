@@ -446,7 +446,7 @@ function showResult() {
   }
   const win = b.result === 'win';
   const t = Math.floor(b.t);
-  const res = applyResult(app.profile, app.stageId, b.result, t);
+  const res = applyResult(app.profile, app.stageId, b.result, Math.round(b.t * 100) / 100); // タイムは 0.01 秒まで記録（ベストタイムの短縮幅を出すため・2026-12-11）
   save();
   app.lastResult = res;
   $('resTitle').textContent = win ? '侵略成功！' : '祠が破られた…';
@@ -473,7 +473,25 @@ function showResult() {
   const mk = (label, cls, fn, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = label; if (id) x.id = id; x.addEventListener('click', fn); btns.appendChild(x); };
   if (win) mk('報告を聞く', 'big', afterWin, 'btnReport');
   else { mk('もう一度', 'big', () => startStage(app.stageId), 'btnRetry'); mk('編成を見直す', 'big sub', () => toForm(app.stageId), 'btnReform'); mk('ステージ選択へ', 'big sub', toSelect, 'btnBackSelect'); }
-  setTimeout(() => { if (app.screen === 'battle' || app.screen === 'scResult') { show('scResult'); if (win) sound.playJingle('assets/bgm/jingle_win.mp3'); else sound.playBgm('assets/bgm/bgm_lose.mp3'); } }, 800); // 勝利のジングル・敗北の曲（2026-12-04）
+  const toResult = () => { if (app.screen === 'battle' || app.screen === 'scResult') { show('scResult'); if (win) sound.playJingle('assets/bgm/jingle_win.mp3'); else sound.playBgm('assets/bgm/bgm_lose.mp3'); } }; // 勝利のジングル・敗北の曲（2026-12-04）
+  setTimeout(() => { if (win && res.bestNew && app.screen === 'battle') playBestTime(res, toResult); else toResult(); }, 800); // 前のベストを縮めたら、先に「ベストタイム！」の演出
+}
+
+// ベストタイム更新の演出（2026-12-11）：ロゴが中央に飛び出す（0.15秒で少し大きく → 0.1秒で定位置）→ 着地で金の火花 → 下にクリアタイムと短縮幅 → 約1.5秒見せて結果へ。タップで早送り
+for (const f of ['logo_ja', 'logo_en', 'sparks']) new Image().src = `assets/approved/fx/besttime/${f}.png`; // 演出の絵は先に読んでおく
+const fmtClear = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+function playBestTime(res, done) {
+  const box = $('bestFx');
+  box.querySelector('.logo').src = `assets/approved/fx/besttime/logo_${getLang() === 'en' ? 'en' : 'ja'}.png`;
+  box.querySelector('.bt').textContent = fmtClear(res.bestTime);
+  box.querySelector('.cut').textContent = `前回より ${res.bestCut.toFixed(2)} 秒短縮`;
+  localizeDom(box);
+  box.hidden = false; box.classList.remove('out'); void box.offsetWidth; box.classList.add('go');
+  sound.play('levelup', { delay: 0.25 });
+  let ended = false; const t0 = performance.now();
+  const end = () => { if (ended) return; ended = true; box.classList.add('out'); done(); setTimeout(() => { box.hidden = true; box.classList.remove('go', 'out'); }, 200); }; // 結果画面を下に出してから、演出を薄くして消す
+  const timer = setTimeout(end, 2150); // 時間と短縮幅が出てから約1.5秒
+  box.onclick = () => { if (performance.now() - t0 > 400) { clearTimeout(timer); end(); } };
 }
 
 // 勝利のあと：側近の報告（初回のみ）→ 戦利品 → 解放 → ステージ選択

@@ -686,6 +686,22 @@ body.portrait #rotate { display: flex; }
 .resStars .ta small { color: #c9b6ee; font-size: .85em; }
 .resStars .new.best { display: inline-block; padding: 0 .5em; border-radius: 999px; background: linear-gradient(90deg, #ff8a3d, #ffd84d); color: #3a1600; animation: bestPop .6s ease-out; }
 @keyframes bestPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+/* ベストタイム更新の演出（2026-12-11） */
+#bestFx { position: absolute; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(40, 10, 80, .55), rgba(8, 2, 20, .8)); }
+#bestFx[hidden] { display: none; }
+#bestFx .lw { position: relative; width: calc(var(--u) * 672); }
+#bestFx .logo { position: relative; display: block; width: 100%; opacity: 0; }
+#bestFx .sp { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 560); transform: translate(-50%, -50%) scale(.3); opacity: 0; pointer-events: none; }
+#bestFx .bt { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 66); font-weight: 900; color: #fff; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-shadow: 0 calc(var(--u) * 3) 0 #5a1d9a, 0 0 calc(var(--u) * 14) rgba(255, 210, 80, .7); opacity: 0; }
+#bestFx .cut { font-size: calc(var(--u) * 24); font-weight: 800; color: #ffe08a; text-shadow: 0 calc(var(--u) * 2) 0 #2a0a46; opacity: 0; }
+#bestFx.go .logo { animation: bfPop .25s linear forwards; }
+#bestFx.go .sp { animation: bfSpark .75s ease-out .25s forwards; }
+#bestFx.go .bt { animation: bfUp .22s ease-out .32s forwards; }
+#bestFx.go .cut { animation: bfUp .22s ease-out .42s forwards; }
+#bestFx.out { opacity: 0; transition: opacity .2s; }
+@keyframes bfPop { 0% { transform: scale(.25); opacity: 0; } 60% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes bfSpark { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; } 70% { opacity: .9; } 100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; } }
+@keyframes bfUp { 0% { transform: translateY(calc(var(--u) * 12)); opacity: 0; } 100% { transform: none; opacity: 1; } }
 #scSelect .node .cardBest { display: block; width: max-content; margin: .15em auto 0; padding: .05em .55em; font-size: .5em; font-weight: 800; color: #fff3d0; background: rgba(20, 8, 40, .8); border-radius: 999px; font-variant-numeric: tabular-nums; }
 .resGains .gain-complete { border-color: #ffd84d; background: linear-gradient(90deg, rgba(255, 200, 70, .3), rgba(120, 40, 200, .25)); }
 .worldLabel.comp { border-color: #ffd84d; color: #fff3d0; background: linear-gradient(180deg, rgba(120, 40, 200, .9), rgba(60, 10, 110, .9)); box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 210, 80, .7); }

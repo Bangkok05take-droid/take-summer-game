@@ -1483,15 +1483,19 @@ test('追加モンスター：岩投げ獅子は第6章コンプリートで仲�
   assert.ok(rocks >= 3, '岩を何度も投げる：' + rocks);
 });
 
-test('タイムアタック：★3をとった後はベストタイムを出し、速くクリアしたら「更新」（2026-12-11）', async () => {
+test('ベストタイム：初回クリアは基準・2回目以降に縮めたら「更新」と短縮幅（0.01秒まで）。表示は★3か更新したとき（2026-12-11）', async () => {
   const pr = await import('../js/data/progress.js');
   const p = pr.newProfile(); const tg = pr.starTarget('1-1');
-  const r1 = pr.applyResult(p, '1-1', 'win', tg[0] + 30); // ★1
-  assert.equal(r1.bestTime, undefined, '★3前はベストタイムを出さない');
-  const r2 = pr.applyResult(p, '1-1', 'win', tg[1] - 5); // ★3（初）
-  assert.equal(r2.stars, 3); assert.equal(r2.bestTime, tg[1] - 5); assert.ok(!r2.bestNew, '★3を初めてとったときは「更新」は出さない');
-  const r3 = pr.applyResult(p, '1-1', 'win', tg[1] - 2); // 遅い
-  assert.equal(r3.bestTime, tg[1] - 5); assert.ok(!r3.bestNew);
-  const r4 = pr.applyResult(p, '1-1', 'win', tg[1] - 9); // 速い
-  assert.ok(r4.bestNew); assert.equal(r4.bestTime, tg[1] - 9); assert.equal(r4.bestPrev, tg[1] - 5);
+  const r1 = pr.applyResult(p, '1-1', 'win', tg[0] + 30.5); // 初回（★1）＝基準
+  assert.ok(!r1.bestNew); assert.equal(r1.bestTime, undefined);
+  const r2 = pr.applyResult(p, '1-1', 'win', tg[0] + 40); // 遅い
+  assert.ok(!r2.bestNew);
+  const r3 = pr.applyResult(p, '1-1', 'win', tg[0] + 29.26); // 1.24秒縮めた
+  assert.ok(r3.bestNew); assert.equal(r3.bestCut, 1.24); assert.equal(r3.bestPrev, tg[0] + 30.5); assert.equal(r3.bestTime, tg[0] + 29.26);
+  const r4 = pr.applyResult(p, '1-1', 'win', tg[1] + 5); // ★2で縮めた → 更新（★の数は問わない）
+  assert.ok(r4.bestNew); assert.equal(r4.stars, 2);
+  const r5 = pr.applyResult(p, '1-1', 'win', tg[1] - 5); // ★3＆更新
+  assert.equal(r5.stars, 3); assert.ok(r5.bestNew);
+  const r6 = pr.applyResult(p, '1-1', 'win', tg[1] - 1); // ★3だが遅い → ベストは表示・更新なし
+  assert.ok(!r6.bestNew); assert.equal(r6.bestTime, tg[1] - 5);
 });
