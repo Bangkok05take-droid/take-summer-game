@@ -121,9 +121,9 @@ export const SKIN = {
     // 2026-11-25：ワニ将軍（幹部1体目・画像 1000021128.png。1254×1254・左向き・透過）
     charger: { src: 'assets/approved/units/charger.png', frameW: 1254, frameH: 1254, frames: { walk: [0], windup: 0, attack: 0 }, footY: 1195, facing: 'left', scale: 0.082 },
     // 2026-11-25：木槌小鬼（ユーザー承認のデザイン・画像 11481.png）。元画像は背景の市松模様が焼き込まれていたため、端からつながる白・薄灰だけを透明にした（キャラクターは加工なし）。1312×1199・左向き
-    ogre: { src: 'assets/approved/units/ogre.png', frameW: 820, frameH: 1030, frames: { walk: [0], windup: 0, attack: 0 }, footY: 1018, facing: 'left', scale: 0.1 },
-    ogre_2: { src: 'assets/approved/units/ogre_2.png', frameW: 825, frameH: 1030, frames: { walk: [0], windup: 0, attack: 0 }, footY: 1014, facing: 'left', scale: 0.1 },
-    ogre_3a: { src: 'assets/approved/units/ogre_3a.png', frameW: 831, frameH: 1030, frames: { walk: [0], windup: 0, attack: 0 }, footY: 1017, facing: 'left', scale: 0.1 },
+    ogre: { src: 'assets/approved/units/ogre.png', frameW: 494, frameH: 712, frames: { walk: [0], windup: 0, attack: 0 }, footY: 708, facing: 'left', scale: 0.1 },
+    ogre_2: { src: 'assets/approved/units/ogre_2.png', frameW: 532, frameH: 697, frames: { walk: [0], windup: 0, attack: 0 }, footY: 693, facing: 'left', scale: 0.1 },
+    ogre_3a: { src: 'assets/approved/units/ogre_3a.png', frameW: 542, frameH: 724, frames: { walk: [0], windup: 0, attack: 0 }, footY: 721, facing: 'left', scale: 0.1 },
     hornimp: { src: 'assets/approved/units/hornimp.png', frameW: 446, frameH: 694, frames: { walk: [0], windup: 0, attack: 0 }, footY: 689, facing: 'left', scale: 0.1 },
     hornimp_2: { src: 'assets/approved/units/hornimp_2.png', frameW: 371, frameH: 689, frames: { walk: [0], windup: 0, attack: 0 }, footY: 685, facing: 'left', scale: 0.1 },
     hornimp_3a: { src: 'assets/approved/units/hornimp_3a.png', frameW: 505, frameH: 710, frames: { walk: [0], windup: 0, attack: 0 }, footY: 706, facing: 'left', scale: 0.1 },
