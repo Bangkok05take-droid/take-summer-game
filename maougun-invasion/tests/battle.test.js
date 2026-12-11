@@ -1401,7 +1401,7 @@ test('追加モンスター：魔眼の魔女は第2章コンプリートで仲�
   assert.ok(pr.migrate(old).units.witch.unlocked, 'コンプリート済みのセーブにも渡す');
 });
 
-test('追加モンスター：癒し角の子鬼は第7章コンプリートで仲間に・Lv5で2回進化（結晶・究極進化なし）・レベルは−4（2026-12-10）', async () => {
+test('追加モンスター：子鬼は第7章コンプリートで仲間に・Lv5で2回進化（結晶・究極進化なし）・レベルは−4（2026-12-10）', async () => {
   const pr = await import('../js/data/progress.js'); const U = await import('../js/data/units.js'); const st = await import('../js/data/stages.js');
   assert.ok(U.UNITS.hornimp.heal && U.EVOLUTIONS.hornimp_2.heal.ratio > U.UNITS.hornimp.heal.ratio && U.EVOLUTIONS.hornimp_3a.heal.ratio > U.EVOLUTIONS.hornimp_2.heal.ratio);
   const p = pr.newProfile(); const ids = st.STAGE_ORDER.slice(0, st.STAGE_ORDER.indexOf('7-2'));
@@ -1416,7 +1416,7 @@ test('追加モンスター：癒し角の子鬼は第7章コンプリートで�
   assert.equal(pr.branchSwitchTarget(p, 'hornimp'), null, '分岐なし');
 });
 
-test('癒し角の子鬼：魔法攻撃と回復を交互にくり返す（2026-12-10）', () => {
+test('子鬼：魔法攻撃と回復を交互にくり返す（2026-12-10）', () => {
   const b = makeBattle({ stage: stage({ spawns: [{ who: 'swordsman', start: 0, every: 4, max: 6 }] }), deck: ['hornimp', 'tank'] });
   b.mana = 9999; b.queue({ type: 'summon', key: 'tank' }); b.step();
   b.mana = 9999; b.queue({ type: 'summon', key: 'hornimp' });

@@ -386,7 +386,7 @@ export class Battle {
 
   resolveAttack(e) {
     const d = e.def;
-    // 魔法攻撃と回復を交互に（癒し角の子鬼・2026-12-10）：前の行動が攻撃で、傷ついた仲間が近くにいれば今回は回復
+    // 魔法攻撃と回復を交互に（子鬼・2026-12-10）：前の行動が攻撃で、傷ついた仲間が近くにいれば今回は回復
     if (d.heal && d.heal.alternate) {
       const h = d.heal;
       const hurt = e.altHeal ? this.entities.filter((o) => o.side === e.side && o.state !== 'dead' && o.hp < o.maxHp && Math.abs(o.x - e.x) <= h.radius) : [];

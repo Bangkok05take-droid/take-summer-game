@@ -42,7 +42,7 @@ export const EN = {
   '魔馬騎士': 'Nightmare Rider', '白髭双剣王': 'White-Beard Twin Blade King',
   '炎斑獣': 'Blaze Beast', '紅蓮牙豹': 'Crimson Fang Panther',
   '魔眼の魔女': 'Evil-Eye Witch', '紅翼の夜魔': 'Crimson-Wing Night Fiend',
-  '癒し角の子鬼': 'Healing-Horn Imp', '金角の祈祷鬼': 'Gold-Horn Chanter', '緑晶の長老鬼': 'Green-Crystal Elder',
+  '子鬼': 'Horn Imp', '祈祷鬼': 'Horn Chanter', '長老鬼': 'Horn Elder',
   'ワニ将軍': 'Croc General', '熔氷の岩魔': 'Magma-Frost Golem', '死神': 'Reaper',
   '彩冠の呪術師': 'Prism-Crown Shaman', '翠角の双刃鬼': 'Jade-Horn Twin Blade Oni', '金甲の双刀鬼': 'Gold-Shell Twin Sword Oni',
 

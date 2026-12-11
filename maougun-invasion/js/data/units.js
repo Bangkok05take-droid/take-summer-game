@@ -99,7 +99,7 @@ export const UNITS = {
     interval: 2.4, windup: 0.6, kb: 2, attack: 'single', projectile: 'magic', size: 0.9,
     flight: [0.2, 0.32], slowHit: { duration: 2, factor: 0.7 },
   },
-  // 2026-12-10：癒し角の子鬼（追加モンスター・第7章コンプリートの報酬）。後ろから魔法攻撃と回復を交互にくり返す回復役（heal.alternate）。
+  // 2026-12-10：子鬼（追加モンスター・第7章コンプリートの報酬）。後ろから魔法攻撃と回復を交互にくり返す回復役（heal.alternate）。
   //   敵が射程にいるあいだは「魔法の弾 → 回復 → 魔法の弾 …」。敵がいないときは every 秒ごとに回復する。
   //   3段階に進化（evolveMax: 3）。どちらの進化も Lv5 で、魔力結晶・究極進化を待たずにできる（進化するとレベルは −4）
   hornimp: {
@@ -227,7 +227,7 @@ export const EVOLUTIONS = {
   skeleton_2: form2('skeleton', true), // スカルファイター（第2形態まで・2026-12-09）
   flamecat_2: form2('flamecat', true), // 紅蓮牙豹（第2形態まで・2026-12-10）
   witch_2: form2('witch', true), // 紅翼の夜魔（第2形態まで・2026-12-10）
-  hornimp_2: { ...form2('hornimp', true), evolvesTo: ['hornimp_3a'], heal: { every: 4, ratio: 0.15, radius: 190, alternate: true } }, // 金角の祈祷鬼（2026-12-10）
+  hornimp_2: { ...form2('hornimp', true), evolvesTo: ['hornimp_3a'], heal: { every: 4, ratio: 0.15, radius: 190, alternate: true } }, // 祈祷鬼（2026-12-10）
   horseknight_2: form2('horseknight', true), // 白髭双剣王（第2形態まで・2026-12-10）。双剣なので攻撃の間が短い
 };
 EVOLUTIONS.horseknight_2.interval = 1.2; EVOLUTIONS.horseknight_2.atk = Math.round(UNITS.horseknight.atk * 2.3);
@@ -263,7 +263,7 @@ Object.assign(EVOLUTIONS, {
   // 森のお化け：A 生命樹（回復を強く・広く・速く）／B 守護樹（回復はそのまま＋仲間1体に最大HPの20%の盾・12秒ごと）
   healer_3a: form3('healer', 'a', 400, { heal: { every: 3.5, ratio: 0.24, radius: 220 } }),
   healer_3b: form3('healer', 'b', 380, { skills: [{ id: 'barrier', name: '守護の盾', type: 'barrier', every: 12, first: 4, windup: 0.5, recover: 0.3, radius: 220, ratio: 0.2, duration: 10 }] }),
-  // 癒し角の子鬼の第3形態（分岐なし・2026-12-10）：緑晶の長老鬼。回復が強く・広く・速くなる
+  // 子鬼の第3形態（分岐なし・2026-12-10）：長老鬼。回復が強く・広く・速くなる
   hornimp_3a: { ...form3('hornimp', 'a', 420, { interval: 2.0, heal: { every: 3.5, ratio: 0.2, radius: 210, alternate: true } }), variant: null },
   // 木槌小鬼：A 破城槌鬼（一撃が重い）／B 連槌鬼（木槌3本を別々の後衛へ・1本は破城槌鬼の約40%）
   mallet_3a: form3('mallet', 'a', 760),
