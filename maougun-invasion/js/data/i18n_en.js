@@ -298,6 +298,7 @@ export const EN = {
   '鍵のついた枠は、大魔王様の力が戻ると使えるようになります。編成は保存され、次のステージにも引き継がれます。': 'Locked slots open as your power returns. Your squad is saved for the next stage.',
   '準備ができたら「出撃！」です。': 'When ready, press "Deploy!".',
   '大魔王様、魔界石がたまってまいりました。「魔王軍を強化」で、軍を強くいたしましょう。': 'My Lord, Demon Stones have piled up. Let us strengthen the army in "Power Up".',
+  '魔物の絵や名前をタップすると、その魔物のとくちょうや進化のしかたを見られます。': 'Tap a monster\'s picture or name to see its traits and how it evolves.',
   '左は「魔物」の強化です。魔界石でレベルを上げると、その魔物のHPと攻撃が上がります。': 'On the left are "Monsters". Level them up with Demon Stones to raise their HP and attack.',
   'グミのレベルを上げてみましょう。数で押す魔物なので、強くするとよく効きます。': 'Try leveling up the Gummy. It fights in numbers, so upgrades pay off.',
   '右は「大魔王の力」です。支配力（編成の枠）はステージを制圧すると自動で戻り、魔力と魔王の力は魔界石で強化します。': 'On the right is "Demon Lord Power". Dominion (squad slots) returns as you conquer stages; mana and lord power are upgraded with Demon Stones.',

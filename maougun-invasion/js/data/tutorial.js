@@ -66,6 +66,7 @@ export const UPGRADE_GUIDE = [
   { wait: 'click', target: '#btnUpgrade', at: 'top', text: '大魔王様、魔界石がたまってまいりました。「魔王軍を強化」で、軍を強くいたしましょう。' },
   { wait: 'tap', focus: '#upUnits', at: 'bottom', text: '左は「魔物」の強化です。魔界石でレベルを上げると、その魔物のHPと攻撃が上がります。' },
   { wait: 'click', target: '#upUnits button[data-unit="mass"]', at: 'bottom', skipIf: () => { const b = document.querySelector('#upUnits button[data-unit="mass"]'); return !b || b.disabled; }, text: 'グミのレベルを上げてみましょう。数で押す魔物なので、強くするとよく効きます。' },
+  { wait: 'tap', focus: '#upUnits li.hasInfo', at: 'bottom', text: '魔物の絵や名前をタップすると、その魔物のとくちょうや進化のしかたを見られます。' },
   { wait: 'tap', focus: '#upGlobal', at: 'bottom', text: '右は「大魔王の力」です。支配力（編成の枠）はステージを制圧すると自動で戻り、魔力と魔王の力は魔界石で強化します。' },
   { wait: 'click', target: '#upGlobal button[data-up="manaMax"]', at: 'bottom', skipIf: () => { const b = document.querySelector('#upGlobal button[data-up="manaMax"]'); return !b || b.disabled; }, text: '「魔力の器」を強化すると、戦いを始めるときの最大魔力が増えます。押してみてください。' },
   { wait: 'tap', at: 'bottom', text: '戦闘中の「魔力炉」はその戦いの間だけ。ここでの強化は、ずっと続きます。魔界石はステージを制圧すると手に入ります。' },
