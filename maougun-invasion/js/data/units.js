@@ -264,7 +264,7 @@ export const EVOLUTIONS = {
   hornimp_2: { ...form2('hornimp', true), evolvesTo: ['hornimp_3a'], heal: { every: 4, ratio: 0.15, radius: 190, alternate: true } }, // 祈祷鬼（2026-12-10）
   horseknight_2: form2('horseknight', true), // 白髭双剣王（第2形態まで・2026-12-10）。双剣なので攻撃の間が短い
 };
-EVOLUTIONS.horseknight_2.interval = 1.2; EVOLUTIONS.horseknight_2.atk = Math.round(UNITS.horseknight.atk * 2.3);
+EVOLUTIONS.horseknight_2.interval = 1.2; EVOLUTIONS.horseknight_2.atk = 220; EVOLUTIONS.horseknight_2.hp = 2400; // 2026-12-12：最終形態にふさわしく強化（攻撃 138→220・体力 2050→2400。魔力340に見合う近接の最強格）
 // 第2形態の次は第3形態A／B（最終進化・分岐）
 for (const k of ['mass', 'vanguard', 'tank', 'ranged', 'fast', 'area', 'healer', 'mallet']) EVOLUTIONS[k + '_2'].evolvesTo = [k + '_3a', k + '_3b'];
 
