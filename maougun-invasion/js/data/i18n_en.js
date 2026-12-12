@@ -243,7 +243,7 @@ export const EN = {
   '【三連投げ】木槌を3本投げ、別々の後衛を同時に狙う（1本の威力は控えめ）。': '[Triple Throw] Throws 3 mallets at different backliners at once (each a bit weaker).',
   '燃える牙を持つ大きな豹。体力と攻撃が2.5倍になり、速さはそのままに前線を切り裂く。': 'A great panther with burning fangs. 2.5× HP and attack, tearing through the front at the same speed.',
   'コウモリの翼と角を得た夜の魔物。体力と攻撃が2.5倍になり、呪いの魔弾で前線の敵を足止めし続ける。': 'A creature of the night with bat wings and horns. 2.5× HP and attack, her cursed bolts keep the enemy front line held back.',
-  '王の魔獣にまたがる双剣の騎兵。体力は2.5倍、二本の剣ですばやく斬りつけ、攻撃の間が短くなる。': "A twin-blade rider on the king's demon beast. 2.5× HP; slashes quickly with two swords for shorter attack intervals.",
+  '王の魔獣にまたがる双剣の騎兵。体力はおよそ3倍、二本の剣ですばやく斬りつけ、攻撃の間が短くなる。': "A twin-blade rider on the king's demon beast. About 3× HP; slashes quickly with two swords for shorter attack intervals.",
   '【金の甲殻】近くからの直接攻撃しか受けつけない。魔法・矢・砲弾・技・状態異常はすべて無効。二本の刀で前の敵をまとめて斬る。': '[Golden Shell] Only close-range direct attacks hurt it. Magic, arrows, shells, skills and status effects all fail. Cuts down foes in front with two swords.',
   '技はないが、双刃の斧で前方の広い範囲をすばやくなぎ払い、敵を吹き飛ばしながら進む。とにかく最強。': 'No skills — it just sweeps a wide area ahead with twin-bladed axes, blasting enemies away as it marches. Simply the strongest.',
   '【紅蓮砲】前方の敵全体を炎で焼き、しばらく火傷でダメージが続く。【氷晶槍】前方の敵全体を氷の槍で貫き、しばらくその場から動けなくする。': '[Crimson Cannon] Burns all enemies ahead, with lingering burn damage. [Ice Crystal Spear] Pierces all enemies ahead with ice spears and roots them in place for a while.',
