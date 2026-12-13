@@ -111,7 +111,7 @@
         <div class="formGroup"><h3>通常モンスター <b id="formUnitCount"></b></h3><div class="formSlots" id="formUnits"></div></div>
         <div class="formGroup boss"><h3>幹部 <b id="formBossCount"></b></h3><div class="formSlots" id="formBosses"></div></div>
       </div>
-      <div class="formPool"><h3>控え<span>タップで編成に入れる／編成の魔物をタップで外す</span></h3><div class="poolList" id="formPool"></div></div>
+      <div class="formPool"><h3 class="sortHead">控え<span>タップで入れる／外す・長押しで動かす</span><button class="sortBtn" id="btnPoolSort" type="button">並び：種類別</button></h3><div class="poolList" id="formPool"></div></div>
       <footer class="selFoot"><button class="small" id="btnFormBack" type="button">もどる</button><span class="formHint" id="formHint" role="status"></span><button class="big sub" id="btnFormUpgrade" type="button">強化</button><button class="big" id="btnSortie" type="button">出撃！</button></footer>
     </section>
 
@@ -161,7 +161,7 @@
         <div class="selInfo"><span class="pill stone">魔界石 <b id="upStones">0</b></span></div>
       </header>
       <div class="upGrid">
-        <div class="upCol"><h3>魔物</h3><ul id="upUnits"></ul></div>
+        <div class="upCol"><h3 class="sortHead">魔物<button class="sortBtn" id="btnUpSort" type="button">並び：種類別</button></h3><ul id="upUnits"></ul></div>
         <div class="upCol"><h3>大魔王の力</h3><ul id="upGlobal"></ul></div>
       </div>
       <footer class="selFoot"><button class="big" id="btnUpBack" type="button">もどる</button></footer>

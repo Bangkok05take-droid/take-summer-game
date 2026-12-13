@@ -14,6 +14,7 @@ import {
   starTarget, chapterStars, completeDone, COMPLETE_REWARDS,
 } from '../data/progress.js';
 import { Renderer } from '../render/renderer.js';
+import { sortUnits, getSort, groupOf, GROUP_LABEL, SORT_LABEL } from '../data/sorting.js';
 import { drawPortrait } from '../render/shapes.js';
 import { getImage, preload } from '../render/images.js';
 
@@ -267,9 +268,12 @@ export function renderUnlock(key) {
 export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, onInfo = null) {
   $('upStones').textContent = p.stones;
   const ul = $('upUnits'); ul.innerHTML = '';
-  for (const k of UNIT_ORDER) {
+  // 2026-12-13：並び替え（種類別・強さ順・仲間になった順・魔力順・レベル順）。種類別のときは種類の見出しを入れる
+  const mode = getSort(); if ($('btnUpSort')) $('btnUpSort').textContent = `並び：${SORT_LABEL[mode]}`;
+  let lastGroup = null;
+  for (const k of sortUnits(UNIT_ORDER.filter((x) => p.units[x] && p.units[x].unlocked), p, mode)) { // 2026-12-11：まだ仲間になっていない魔物は出さない
     const u = p.units[k];
-    if (!u.unlocked) continue; // 2026-12-11：まだ仲間になっていない魔物は出さない
+    if (mode === 'type' && groupOf(k) !== lastGroup) { lastGroup = groupOf(k); const h = document.createElement('li'); h.className = 'group'; h.textContent = GROUP_LABEL[lastGroup]; ul.appendChild(h); }
     const li = document.createElement('li');
     const cv = document.createElement('canvas'); cv.width = 88; cv.height = 74;
     const info = document.createElement('div');
@@ -428,7 +432,8 @@ export function renderFormation(p, stageId, onToggle) {
   slots($('formUnits'), f.units, sl.units, MAX_UNIT_SLOTS, 'units');
   slots($('formBosses'), f.bosses, sl.bosses, MAX_BOSS_SLOTS, 'bosses');
   const pool = $('formPool'); pool.innerHTML = '';
-  const bench = [...UNIT_ORDER, ...BOSS_ORDER].filter((k) => canForm(p, k) && !f.units.includes(k) && !f.bosses.includes(k));
+  const mode = getSort(); if ($('btnPoolSort')) $('btnPoolSort').textContent = `並び：${SORT_LABEL[mode]}`; // 2026-12-13：控えの並び替え（強化画面と共通）
+  const bench = sortUnits([...UNIT_ORDER, ...BOSS_ORDER].filter((k) => canForm(p, k) && !f.units.includes(k) && !f.bosses.includes(k)), p, mode);
   for (const k of bench) pool.appendChild(card(k, 'out' + (BOSSES[k] ? ' boss' : '')));
   if (!bench.length) { const e = document.createElement('p'); e.className = 'poolEmpty'; e.textContent = '控えの魔物はいません（新しい魔物はステージをクリアすると仲間になります）'; pool.appendChild(e); }
   $('btnSortie').disabled = f.units.length === 0;

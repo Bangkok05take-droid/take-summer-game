@@ -1500,3 +1500,24 @@ test('ベストタイム：初回クリアは基準・2回目以降に縮めた�
   const r6 = pr.applyResult(p, '1-1', 'win', tg[1] - 1); // ★3だが遅い → ベストは表示・更新なし
   assert.ok(!r6.bestNew); assert.equal(r6.bestTime, tg[1] - 5);
 });
+
+test('並び替え：種類別・強さ順・仲間になった順・魔力順・レベル順（幹部はいつも後ろ）／ドラッグで編成の位置を入れかえ（2026-12-13）', async () => {
+  const so = await import('../js/data/sorting.js'); const pr = await import('../js/data/progress.js');
+  const { UNIT_ORDER, BOSS_ORDER, BOSSES } = await import('../js/data/units.js');
+  const p = pr.newProfile(); for (const k of [...UNIT_ORDER, ...BOSS_ORDER]) if (p.units[k]) p.units[k].unlocked = true;
+  const keys = [...UNIT_ORDER, ...BOSS_ORDER];
+  for (const m of so.SORTS) { const s = so.sortUnits(keys, p, m); assert.equal(s.length, keys.length); assert.ok(s.findIndex((k) => BOSSES[k]) > s.findLastIndex((k) => !BOSSES[k]), m + '：幹部は後ろ'); }
+  const ty = so.sortUnits(UNIT_ORDER, p, 'type').map(so.groupOf);
+  for (let i = 1; i < ty.length; i++) assert.ok(so.GROUPS.indexOf(ty[i]) >= so.GROUPS.indexOf(ty[i - 1]), '種類ごとにまとまる');
+  const pw = so.sortUnits(UNIT_ORDER, p, 'power').map((k) => so.powerOf(k, p));
+  for (let i = 1; i < pw.length; i++) assert.ok(pw[i] >= pw[i - 1], '弱い順');
+  const jn = so.sortUnits(UNIT_ORDER, p, 'join'); assert.deepEqual(jn.slice(0, 8), pr.START_UNITS); assert.ok(jn.indexOf('skeleton') < jn.indexOf('witch') && jn.indexOf('witch') < jn.indexOf('lion'));
+  const cs = so.sortUnits(UNIT_ORDER, p, 'cost').map((k) => pr.resolveUnit(k, p).cost); for (let i = 1; i < cs.length; i++) assert.ok(cs[i] >= cs[i - 1]);
+  // ドラッグで置く
+  p.formation = { units: ['mass', 'vanguard', 'tank'], bosses: [] };
+  assert.ok(pr.placeInFormation(p, 'mass', 'units', 2).ok); assert.deepEqual(p.formation.units, ['vanguard', 'tank', 'mass'], '編成の中で並び替え');
+  assert.ok(pr.placeInFormation(p, 'ranged', 'units', 0).ok); assert.deepEqual(p.formation.units.slice(0, 2), ['ranged', 'vanguard'], '控えから好きな位置へ');
+  while (p.formation.units.length < pr.slotsFor(p).units) pr.addToFormation(p, UNIT_ORDER.find((k) => !p.formation.units.includes(k)));
+  const r = pr.placeInFormation(p, 'lion', 'units', 1); assert.ok(r.ok && r.replaced === 'vanguard' && p.formation.units[1] === 'lion', '満員なら入れかえ');
+  assert.equal(pr.placeInFormation(p, 'charger', 'units', 0).reason, 'kind', '幹部は通常の枠に置けない');
+});

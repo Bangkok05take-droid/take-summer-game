@@ -271,6 +271,20 @@ export function addToFormation(p, key) {
   list.push(key);
   return { ok: true };
 }
+// 2026-12-13：ドラッグで置く。kind（'units'|'bosses'）の index 番目へ。編成の中なら並び替え、控えからなら入れる。
+// 枠がいっぱいのときは、その位置の魔物と入れかえ（外れた魔物は控えへ）。戻り値：{ ok, reason, replaced }（reason：'locked'｜'kind'｜'full'）
+export function placeInFormation(p, key, kind, index) {
+  if (!canForm(p, key)) return { ok: false, reason: 'locked' };
+  const boss = !!BOSSES[key]; if ((kind === 'bosses') !== boss) return { ok: false, reason: 'kind' };
+  const f = normalizeFormation(p); const s = slotsFor(p);
+  const list = boss ? f.bosses : f.units; const max = boss ? s.bosses : s.units;
+  const at = Math.max(0, Math.min(index, max - 1));
+  const from = list.indexOf(key);
+  if (from >= 0) { list.splice(from, 1); list.splice(Math.min(at, list.length), 0, key); return { ok: true }; }
+  if (list.length < max) { list.splice(Math.min(at, list.length), 0, key); return { ok: true }; }
+  const replaced = list[at]; list[at] = key;
+  return { ok: true, replaced };
+}
 export function removeFromFormation(p, key) {
   const f = normalizeFormation(p);
   f.units = f.units.filter((k) => k !== key); f.bosses = f.bosses.filter((k) => k !== key);

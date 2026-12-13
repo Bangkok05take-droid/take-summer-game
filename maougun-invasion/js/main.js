@@ -9,11 +9,13 @@ import { STAGES, CONFIG, TEST_ENEMY_POWER } from './data/stages.js';
 import { UNIT_ORDER, BOSSES, BOSS_ORDER } from './data/units.js';
 import { STAFF, CREDITS_TIME } from './data/credits.js';
 import { startPointer } from './ui/pointer.js';
+import { installFormDrag } from './ui/formDrag.js';
+import { getSort, setSort, nextSort } from './data/sorting.js';
 import { STORY, CRYSTAL_EVENT, ULTIMATE_EVENT, FINAL_MARCH, ENDING, OPENING_SLIDES } from './data/story.js';
 import { SKIN } from './data/skin.js';
 import {
   loadProfile, saveProfile, resetProfile, buildDeck, resolveMana, applyResult, isStageOpen, nextStage,
-  levelUpUnit, buyUpgrade, SAVE_KEY, resolveSpell, addToFormation, removeFromFormation, normalizeFormation,
+  levelUpUnit, buyUpgrade, SAVE_KEY, resolveSpell, addToFormation, removeFromFormation, normalizeFormation, placeInFormation,
   ruinPending, finishRuinEvent, crystalPending, applyCrystal, ultimatePending, applyUltimate, resolveFurnace, finalPending, markFinal, conquestPending, markConquest, joinPending, joinBoss, switchBranch, tryEvolve,
 } from './data/progress.js';
 import { Renderer, VIEW_W, VIEW_H, MINIMAP } from './render/renderer.js';
@@ -262,6 +264,22 @@ $('btnReconSkip').addEventListener('click', () => toForm(app.stageId));
 $('btnReconNext').addEventListener('click', () => toForm(app.stageId));
 $('btnReconBack').addEventListener('click', toSelect);
 
+// 2026-12-13：編成のドラッグ＆ドロップ（長押しでつかんで、離した所に置く）。説明の途中はつかめない
+installFormDrag($('scForm'), (key, t) => {
+  const p = app.profile; const f = normalizeFormation(p);
+  if (t === 'pool') { if (!f.units.includes(key) && !f.bosses.includes(key)) return; removeFromFormation(p, key); sound.play('cancel'); $('formHint').textContent = ''; }
+  else if (t) {
+    const r = placeInFormation(p, key, t.kind, t.index);
+    sound.play(r.ok ? 'tap' : 'denied');
+    $('formHint').textContent = r.ok ? '' : r.reason === 'kind' ? (BOSSES[key] ? '幹部は幹部の枠に置いてください' : '幹部の枠には幹部だけ置けます') : 'この魔物はまだ編成できません';
+  } else return;
+  save(); if (app.formRedraw) app.formRedraw();
+}, () => !stutor.active);
+// 2026-12-13：並び替えボタン（強化画面・編成の控えで共通）。押すたびに 種類別 → 強さ順 → 仲間になった順 → 魔力順 → レベル順
+for (const id of ['btnUpSort', 'btnPoolSort']) $(id).addEventListener('click', () => {
+  setSort(nextSort(getSort())); sound.play('page');
+  if (id === 'btnPoolSort') { if (app.formRedraw) app.formRedraw(); } else if (app.upRedraw) app.upRedraw();
+});
 function toForm(id) {
   app.stageId = id;
   if (!app.scene || app.scene.stage.id !== id) { makeScene(id); renderer.camX = 0; }
@@ -276,6 +294,7 @@ function toForm(id) {
     }
     save(); redraw();
   });
+  app.formRedraw = redraw;
   redraw();
   // 1-2：編成の手順つき説明（最初の1回）
   if (STAGES[id].tutorial === 'hints' && !app.profile.story['tip:form'] && !stutor.active) stutor.start(FORM_GUIDE, () => { app.profile.story['tip:form'] = true; save(); });
@@ -299,6 +318,7 @@ $('btnFormUpgrade').addEventListener('click', () => { app.upBack = () => toForm(
 // ---------- 強化 ----------
 function toUpgrade() {
   const redraw = () => renderUpgrade(app.profile, (k) => { if (levelUpUnit(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (id) => { if (buyUpgrade(app.profile, id).ok) { sound.play('lord_up'); save(); redraw(); } else sound.play('denied'); }, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (k) => { sound.play('page'); renderUnitInfo(app.profile, k); $('ovUnit').hidden = false; });
+  app.upRedraw = redraw;
   redraw();
   show('scUpgrade');
 }
