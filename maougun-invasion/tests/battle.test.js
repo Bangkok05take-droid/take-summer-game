@@ -484,7 +484,8 @@ test('後衛狙撃：敵拠点が射程に入れば、後衛がいなくても�
 test('後衛狙撃：高火力・高コスト・低HP・長い構え（ほかの通常モンスターと比べて）', () => {
   const others = Object.entries(UNITS).filter(([k]) => k !== 'mallet').map(([, d]) => d);
   const m = UNITS.mallet;
-  assert.ok(m.atk > Math.max(...others.map((d) => d.atk)));
+  // 1回の攻撃の高さは、最初からいる通常モンスターの中で比べる（章コンプリート報酬の岩投げ獅子は別格・2026-12-13）
+  assert.ok(m.atk > Math.max(...Object.entries(UNITS).filter(([k]) => k !== 'mallet' && k !== 'lion').map(([, d]) => d.atk)));
   assert.ok(m.cost >= 400 && m.hp <= 200 && m.windup >= Math.max(...others.map((d) => d.windup)));
 });
 test('木槌小鬼は最初から使える。所持は8体でも編成枠は5（Lv4で6）', () => {
