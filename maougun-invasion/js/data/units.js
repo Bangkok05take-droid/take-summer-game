@@ -102,8 +102,8 @@ export const UNITS = {
   // 2026-12-11：岩投げ獅子（追加モンスター・第6章コンプリートの報酬）。投てき・進化しない。
   //   体力も攻撃も高く、投げる間隔も短い扱いやすい主力。そのぶん召喚魔力が重く、再召喚も長い
   lion: {
-    role: '投てき（岩を投げる）', attackType: 'long', target: 'front', line: 'back', tier: 1, evolvesTo: null, noEvolve: true, growth: GROWTH,
-    cost: 520, cooldown: 25, hp: 1100, atk: 80, range: 180, speed: 32,
+    role: '投てき（岩を投げる）', attackType: 'long', target: 'front', line: 'back', tier: 1, evolvesTo: null, noEvolve: true, growth: { hp: 0.12, atk: 0.152 }, // 2026-12-13：攻撃の伸びを大きく。1秒あたりの攻撃が Lv1＝鉄槌鬼Lv1（62.5）、Lv10＝破城槌鬼Lv5（約148）
+    cost: 520, cooldown: 25, hp: 1100, atk: 100, range: 180, speed: 32,
     interval: 1.6, windup: 0.35, kb: 2, attack: 'single', projectile: 'rock', size: 1.05,
     flight: [0.3, 0.42], // 投げた岩が届いた瞬間にダメージ（演出の飛ぶ時間）
   },
