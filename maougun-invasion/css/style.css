@@ -331,6 +331,18 @@ body.portrait #rotate { display: flex; }
 .formGroup h3, .formPool h3 { margin: 0 0 calc(var(--u) * 6); font-size: calc(var(--u) * 14); color: var(--gold); display: flex; gap: calc(var(--u) * 8); align-items: baseline; }
 .formGroup h3 b { color: var(--text); font-variant-numeric: tabular-nums; }
 .formPool h3 span { font-size: calc(var(--u) * 11); color: var(--dim); font-weight: 700; }
+/* 並び替えボタン（2026-12-13） */
+.sortHead { display: flex; align-items: center; gap: calc(var(--u) * 8); }
+.sortHead .sortBtn { margin-left: auto; flex: none; font-size: calc(var(--u) * 11); font-weight: 800; color: #fff3d0; background: rgba(90, 50, 150, .85); border: calc(var(--u) * 1.5) solid var(--gold); border-radius: 999px; padding: calc(var(--u) * 3) calc(var(--u) * 10); line-height: 1.2; }
+.sortHead .sortBtn::after { content: " ⇅"; color: var(--gold); }
+.upCol h3.sortHead { position: sticky; top: calc(var(--u) * -10); z-index: 2; background: rgba(28, 14, 50, .96); margin: calc(var(--u) * -10) calc(var(--u) * -12) calc(var(--u) * 6); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 6); }
+/* 編成のドラッグ＆ドロップ（2026-12-13） */
+.fcard.dragSrc { opacity: .3; }
+.dragGhost { z-index: 80; pointer-events: none; transform: scale(1.12) rotate(-3deg); box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 18) rgba(0, 0, 0, .6), 0 0 0 calc(var(--u) * 2) var(--gold); opacity: .95; }
+#scForm.dragging .fslot:not(.locked), #scForm.dragging .formSlots .fcard { outline: calc(var(--u) * 1.5) dashed rgba(255, 220, 120, .45); outline-offset: calc(var(--u) * 1); }
+#scForm .dropOver { outline: calc(var(--u) * 3) solid var(--gold) !important; outline-offset: calc(var(--u) * 1); box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 210, 80, .8); }
+#scForm .formPool.dropOver { outline-offset: calc(var(--u) * -3); }
+.fcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .formSlots, .poolList { display: flex; gap: calc(var(--u) * 6); }
 .poolList { flex-wrap: wrap; }
 .fcard, .fslot {
