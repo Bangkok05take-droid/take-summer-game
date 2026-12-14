@@ -1,0 +1,13 @@
+{
+  "name": "maougun-pvp-server",
+  "private": true,
+  "type": "module",
+  "description": "魔王軍の世界侵略 対戦モードの中継サーバー（Cloudflare Workers + Durable Objects）",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+# 対戦モードの中継サーバー（Cloudflare Workers + Durable Objects・2026-12-14）
+# 1部屋 = 1つの Durable Object（Room）。入室・準備・操作の中継・再接続を受け持つ。
+name = "maougun-pvp"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://bangkok05take-droid.github.io"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

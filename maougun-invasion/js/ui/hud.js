@@ -19,9 +19,19 @@ export class Hud {
   }
 
   build(battle, stage) {
-    const ch = chapterOf(stage.id);
-    $('tagChap').textContent = ch.special ? '特別' : `第${ch.id}章 ${ch.name}`;
-    $('tagStage').textContent = ch.special ? stage.name : `${stage.id}　${stage.name}`;
+    $('battleUi').classList.toggle('pvp', !!battle.pvp);
+    if (battle.pvp) { // 対戦（2026-12-14）：両軍の名前と残り時間。左は相手の祠、右は自分の祠
+      const me = battle.mySide; const foe = me === 'demon' ? 'human' : 'demon';
+      $('tagChap').textContent = `${battle.names[me] || '？'}軍 VS ${battle.names[foe] || '？'}軍`;
+      $('baseLbl').textContent = `${battle.names[foe] || '相手'}軍の祠`; $('shrineLbl').textContent = `${battle.names[me] || 'あなた'}軍の祠（あなた）`;
+      $('btnSpell').hidden = !battle.spellOn;
+    } else {
+      const ch = chapterOf(stage.id);
+      $('tagChap').textContent = ch.special ? '特別' : `第${ch.id}章 ${ch.name}`;
+      $('tagStage').textContent = ch.special ? stage.name : `${stage.id}　${stage.name}`;
+      $('baseLbl').textContent = '人間軍の拠点'; $('shrineLbl').textContent = '魔王軍の祠';
+      $('btnSpell').hidden = false;
+    }
     const wrap = $('slots');
     wrap.innerHTML = '';
     this.slots = battle.deck.map((d, i) => {
@@ -52,10 +62,12 @@ export class Hud {
 
   update(b) {
     const pct = (v) => `scaleX(${Math.max(0, Math.min(1, v))})`;
-    $('shrineBar').style.transform = pct(b.shrine.hp / b.shrine.maxHp);
-    $('baseBar').style.transform = pct(b.base.hp / b.base.maxHp);
-    $('shrineNum').textContent = `${Math.ceil(b.shrine.hp)}/${b.shrine.maxHp}`;
-    $('baseNum').textContent = `${Math.ceil(b.base.hp)}/${b.base.maxHp}`;
+    const R = b.pvp ? b.home(b.mySide) : b.shrine; const L = b.pvp ? b.home(b.mySide === 'demon' ? 'human' : 'demon') : b.base;
+    $('shrineBar').style.transform = pct(R.hp / R.maxHp);
+    $('baseBar').style.transform = pct(L.hp / L.maxHp);
+    $('shrineNum').textContent = `${Math.max(0, Math.ceil(R.hp))}/${R.maxHp}`;
+    $('baseNum').textContent = `${Math.max(0, Math.ceil(L.hp))}/${L.maxHp}`;
+    if (b.pvp) { const left = Math.max(0, Math.ceil((b.limitFrames - b.frame) / 30)); const t = `残り ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if ($('tagStage').textContent !== t) $('tagStage').textContent = t; }
     $('manaNum').textContent = Math.floor(b.mana);
     $('manaMax').textContent = '/' + Math.round(b.manaMax);
     $('manaBar').style.transform = pct(b.mana / b.manaMax);
@@ -124,6 +136,7 @@ export function reasonText(chk, cap) {
     case 'furnace': return `魔力炉を Lv${chk.lv} まで上げると召喚できます`;
     case 'charging': return '魔王の呪文はまだたまっていません';
     case 'noTarget': return '呪文を当てる相手がいません';
+    case 'off': return 'この対戦では魔王の呪文は使えません';
     case 'max': return '魔力炉は最大です';
     case 'ended': return '戦闘は終わりました';
     default: return '召喚できません';

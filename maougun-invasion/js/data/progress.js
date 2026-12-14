@@ -44,6 +44,7 @@ export const SLOTS = [
 export const MAX_UNIT_SLOTS = 6;
 export const MAX_BOSS_SLOTS = 2;
 export function slotsFor(p) {
+  if (p && p.vsSlots) return { units: p.vsSlots.units, bosses: p.vsSlots.bosses }; // 対戦：ルールで決めた枠数（2026-12-14）
   const lv = lordLevel(p);
   let cur = SLOTS[0];
   for (const s of SLOTS) if (lv >= s.lv) cur = s;
