@@ -386,6 +386,7 @@ function startStage(id, opts = {}) {
   const st = STAGES[id];
   const seed = Number(params.get('seed')) || ((Date.now() % 100000) + 1);
   const config = { ...CONFIG, spell: resolveSpell(CONFIG.spell, app.profile), furnace: resolveFurnace(CONFIG.furnace, app.profile), enemyPower: enemyPower() }; // 魔王の力（呪文の強化）を反映
+  app.jadeBgm = false; // 翠角の双刃鬼の曲（召喚したら切りかえ・2026-12-14）
   app.battle = createBattle({ stage: st, deck: buildDeck(app.profile), humanDefs: HUMANS, config, seed, mana: resolveMana(st.mana, app.profile) });
   app.resultShown = false;
   renderer.fx = [];
@@ -445,7 +446,9 @@ $('btnQuit').addEventListener('click', () => { app.battle = null; toSelect(); })
 
 const frameEvents = []; // 1フレーム分の戦闘イベント（効果音をまとめて決める）
 function onBattleEvent(ev) {
-  if (ev.type === 'heroAlarm' && app.screen === 'battle') sound.playBgm('assets/bgm/bgm_boss.mp3'); // ボス・強敵が現れた瞬間からボス戦の曲（2026-12-04）
+  // 2026-12-14：翠角の双刃鬼を召喚したら専用の曲（ほかの曲より少し大きめに仕上げた音源）。そのあとボスが出ても曲は変えない
+  if (ev.type === 'spawn' && ev.side === 'demon' && ev.key === 'jadeoni' && app.screen === 'battle') { app.jadeBgm = true; sound.playBgm('assets/bgm/bgm_jadeoni.mp3'); }
+  if (ev.type === 'heroAlarm' && app.screen === 'battle' && !app.jadeBgm) sound.playBgm('assets/bgm/bgm_boss.mp3'); // ボス・強敵が現れた瞬間からボス戦の曲（2026-12-04）
   frameEvents.push(ev);
   if (ev.type === 'denied') hud.deny(ev.key);
   if (ev.type === 'heroAlarm' && app.stageId === '1-5' && STORY.heroLines && STORY.heroLines[ev.who]) { // 旧 1-5 用の一言（最終決戦では出さない）
