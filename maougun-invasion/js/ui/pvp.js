@@ -79,7 +79,7 @@ export function initPvp(ctx) {
   /* ---------- 対戦メニュー ---------- */
   // 対戦サーバーにつなげるのは公開ページ（GitHub Pages）と手元の確認用だけ。Claude の試遊ページなどでは通信が止められる
   const PAGE_URL = 'https://bangkok05take-droid.github.io/take-summer-game/maougun-invasion/';
-  const OK_PAGE = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const OK_PAGE = /(^|\.)github\.io$|^maougun-world-invasion\.takenoriaoki3638\.chatgpt\.site$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   $('btnVsOpenPage').addEventListener('click', () => { const w = window.open(PAGE_URL, '_blank'); if (!w) location.href = PAGE_URL; });
   function openMenu(err = '', code = '') {
     leaveForm();
