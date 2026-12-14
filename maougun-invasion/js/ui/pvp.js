@@ -77,11 +77,16 @@ export function initPvp(ctx) {
   const now = () => Date.now() + S.offset;
 
   /* ---------- 対戦メニュー ---------- */
+  // 対戦サーバーにつなげるのは公開ページ（GitHub Pages）と手元の確認用だけ。Claude の試遊ページなどでは通信が止められる
+  const PAGE_URL = 'https://bangkok05take-droid.github.io/take-summer-game/maougun-invasion/';
+  const OK_PAGE = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  $('btnVsOpenPage').addEventListener('click', () => { const w = window.open(PAGE_URL, '_blank'); if (!w) location.href = PAGE_URL; });
   function openMenu(err = '', code = '') {
     leaveForm();
     $('vsName').value = myName() || '';
     if (code) $('vsCode').value = code;
-    $('vsMenuErr').textContent = err;
+    $('vsMenuErr').textContent = err || (OK_PAGE ? '' : 'この画面からは対戦できません。下の「対戦できるページを開く」から遊んでください');
+    $('btnVsOpenPage').hidden = OK_PAGE;
     S.screen = 'menu';
     show('scVsMenu');
   }
@@ -94,12 +99,14 @@ export function initPvp(ctx) {
   $('btnVsCreate').addEventListener('click', async () => {
     const name = takeName(); if (!name) return;
     $('vsMenuErr').textContent = '部屋を作っています…';
+    if (!OK_PAGE) { openMenu(); return; }
     try { const r = await createRoom(name, PR.PVP_VERSION); connect(r.code, r.token, name); }
-    catch { $('vsMenuErr').textContent = 'サーバーにつながりません。通信を確認して、もう一度ためしてください'; }
+    catch (e) { $('vsMenuErr').textContent = `サーバーにつながりません。通信を確認して、もう一度ためしてください（${e && e.message === 'create' ? 'サーバーの返事が不正' : '通信できない'}）`; }
   });
   $('btnVsJoin').addEventListener('click', () => {
     const name = takeName(); if (!name) return;
     const code = $('vsCode').value.replace(/\D/g, '');
+    if (!OK_PAGE) { openMenu(); return; }
     if (code.length !== 6) { $('vsMenuErr').textContent = '番号を確認してください（6桁の数字）'; return; }
     $('vsMenuErr').textContent = '入室しています…';
     connect(code, null, name);

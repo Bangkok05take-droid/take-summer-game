@@ -858,3 +858,4 @@ body.portrait #rotate { display: flex; }
 .vsResTable td.me { color: var(--gold2); }
 .vsResTable small { font-weight: 700; color: #cdb8f2; margin-left: .3em; }
 .vsResBtns { display: flex; justify-content: center; gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 6); }
+#btnVsOpenPage:not([hidden]) { display: block; margin: 0 auto; } /* 試遊ページなど対戦できない画面で、公開ページへ */
