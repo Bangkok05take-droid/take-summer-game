@@ -395,10 +395,10 @@ export function renderEnemyInfo(stageId, p = null) {
 
 // ---------- 編成 ----------
 // onToggle(key)：控え・編成の魔物をタップしたとき
-export function renderFormation(p, stageId, onToggle) {
+export function renderFormation(p, stageId, onToggle, opts = {}) {
   const st = STAGES[stageId];
   const f = normalizeFormation(p); const sl = slotsFor(p);
-  $('formTitle').textContent = `${st.id}　${st.name}`;
+  $('formTitle').textContent = opts.title || `${st.id}　${st.name}`; // opts.title：対戦の編成（2026-12-14）
   $('formLord').textContent = lordLevel(p);
   $('formUnitCount').textContent = `${f.units.length}/${sl.units}`;
   $('formBossCount').textContent = `${f.bosses.length}/${sl.bosses}`;
@@ -425,7 +425,7 @@ export function renderFormation(p, stageId, onToggle) {
       if (i < list.length) { wrap.appendChild(card(list[i], 'in')); continue; }
       const e = document.createElement('div');
       if (i < max) { e.className = 'fslot empty'; e.textContent = '空き'; }
-      else { e.className = 'fslot locked'; e.innerHTML = `<span class="lock" aria-hidden="true">🔒</span><span>大魔王Lv${slotUnlockLv(kind, i)}で解放</span>`; }
+      else { e.className = 'fslot locked'; e.innerHTML = p.vsSlots ? '<span class="lock" aria-hidden="true">🔒</span><span>ルールで使わない枠</span>' : `<span class="lock" aria-hidden="true">🔒</span><span>大魔王Lv${slotUnlockLv(kind, i)}で解放</span>`; }
       wrap.appendChild(e);
     }
   };
@@ -436,6 +436,7 @@ export function renderFormation(p, stageId, onToggle) {
   const bench = sortUnits([...UNIT_ORDER, ...BOSS_ORDER].filter((k) => canForm(p, k) && !f.units.includes(k) && !f.bosses.includes(k)), p, mode);
   for (const k of bench) pool.appendChild(card(k, 'out' + (BOSSES[k] ? ' boss' : '')));
   if (!bench.length) { const e = document.createElement('p'); e.className = 'poolEmpty'; e.textContent = '控えの魔物はいません（新しい魔物はステージをクリアすると仲間になります）'; pool.appendChild(e); }
+  if (opts.after) opts.after(f);
   $('btnSortie').disabled = f.units.length === 0;
 }
 

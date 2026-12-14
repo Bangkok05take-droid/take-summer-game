@@ -49,6 +49,12 @@ export class Renderer {
     this.fx = [];
     this.shake = 0;
     this.flashScreen = 0;
+    this.mirror = false; // 対戦のゲスト：画面全体を左右反転（自分の祠が右に見える）。文字だけは正向きに描く
+    this.pvp = false; this.mySide = 'demon';
+    for (const fn of ['fillText', 'strokeText']) {
+      const orig = this.ctx[fn].bind(this.ctx);
+      this.ctx[fn] = (t, x, y, ...r) => { if (!this.mirror) return orig(t, x, y, ...r); const c = this.ctx; c.save(); c.translate(x, y); c.scale(-1, 1); orig(t, 0, 0, ...r); c.restore(); };
+    }
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.time = 0;
     preload(Object.values(SKIN.fx || {}).map((d) => d.src)); // 承認済みのエフェクトは最初に読んでおく（初回だけ仮の演出になるのを防ぐ）
@@ -70,20 +76,22 @@ export class Renderer {
   consume(b, onEvent) {
     const byId = (id) => b.entities.find((e) => e.id === id);
     const laneY = (l) => GROUND_Y + (l ?? 0.5) * LANE_DEPTH;
+    const V = (s) => (b.pvp ? 'demon' : s); // 見た目の陣営：対戦では両軍とも魔物の演出
+    const foeHit = (s) => (b.pvp ? s !== this.mySide : s === 'human'); // ダメージの数字は相手の軍に与えた分だけ
     for (const ev of b.events.splice(0)) {
       if (onEvent) onEvent(ev);
       switch (ev.type) {
         case 'hit': {
           const y = laneY(ev.lane) - 44;
           // 数字は魔王軍が与えたダメージだけ（乱戦で画面が数字だらけにならないように）
-          if (ev.side === 'human' && ev.dmg >= 20) this.add({ kind: 'num', x: ev.x + (Math.random() - 0.5) * 12, y, text: String(ev.dmg), color: ev.dmg >= 100 ? '#ff9b5a' : '#fff3a0', life: 0.6, small: ev.dmg < 30, big: ev.dmg >= 100 });
-          this.add({ kind: 'spark', x: ev.x, y: y + 14, color: ev.side === 'human' ? '#fff3b0' : '#ff7ad9', life: 0.22 });
+          if (foeHit(ev.side) && ev.dmg >= 20) this.add({ kind: 'num', x: ev.x + (Math.random() - 0.5) * 12, y, text: String(ev.dmg), color: ev.dmg >= 100 ? '#ff9b5a' : '#fff3a0', life: 0.6, small: ev.dmg < 30, big: ev.dmg >= 100 });
+          this.add({ kind: 'spark', x: ev.x, y: y + 14, color: foeHit(ev.side) ? '#fff3b0' : '#ff7ad9', life: 0.22 });
           break;
         }
         case 'death': {
           const y = laneY(ev.lane);
-          this.add({ kind: 'puff', x: ev.x, side: ev.side, y: y - 16, color: ev.side === 'human' ? '#ffe9a8' : '#b58cff', life: 0.6 });
-          if (ev.side === 'demon') { this.add({ kind: 'ghost', x: ev.x, side: ev.side, y: y - 24, life: 1.0 }); this.add({ kind: 'motes', x: ev.x, side: ev.side, y: y - 20, color: '#c58cff', life: 0.8 }); }
+          this.add({ kind: 'puff', x: ev.x, side: V(ev.side), y: y - 16, color: V(ev.side) === 'human' ? '#ffe9a8' : '#b58cff', life: 0.6 });
+          if (V(ev.side) === 'demon') { this.add({ kind: 'ghost', x: ev.x, side: ev.side, y: y - 24, life: 1.0 }); this.add({ kind: 'motes', x: ev.x, side: ev.side, y: y - 20, color: '#c58cff', life: 0.8 }); }
           else { this.add({ kind: 'motes', x: ev.x, side: ev.side, y: y - 20, color: '#ffe9a8', life: 0.7 }); this.add({ kind: 'stars', x: ev.x, side: ev.side, y: y - 36, life: 0.7 }); }
           if (ev.hero) this.add({ kind: 'banner', text: `${(b.humanDefs[ev.key] || {}).name || '強敵'} 撤退！`, color: '#5b2a99', life: 1.8 }); // 死亡の描写はしない
           break;
@@ -95,7 +103,7 @@ export class Renderer {
         case 'manaGain': this.add({ kind: 'num', x: ev.x, y: GROUND_Y - 84, text: '+' + ev.amount, color: '#e2c6ff', life: 0.9, small: true }); break;
         case 'heal': if (ev.amount > 0 && ev.srcKey && ufx(ev.srcKey, 'heal')) { const d = ufx(ev.srcKey, 'heal'); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(ev.lane) + 2, flip: 1, life: d.life }); }
           if (ev.amount > 0) this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 56, text: '+' + ev.amount, color: '#7ef0b0', life: 0.8, small: true }); break;
-        case 'healCast': { const hd = ev.side === 'human' && hfx('heal'); const e = byId(ev.id); // 人間軍の回復役：足元から金色の光
+        case 'healCast': { const hd = V(ev.side) === 'human' && hfx('heal'); const e = byId(ev.id); // 人間軍の回復役：足元から金色の光
           if (hd) this.add({ kind: 'ufx', d: { ...hd, w: hd.w * 0.75 }, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: hd.life });
           this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: hd ? '#ffe9a0' : '#7ef0b0', life: 0.7, w: ev.radius }); break; }
         case 'shot': {
@@ -148,7 +156,7 @@ export class Renderer {
             break;
           }
           // 人間軍の飛び道具（2026-12-08）：大砲・魔法弾・矢・水の泡
-          if (e && ev.side === 'human') {
+          if (e && V(ev.side) === 'human') {
             const y0 = laneY(e.lane) - 32; const ty = ev.toLane != null ? laneY(ev.toLane) - 30 : y0; const fl = ev.delay || (ev.kind === 'arrow' ? 0.22 : 0.26);
             const shotArt = e.key === 'turret' ? 'cannonBall' : ev.kind === 'orb' ? 'orb' : ev.kind === 'arrow' ? 'arrow' : ev.kind === 'bubble' ? 'bubble' : null;
             const sd = shotArt && hfx(shotArt);
@@ -168,7 +176,7 @@ export class Renderer {
           const e = byId(ev.id);
           const d = e && ufx(e.key, 'strike');
           if (d) { this.add({ kind: 'ufx', d, x: e.x + e.dir * d.ahead, y: laneY(e.lane) - d.up, flip: -e.dir, life: d.life }); break; } // 闇の騎士の三日月・こうもりの翼の残像
-          const hs = e && e.side === 'human' && !e.def.projectile && hfx('slash'); // 人間軍の近接：剣の斬撃
+          const hs = e && V(e.side) === 'human' && !e.def.projectile && hfx('slash'); // 人間軍の近接：剣の斬撃
           if (hs) { this.add({ kind: 'ufx', d: hs, x: e.x + e.dir * hs.ahead, y: laneY(e.lane) - hs.up, flip: -e.dir, life: hs.life }); break; }
           if (e && !e.def.projectile && !ufx(e.key, 'impact')) this.add({ kind: 'slash', x: e.x + e.dir * 22, y: laneY(e.lane) - 30, dir: e.dir, area: ev.area, life: 0.18 });
           break;
@@ -185,7 +193,7 @@ export class Renderer {
           this.add({ kind: 'fizzle', x: ev.x, y: laneY(ev.lane) - 60, life: 1.0 }); break;
         }
         case 'bigMagic': if (byId(ev.id) && ufx(byId(ev.id).key, 'jackpot')) { this.shake = Math.max(this.shake, 4); break; } this.add({ kind: 'boom', x: ev.x, y: GROUND_Y - 10, r: ev.radius, life: 0.6 }); this.shake = Math.max(this.shake, 6); break;
-        case 'stun': { const t = byId(ev.id); const bd = t && t.side === 'demon' && hfx('bind'); // 人間軍の技で止められた魔物には光の鎖
+        case 'stun': { const t = byId(ev.id); const bd = t && t.side === 'demon' && !b.pvp && hfx('bind'); // 人間軍の技で止められた魔物には光の鎖
           if (bd) { this.add({ kind: 'ufx', d: bd, x: ev.x, y: laneY(ev.lane) - 34, flip: 1, life: bd.life }); break; }
           this.add({ kind: 'flashRing', x: ev.x, y: laneY(ev.lane) - 30, life: 0.4 }); break; }
         case 'weaken': this.add({ kind: 'num', x: ev.x, y: laneY(ev.lane) - 70, text: '幻惑', color: '#c9a7ff', life: 0.9, small: true }); break; // 幻惑の霧
@@ -218,13 +226,13 @@ export class Renderer {
             this.shake = Math.max(this.shake, 5);
             break;
           }
-          if (ev.skill === 'wave' && ev.side === 'human' && hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave')) { // 人間軍の範囲攻撃（2026-12-08）
+          if (ev.skill === 'wave' && V(ev.side) === 'human' && hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave')) { // 人間軍の範囲攻撃（2026-12-08）
             const e = byId(ev.id); const d = hfx((SKIN.humanWaveArt && SKIN.humanWaveArt[ev.name]) || 'wave'); const y = laneY(e ? e.lane : 0.5) - 34;
             this.add({ kind: 'ufxShot', d, from: ev.x + ev.dir * 20, to: ev.x + ev.dir * (ev.reach || 240), y, ty: y, life: 0.4 });
           } else if (ev.skill === 'wave') this.add({ kind: 'wave', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.45 });
           else if (ev.skill === 'tornado' && SKIN.whimFx && getImage(SKIN.whimFx.swirl.src)) { const e = byId(ev.id); const d = SKIN.whimFx.swirl; this.add({ kind: 'ufx', d, x: ev.x + ev.dir * 20, y: laneY(e ? e.lane : 0.5) + 4, flip: 1, life: d.life }); } // 大竜巻：足元に風の渦
           else if (ev.skill === 'stun') this.add({ kind: 'lightBurst', x: ev.x, dir: ev.dir, reach: ev.reach, life: 0.6 });
-          else if (ev.skill === 'heal' && ev.side === 'human' && hfx('heal')) { const d = hfx('heal'); const e = byId(ev.id); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: d.life }); this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#ffe9a0', life: 0.9, w: 260 }); }
+          else if (ev.skill === 'heal' && V(ev.side) === 'human' && hfx('heal')) { const d = hfx('heal'); const e = byId(ev.id); this.add({ kind: 'ufx', d, x: ev.x, y: laneY(e ? e.lane : 0.5) + 6, flip: 1, life: d.life }); this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#ffe9a0', life: 0.9, w: 260 }); }
           else if (ev.skill === 'heal') this.add({ kind: 'ring', heal: true, x: ev.x, y: GROUND_Y + 10, color: '#a8ffcf', life: 0.9, w: 260 });
           else if (ev.skill === 'charge') {
             const cf = SKIN.chargeFx; const e = byId(ev.id);
@@ -240,14 +248,14 @@ export class Renderer {
         case 'baseHit': this.baseShake = this.baseShake || { human: 0, demon: 0 }; this.baseShake[ev.side] = 0.15; this.shake = Math.max(this.shake, 2.5); this.add({ kind: 'spark', x: ev.x + (ev.side === 'human' ? 40 : -40), y: GROUND_Y - 60 - Math.random() * 70, color: '#fff', life: 0.25 }); break;
         case 'spell':
           // 不死鳥：祠の上でため → 狙った地点へ飛ぶ。フラッシュ・揺れ・ダメージは着弾（spellHit）で
-          if (phoenixReady()) { this.add({ kind: 'phx', sx: b.shrine.x - 20, sy: GROUND_Y - 175, tx: ev.x, ty: GROUND_Y + 6, charge: ev.charge, flight: ev.flight, life: ev.charge + ev.flight }); break; }
+          if (phoenixReady()) { this.add({ kind: 'phx', sx: ev.from != null ? ev.from + (ev.from > b.stage.length / 2 ? -20 : 20) : b.shrine.x - 20, sy: GROUND_Y - 175, tx: ev.x, ty: GROUND_Y + 6, charge: ev.charge, flight: ev.flight, life: ev.charge + ev.flight }); break; }
           this.add({ kind: 'spell', x: ev.x, r: ev.radius, life: 1.2 });
           break;
         case 'spellHit':
           if (phoenixReady()) this.add({ kind: 'phxRing', x: ev.x, y: GROUND_Y + 12, w: Math.max(260, ev.radius * 1.9), life: SKIN.spellPhoenix.impact.life + 0.25 });
           this.shake = 12; this.flashScreen = 0.5;
           break;
-        case 'furnace': this.add({ kind: 'ring', x: b.shrine.x, y: GROUND_Y - 90, color: '#ffd36b', life: 0.8, w: 40 }); break;
+        case 'furnace': this.add({ kind: 'ring', x: ev.side === 'human' ? b.base.x : b.shrine.x, y: GROUND_Y - 90, color: '#ffd36b', life: 0.8, w: 40 }); break;
         case 'spawn':
           break;
         case 'alarm': this.add({ kind: 'banner', text: '人間軍の増援！', color: '#8a1c2c', life: 1.6 }); break;
@@ -269,7 +277,10 @@ export class Renderer {
     if (this.baseShake) for (const k in this.baseShake) this.baseShake[k] = Math.max(0, this.baseShake[k] - dt);
     this.flashScreen = Math.max(0, this.flashScreen - dt);
 
-    ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    this.pvp = !!b.pvp;
+    if (!this.pvp) this.mirror = false;
+    if (this.mirror) ctx.setTransform(-this.scale, 0, 0, this.scale, this.canvas.width, 0);
+    else ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
     const sx = this.reduced ? 0 : (Math.random() - 0.5) * this.shake;
     const sy = this.reduced ? 0 : (Math.random() - 0.5) * this.shake;
@@ -343,6 +354,12 @@ export class Renderer {
   // 人間軍の拠点（ドット絵）。被弾で揺れ、HPが減るとひび・煙・火
   drawBaseArt(b) {
     const ctx = this.ctx; const s = b.base;
+    if (b.pvp) { // 対戦：左にも祠（左右反転）
+      ctx.save(); ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0);
+      const ok = this.drawApproved(SKIN.images.shrine, s, 'human', true);
+      ctx.restore();
+      if (ok) return;
+    }
     const kind = BASE_BY_CHAPTER[b.stage.chapter] || BASE_KIND[b.stage.theme] || 'tower';
     if (this.drawApproved(SKIN.images.base[kind], s, 'human')) return;
     const art = baseArt(BASE_KIND[b.stage.theme] || 'tower'); // 章の絵が読めないときは仮のドット絵
@@ -383,7 +400,7 @@ export class Renderer {
   }
 
   // 承認済みの建物画像（{ src, width, footY }）。足元の中央を拠点の位置にそろえる
-  drawApproved(def, s, side) {
+  drawApproved(def, s, side, noClamp = false) {
     if (!def) return false;
     const ratio = s.hp / s.maxHp;
     const st = def.stages || [];
@@ -396,7 +413,7 @@ export class Renderer {
     const foot = (def.footY ?? img.naturalHeight) * k;
     ctx.imageSmoothingEnabled = true;
     // 2026-11-28：横に広い砦の絵は、画面の左はしで切れないように少し右へ寄せる（人間軍の拠点だけ）
-    const left = side === 'human' ? Math.max(s.x - w / 2, -8) : s.x - w / 2;
+    const left = side === 'human' && !noClamp ? Math.max(s.x - w / 2, -8) : s.x - w / 2;
     ctx.drawImage(img, left + hit, GROUND_Y + 12 - foot, w, h);
     ctx.imageSmoothingEnabled = false;
     if (!(st[1] && st[2])) this.damageMarks(ctx, s.x, GROUND_Y + 12 - foot, w, foot, ratio, side === 'demon' ? '#c26bff' : '#ff9a3a'); // 壊れ方の絵が無いときだけ
@@ -472,7 +489,7 @@ export class Renderer {
     const hover = apr ? (apr.hover || 0) : (FLOATING[e.key] || 0) * PIX;
     const float = hover ? hover + Math.sin(t * 4) * 3 : 0;
     // 召喚：魔法陣から下からせり上がる（0.35秒）
-    const summon = e.side === 'demon' ? Math.min(1, age / 0.35) : 1;
+    const summon = e.side === 'demon' || this.pvp ? Math.min(1, age / 0.35) : 1;
 
     ctx.fillStyle = 'rgba(0,0,0,.28)';
     ctx.beginPath(); ctx.ellipse(x, y, Math.max(12, sw * 0.38), 4.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -557,7 +574,7 @@ export class Renderer {
       const w = d.hero ? 64 : Math.max(20, Math.min(34, sw * 0.6));
       const h = d.hero ? 6 : 3;
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - w / 2 - 1, top - 1, w + 2, h + 2);
-      ctx.fillStyle = e.side === 'demon' ? '#c084fc' : (d.hero ? '#ff6b6b' : '#fbbf24');
+      ctx.fillStyle = this.pvp ? (e.side === this.mySide ? '#c084fc' : '#ff6b6b') : e.side === 'demon' ? '#c084fc' : (d.hero ? '#ff6b6b' : '#fbbf24');
       ctx.fillRect(x - w / 2, top, w * Math.max(0, e.hp / e.maxHp), h);
       if (d.hero) {
         ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a1030';
@@ -764,7 +781,7 @@ export class Renderer {
             ctx.fillStyle = '#5a5a66'; ctx.fillRect(-10, -6, 12, 2); ctx.fillRect(-10, 4, 12, 2);
             ctx.restore();
           } else if (f.shot === 'arrow') {
-            ctx.strokeStyle = f.side === 'human' ? '#5a3a1a' : '#ffe9b0'; ctx.lineWidth = 2;
+            ctx.strokeStyle = f.side === 'human' && !this.pvp ? '#5a3a1a' : '#ffe9b0'; ctx.lineWidth = 2;
             const s = Math.sign(f.to - f.from);
             ctx.beginPath(); ctx.moveTo(x - 12 * s, f.y - arc); ctx.lineTo(x, f.y - arc); ctx.stroke();
           } else {
@@ -932,11 +949,12 @@ export class Renderer {
     const k = m.w / L;
     ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5;
     ctx.strokeRect(m.x + this.camX * k, m.y - 1, VIEW_W * k, m.h + 2);
-    ctx.fillStyle = '#5a8ef0'; ctx.fillRect(m.x + b.base.x * k - 3, m.y, 6, m.h);
-    ctx.fillStyle = '#b26bff'; ctx.fillRect(m.x + b.shrine.x * k - 3, m.y, 6, m.h);
+    const mine = (s) => (this.pvp ? s === this.mySide : s === 'demon');
+    ctx.fillStyle = mine('human') ? '#b26bff' : '#5a8ef0'; ctx.fillRect(m.x + b.base.x * k - 3, m.y, 6, m.h);
+    ctx.fillStyle = mine('demon') ? '#b26bff' : '#5a8ef0'; ctx.fillRect(m.x + b.shrine.x * k - 3, m.y, 6, m.h);
     for (const e of b.entities) {
       if (e.state === 'dead') continue;
-      ctx.fillStyle = e.side === 'demon' ? '#e2c6ff' : (e.def.hero ? '#ff6b6b' : '#ffe08a');
+      ctx.fillStyle = this.pvp ? (mine(e.side) ? '#e2c6ff' : '#ff8a8a') : e.side === 'demon' ? '#e2c6ff' : (e.def.hero ? '#ff6b6b' : '#ffe08a');
       const s = e.def.hero ? 4 : 2;
       ctx.fillRect(m.x + e.x * k - s / 2, m.y + 2 + e.lane * (m.h - 6), s, e.def.hero ? 6 : 3);
     }

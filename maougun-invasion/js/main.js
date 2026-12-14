@@ -28,6 +28,7 @@ import { SCREEN_TIPS, LOSE_TIPS, SELF_HINT, FORM_GUIDE, UPGRADE_GUIDE } from './
 import { ScreenTutor } from './ui/screenTutor.js';
 import { CHAPTER1, STAGE_ORDER, chapterOf } from './data/stages.js';
 import { sound, battleSounds, installUiSounds } from './core/sound.js';
+import { initPvp } from './ui/pvp.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -48,15 +49,15 @@ const app = {
   lastResult: null,
 };
 
-const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scWorld'];
+const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scWorld', 'scVsMenu', 'scVsRoom', 'scVsResult'];
 // 画面ごとの BGM（2026-12-04）。届いた曲だけここに足す。載っていない画面では BGM を止める
 const MENU_BGM = 'assets/bgm/bgm_menu.mp3'; // 作戦会議（2026-12-04）。画面を移っても同じ曲なら続きから流れる
-const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM };
+const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM, scVsMenu: MENU_BGM, scVsRoom: MENU_BGM };
 // 戦闘の BGM（2026-12-04）。章ごとに決める。まだ届いていない曲は、届いている近い曲で代わりに鳴らす
 //   第1〜3章：進軍（bgm_battle_1）。第4〜7章：中盤（bgm_battle_2）。第8〜10章（bgm_battle_3）は届くまで中盤の曲で代用。壊滅した町は進軍。ボスが現れたら bgm_boss に切りかえ
 const BATTLE_BGM = { 1: 'assets/bgm/bgm_battle_1.mp3', 2: 'assets/bgm/bgm_battle_2.mp3' }; // 2：第4〜7章（2026-12-05）
 function battleBgm(stageId) {
-  const st = STAGES[stageId]; const ch = st ? st.chapter : 1;
+  const st = stageId === 'pvp' && app.battle ? app.battle.stage : STAGES[stageId]; const ch = st ? st.chapter : 1; // 対戦は背景の章の曲
   const want = typeof ch === 'number' ? (ch <= 3 ? 1 : ch <= 7 ? 2 : 3) : 1;
   return BATTLE_BGM[want] || (want === 3 && BATTLE_BGM[2]) || BATTLE_BGM[1]; // 第8〜10章の曲が届くまでは中盤の曲
 }
@@ -90,6 +91,7 @@ function toTitle() {
   show('scTitle');
 }
 $('btnContinue').addEventListener('click', () => toSelect());
+$('btnVs').addEventListener('click', () => { sound.play('page'); pvp.openMenu(); }); // 対戦（2026-12-14）
 $('btnNew').addEventListener('click', () => {
   if (hasSave()) { app.confirmFor = 'new'; $('ovConfirm').hidden = false; return; }
   startNew();
@@ -266,14 +268,15 @@ $('btnReconBack').addEventListener('click', toSelect);
 
 // 2026-12-13：編成のドラッグ＆ドロップ（長押しでつかんで、離した所に置く）。説明の途中はつかめない
 installFormDrag($('scForm'), (key, t) => {
-  const p = app.profile; const f = normalizeFormation(p);
+  const p = app.formProfile || app.profile; const f = normalizeFormation(p); // 対戦の編成は仮のプロフィール（本編のセーブは変えない）
   if (t === 'pool') { if (!f.units.includes(key) && !f.bosses.includes(key)) return; removeFromFormation(p, key); sound.play('cancel'); $('formHint').textContent = ''; }
   else if (t) {
     const r = placeInFormation(p, key, t.kind, t.index);
     sound.play(r.ok ? 'tap' : 'denied');
     $('formHint').textContent = r.ok ? '' : r.reason === 'kind' ? (BOSSES[key] ? '幹部は幹部の枠に置いてください' : '幹部の枠には幹部だけ置けます') : 'この魔物はまだ編成できません';
   } else return;
-  save(); if (app.formRedraw) app.formRedraw();
+  if (app.vsForm) app.vsForm.save(); else save();
+  if (app.formRedraw) app.formRedraw();
 }, () => !stutor.active);
 // 2026-12-13：並び替えボタン（強化画面・編成の控えで共通）。押すたびに 種類別 → 強さ順 → 仲間になった順 → 魔力順 → レベル順
 for (const id of ['btnUpSort', 'btnPoolSort']) $(id).addEventListener('click', () => {
@@ -300,8 +303,8 @@ function toForm(id) {
   if (STAGES[id].tutorial === 'hints' && !app.profile.story['tip:form'] && !stutor.active) stutor.start(FORM_GUIDE, () => { app.profile.story['tip:form'] = true; save(); });
   show('scForm');
 }
-$('btnSortie').addEventListener('click', () => { if (normalizeFormation(app.profile).units.length) startStage(app.stageId); });
-$('btnFormBack').addEventListener('click', () => toRecon(app.stageId));
+$('btnSortie').addEventListener('click', () => { if (app.vsForm) { app.vsForm.ready(); return; } if (normalizeFormation(app.profile).units.length) startStage(app.stageId); });
+$('btnFormBack').addEventListener('click', () => { if (app.vsForm) { app.vsForm.back(); return; } toRecon(app.stageId); });
 $('btnEnemyInfo').addEventListener('click', () => { renderEnemyInfo(app.stageId, app.profile); $('ovEnemy').hidden = false; });
 $('btnEnemyClose').addEventListener('click', () => { $('ovEnemy').hidden = true; });
 $('btnUnitClose').addEventListener('click', () => { $('ovUnit').hidden = true; });
@@ -329,24 +332,30 @@ const hud = new Hud({
   summon(key) {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canSummon(key);
+    if (chk.ok && b.pvp) { pvp.command({ type: 'summon', key }); return; } // 対戦：2台そろえて実行（ロックステップ）
     if (chk.ok) { b.queue({ type: 'summon', key }); tutor.notify('summon', key); }
     else { hud.deny(key); hud.toast(reasonText(chk, b.config.demonCap)); sound.play('denied'); }
   },
   furnace() {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canUpgradeFurnace();
+    if (chk.ok && b.pvp) { sound.play('furnace'); pvp.command({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); return; }
     if (chk.ok) { sound.play('furnace'); b.queue({ type: 'furnace' }); hud.toast(`魔力炉 Lv${b.furnaceLv + 1}！ 魔力の上限と回復が上がった`, true); tutor.notify('furnace'); }
     else { hud.toast(reasonText(chk)); sound.play('denied'); }
   },
   spell() {
     const b = app.battle; if (!b || app.screen !== 'battle') return;
     const chk = b.canCastSpell();
+    if (chk.ok && b.pvp) { sound.play('tap'); pvp.command({ type: 'spell' }); return; }
     if (chk.ok) { sound.play('tap'); b.queue({ type: 'spell' }); tutor.notify('spell'); }
     else { hud.toast(reasonText(chk)); sound.play('denied'); }
   },
-  speed(v) { clock.speed = v; hud.setSpeed(v); },
-  pause() { if (app.screen === 'battle' && app.battle && !app.battle.result && !tutor.pausing && !app.forced) setPaused(!clock.paused); },
+  speed(v) { if (app.battle && app.battle.pvp) return; clock.speed = v; hud.setSpeed(v); }, // 対戦は等速・一時停止なし
+  pause() { if (app.battle && app.battle.pvp) return; if (app.screen === 'battle' && app.battle && !app.battle.result && !tutor.pausing && !app.forced) setPaused(!clock.paused); },
 });
+
+// ---------- 対戦（プレイヤー VS プレイヤー・2026-12-14）。画面と通信は js/ui/pvp.js ----------
+const pvp = initPvp({ app, show, renderer, hud, sound, getProfile: () => app.profile, toTitle: () => toTitle() });
 
 // ---------- 特殊イベント「壊滅した町」（js/data/event_ruin.js） ----------
 // ①② 会話 → 特殊戦闘（強制敗北。③の台詞を吹き出しで）→ ④ → 選択肢 → ⑤A/B → ⑥ → ステージ選択
@@ -640,7 +649,7 @@ function fit() {
   document.documentElement.style.setProperty('--u', u + 'px');
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   renderer.resize(VIEW_W * u, VIEW_H * u, dpr);
-  if (portrait && app.screen === 'battle' && app.battle && !app.battle.result && !clock.paused) setPaused(true);
+  if (portrait && app.screen === 'battle' && app.battle && !app.battle.pvp && !app.battle.result && !clock.paused) setPaused(true);
 }
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', () => setTimeout(fit, 200));
@@ -649,7 +658,8 @@ window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 let drag = null;
 const toLogical = (ev) => {
   const r = canvas.getBoundingClientRect();
-  return { x: (ev.clientX - r.left) / r.width * VIEW_W, y: (ev.clientY - r.top) / r.height * VIEW_H };
+  const x = (ev.clientX - r.left) / r.width * VIEW_W;
+  return { x: renderer.mirror ? VIEW_W - x : x, y: (ev.clientY - r.top) / r.height * VIEW_H }; // 対戦のゲストは画面が左右反転
 };
 canvas.addEventListener('pointerdown', (ev) => {
   const b = app.battle; if (!b || app.screen !== 'battle') return;
@@ -705,18 +715,22 @@ function frame(now) {
   const b = app.screen === 'battle' || app.screen === 'scResult' ? app.battle : null;
   if (b) {
     if (app.screen === 'battle' && !b.result) {
-      const n = clock.advance(dt);
-      for (let i = 0; i < n; i++) b.step();
+      if (b.pvp) pvp.advance(dt); // 対戦：両者の入力がそろった分だけ進める
+      else {
+        const n = clock.advance(dt);
+        for (let i = 0; i < n; i++) b.step();
+      }
     }
     if (keysDown.has('ArrowLeft')) { renderer.camX -= 700 * dt; renderer.clampCam(b); }
     if (keysDown.has('ArrowRight')) { renderer.camX += 700 * dt; renderer.clampCam(b); }
-    if (app.screen === 'battle') { tutor.tick(b, now); tickForced(b); }
+    if (app.screen === 'battle' && !b.pvp) { tutor.tick(b, now); tickForced(b); }
     renderer.consume(b, onBattleEvent);
     if (app.screen === 'battle') battleSounds(frameEvents, b);
     frameEvents.length = 0;
-    renderer.render(b, clock.paused || b.result ? 1 : clock.alpha(), clock.paused ? 0 : dt * clock.speed);
+    if (b.pvp) renderer.render(b, b.result ? 1 : pvp.alpha(), dt);
+    else renderer.render(b, clock.paused || b.result ? 1 : clock.alpha(), clock.paused ? 0 : dt * clock.speed);
     hud.update(b);
-    if (b.result && !app.resultShown) showResult();
+    if (b.result && !app.resultShown && !b.pvp) showResult(); // 対戦の結果は js/ui/pvp.js（サーバーの確定を待つ）
   } else if (app.scene) {
     // 背景だけ（タイトル・ステージ選択・会話）：ゆっくり横へ流す
     if (app.screen === 'scTitle') { renderer.camX = (renderer.camX + dt * 18) % Math.max(1, app.scene.stage.length - VIEW_W); }
@@ -734,10 +748,10 @@ if (enemyPower() !== 1) { const t = document.createElement('div'); t.id = 'testB
 window.__game = {
   app, clock, renderer, talk, SKIN, sound,
   get battle() { return app.battle; },
-  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced, playEnding,
+  startStage, toSelect, toTitle, toRecon, toForm, tutor, stutor, startRuinEvent, tickForced, playEnding, pvp,
 };
 
-document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'battle' && app.battle && !app.battle.result) setPaused(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'battle' && app.battle && !app.battle.pvp && !app.battle.result) setPaused(true); });
 document.addEventListener('dblclick', (ev) => ev.preventDefault());
 
 applyUiSkin();
@@ -747,4 +761,5 @@ for (const r of document.querySelectorAll('.volume input[type=range]')) { const 
 preloadWorldMap();
 fit();
 toTitle();
+pvp.boot(); // 招待リンク（?room=）から開いた・対戦中にページを読み直した
 requestAnimationFrame(frame);

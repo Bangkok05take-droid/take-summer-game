@@ -27,8 +27,8 @@
           <button id="btnX1" type="button" class="on">×1</button><button id="btnX2" type="button">×2</button>
         </div>
       </div>
-      <div class="hpbox base"><span class="lbl">人間軍の拠点</span><span class="num" id="baseNum"></span><div class="bar"><i id="baseBar"></i></div></div>
-      <div class="hpbox shrine"><span class="lbl">魔王軍の祠</span><span class="num" id="shrineNum"></span><div class="bar"><i id="shrineBar"></i></div></div>
+      <div class="hpbox base"><span class="lbl" id="baseLbl">人間軍の拠点</span><span class="num" id="baseNum"></span><div class="bar"><i id="baseBar"></i></div></div>
+      <div class="hpbox shrine"><span class="lbl" id="shrineLbl">魔王軍の祠</span><span class="num" id="shrineNum"></span><div class="bar"><i id="shrineBar"></i></div></div>
       <div id="cap"><span id="capNum">0</span>/<span id="capMax">30</span>体</div>
 
       <div id="bottom">
@@ -60,6 +60,7 @@
           <button class="big" id="btnContinue" type="button">つづきから</button>
           <button class="big" id="btnNew" type="button">はじめから</button>
           <button class="small" id="btnFull" type="button">全画面にする</button>
+          <button class="vsBtn" id="btnVs" type="button"><b>対戦</b><small>友達と</small></button>
           <button class="small" id="btnReset" type="button">データリセット</button>
         </div>
         <div class="textSize" role="group" aria-label="文字の大きさ"><span>文字の大きさ</span><button type="button" data-ts="s">小</button><button type="button" data-ts="m">中</button><button type="button" data-ts="l">大</button></div>
@@ -111,9 +112,57 @@
         <div class="formGroup"><h3>通常モンスター <b id="formUnitCount"></b></h3><div class="formSlots" id="formUnits"></div></div>
         <div class="formGroup boss"><h3>幹部 <b id="formBossCount"></b></h3><div class="formSlots" id="formBosses"></div></div>
       </div>
+      <div class="vsBranch" id="vsBranch" hidden></div>
       <div class="formPool"><h3 class="sortHead">控え<span>タップで入れる／外す・長押しで動かす</span><button class="sortBtn" id="btnPoolSort" type="button">並び：種類別</button></h3><div class="poolList" id="formPool"></div></div>
       <footer class="selFoot"><button class="small" id="btnFormBack" type="button">もどる</button><span class="formHint" id="formHint" role="status"></span><button class="big sub" id="btnFormUpgrade" type="button">強化</button><button class="big" id="btnSortie" type="button">出撃！</button></footer>
     </section>
+
+    <!-- ===== 対戦（プレイヤー VS プレイヤー・2026-12-14） ===== -->
+    <section id="scVsMenu" class="screen vs" hidden>
+      <header class="selHead"><div><p class="eyebrow">プレイヤー VS プレイヤー</p><h2>対戦</h2></div></header>
+      <div class="vsMenuBody">
+        <label class="vsName"><span>あなたの名前</span><input id="vsName" type="text" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
+        <div class="vsCols">
+          <div class="vsCard"><h3>部屋を作る</h3><p>部屋番号を友達に送って、入ってもらいます。</p><button class="big" id="btnVsCreate" type="button">部屋を作る</button></div>
+          <div class="vsCard"><h3>部屋番号を入れる</h3><p>友達から届いた6桁の番号を入れます。</p><input id="vsCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="000000" autocomplete="off"><button class="big" id="btnVsJoin" type="button">入室する</button></div>
+        </div>
+        <p class="vsErr" id="vsMenuErr" role="alert"></p>
+      </div>
+      <footer class="selFoot"><button class="small" id="btnVsMenuBack" type="button">もどる</button></footer>
+    </section>
+
+    <section id="scVsRoom" class="screen vs" hidden>
+      <header class="selHead">
+        <div><p class="eyebrow">対戦の部屋</p><h2>部屋番号 <b id="vsRoomCode" class="vsCodeBig">------</b></h2></div>
+        <div class="vsShare"><button class="small" id="btnVsCopy" type="button">番号をコピー</button><button class="small line" id="btnVsLine" type="button">LINEで招待</button><button class="small" id="btnVsLink" type="button">リンクをコピー</button></div>
+      </header>
+      <div class="vsRoomBody">
+        <div class="vsPlayers" id="vsPlayers"></div>
+        <div class="vsRules" id="vsRules"></div>
+      </div>
+      <p class="vsInfo" id="vsRoomInfo" role="status"></p>
+      <footer class="selFoot"><button class="small" id="btnVsLeave" type="button">退室</button><span class="vsTimer" id="vsRoomTimer"></span><button class="big sub" id="btnVsUnready" type="button" hidden>編成をやり直す</button><button class="big" id="btnVsForm" type="button">編成する</button></footer>
+    </section>
+
+    <section id="scVsResult" class="screen vs" hidden>
+      <div class="vsResBox">
+        <h2 id="vsResTitle"></h2>
+        <p id="vsResReason"></p>
+        <table class="vsResTable" id="vsResTable"></table>
+        <p class="vsInfo" id="vsResInfo" role="status"></p>
+        <div class="vsResBtns"><button class="big sub" id="btnVsResLeave" type="button">退室</button><button class="big" id="btnVsRematch" type="button">もう一度対戦</button></div>
+      </div>
+    </section>
+
+    <div id="ovVsReveal" class="overlay" hidden>
+      <div class="vsReveal">
+        <h2 id="vsRevTitle"></h2>
+        <div class="vsRevArmies"><div class="vsArmy" id="vsRevMine"></div><div class="vsVs">VS</div><div class="vsArmy foe" id="vsRevFoe"></div></div>
+        <p class="vsRevRule" id="vsRevRule"></p>
+      </div>
+      <div class="vsCount" id="vsCount" hidden></div>
+    </div>
+    <div id="vsWait" hidden role="status"></div>
 
     <!-- ===== 会話 ===== -->
     <section id="scTalk" class="screen talk" hidden>
