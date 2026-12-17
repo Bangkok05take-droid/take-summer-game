@@ -34,7 +34,7 @@ function arenaLabel(labels, onPick, hitOnly) {
     el.style.width = (r.rx * 1.2 / MAP_W * 100) + '%'; el.style.height = (r.ry * 1.2 / MAP_H * 100) + '%';
   } else {
     el.className = 'worldLabel arena tap'; el.style.left = (r.cx / MAP_W * 100) + '%'; el.style.top = ((r.cy + r.ry * 0.5) / MAP_H * 100) + '%';
-    el.innerHTML = '<b>対戦</b><span>決戦場</span><small>友達と対戦</small>';
+    el.innerHTML = '<span>決戦場</span>'; // 2026-12-17：名前だけ
   }
   el.dataset.chapter = 'arena';
   if (onPick) el.addEventListener('click', () => onPick(CHAPTER_ARENA));
