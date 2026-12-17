@@ -244,6 +244,7 @@ button:focus-visible { outline: calc(var(--u) * 3) solid var(--gold2); outline-o
 /* 結果・戦利品・解放・一時停止 */
 #scResult, #scUnlock, .overlay { background: rgba(10, 4, 22, .62); }
 .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#ovUnit { z-index: 5; } /* 2026-12-17：強化画面の「並び」見出し（sticky・z-index 2）が説明の上に出ないように */
 .panel {
   min-width: calc(var(--u) * 440); max-width: calc(var(--u) * 660); padding: calc(var(--u) * 20) calc(var(--u) * 30);
   background: var(--panel); border: calc(var(--u) * 3) solid var(--gold); border-radius: calc(var(--u) * 20); text-align: center;
