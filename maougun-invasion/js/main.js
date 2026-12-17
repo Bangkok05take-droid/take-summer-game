@@ -2,6 +2,7 @@
  * 戦闘・時計・描画・操作をつなぐ */
 import { localizeDom, setLang, getLang } from './core/i18n.js';
 import { renderWorldMap, preloadWorldMap } from './ui/worldmap.js';
+import { CHAPTER_ARENA } from './data/stages.js';
 import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
 import { HUMANS } from './data/humans.js';
@@ -91,7 +92,7 @@ function toTitle() {
   show('scTitle');
 }
 $('btnContinue').addEventListener('click', () => toSelect());
-$('btnVs').addEventListener('click', () => { sound.play('page'); pvp.openMenu(); }); // 対戦（2026-12-14）
+// 2026-12-17：対戦はタイトルからではなく、ステージ選択・全体マップの「決戦場」から入る
 $('btnNew').addEventListener('click', () => {
   if (hasSave()) { app.confirmFor = 'new'; $('ovConfirm').hidden = false; return; }
   startNew();
@@ -186,7 +187,7 @@ function toSelect(ch) {
   const id = nextStage(app.profile) || STAGE_ORDER[STAGE_ORDER.length - 1];
   const show1 = ch && ch.stages ? ch : app.playedChapter || chapterOf(id);
   app.playedChapter = null;
-  const sceneId = show1.stages.includes(id) ? id : show1.stages[0];
+  const sceneId = show1.stages.includes(id) ? id : show1.stages[0] || id; // 決戦場はステージが無い（背景は専用の絵）
   makeScene(sceneId);
   renderer.centerOn(app.scene, app.scene.stage.length / 2);
   app.lastChapter = show1;
@@ -215,6 +216,7 @@ function toSelect(ch) {
   sc.addEventListener('click', (e) => { if (performance.now() - swiped < 300) { e.preventDefault(); e.stopPropagation(); } }, true); // スワイプの指を離した所のカードは押さない
 }
 function pickStage(id) {
+  if (id === 'arena') { sound.play('page'); pvp.openMenu(); return; } // 決戦場のカード → 対戦メニュー（2026-12-17）
   if (!isStageOpen(app.profile, id)) return;
   const key = 'before:' + id;
   const lines = [...(STORY.before[id] || [])];
@@ -355,7 +357,7 @@ const hud = new Hud({
 });
 
 // ---------- 対戦（プレイヤー VS プレイヤー・2026-12-14）。画面と通信は js/ui/pvp.js ----------
-const pvp = initPvp({ app, show, renderer, hud, sound, getProfile: () => app.profile, toTitle: () => toTitle() });
+const pvp = initPvp({ app, show, renderer, hud, sound, getProfile: () => app.profile, toTitle: () => toTitle(), toArena: () => toSelect(CHAPTER_ARENA) });
 
 // ---------- 特殊イベント「壊滅した町」（js/data/event_ruin.js） ----------
 // ①② 会話 → 特殊戦闘（強制敗北。③の台詞を吹き出しで）→ ④ → 選択肢 → ⑤A/B → ⑥ → ステージ選択

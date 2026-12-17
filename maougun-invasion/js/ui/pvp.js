@@ -112,7 +112,7 @@ export function initPvp(ctx) {
     connect(code, null, name);
   });
   $('vsCode').addEventListener('input', () => { $('vsCode').value = $('vsCode').value.replace(/\D/g, '').slice(0, 6); });
-  $('btnVsMenuBack').addEventListener('click', () => { closeNet(); ctx.toTitle(); });
+  $('btnVsMenuBack').addEventListener('click', () => { closeNet(); ctx.toArena ? ctx.toArena() : ctx.toTitle(); }); // 2026-12-17：決戦場（ステージ選択）へもどる
 
   /* ---------- 接続 ---------- */
   function connect(code, token, name) {
@@ -182,7 +182,7 @@ export function initPvp(ctx) {
     ['bosses', '幹部枠', [0, 1, 2], (v) => `${v}`],
     ['spell', '魔王の呪文', [true, false], (v) => (v ? 'アリ' : 'ナシ')],
     ['minutes', '制限時間', PR.MINUTES, (v) => `${v}分`],
-    ['chapter', '背景', ['random', ...PR.CHAPTER_IDS], (v) => (v === 'random' ? 'ランダム' : `第${v}章`)],
+    ['chapter', '背景', ['arena', 'random', ...PR.CHAPTER_IDS], (v) => (v === 'arena' ? '決戦場' : v === 'random' ? 'ランダム' : `第${v}章`)],
     ['growth', '育成', PR.GROWTHS, (v) => PR.GROWTH_LABEL[v]],
   ];
   function renderRoom() {
@@ -339,7 +339,7 @@ export function initPvp(ctx) {
     $('vsRevTitle').textContent = `${M.names[me] || '？'}軍 VS ${M.names[foe] || '？'}軍`;
     army($('vsRevMine'), me); army($('vsRevFoe'), foe);
     const r = M.rules;
-    $('vsRevRule').textContent = `第${M.chapter}章の戦場・制限時間${r.minutes}分・魔王の呪文${r.spell ? 'アリ' : 'ナシ'}・育成 ${PR.GROWTH_LABEL[r.growth]}`;
+    $('vsRevRule').textContent = `${M.chapter === 'arena' ? '決戦場' : `第${M.chapter}章の戦場`}・制限時間${r.minutes}分・魔王の呪文${r.spell ? 'アリ' : 'ナシ'}・育成 ${PR.GROWTH_LABEL[r.growth]}`;
     $('vsCount').hidden = true;
     S.screen = 'reveal';
     show(null);

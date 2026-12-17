@@ -70,7 +70,7 @@ function cleanRules(r = {}) {
   return {
     units: n(r.units, 1, 6, 6), bosses: n(r.bosses, 0, 2, 2), spell: r.spell !== false,
     minutes: [3, 5, 7].includes(r.minutes) ? r.minutes : 5,
-    chapter: r.chapter === 'random' || (Number.isInteger(r.chapter) && r.chapter >= 1 && r.chapter <= 10) ? r.chapter : 'random',
+    chapter: r.chapter === 'arena' || r.chapter === 'random' || (Number.isInteger(r.chapter) && r.chapter >= 1 && r.chapter <= 10) ? r.chapter : 'arena',
     growth: ['current', 'max', 'lv1'].includes(r.growth) ? r.growth : 'current',
   };
 }

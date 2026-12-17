@@ -9,7 +9,7 @@ import { UNITS, UNIT_ORDER, BOSSES, BOSS_ORDER, EVOLUTIONS } from './units.js';
 import { STAGE_ORDER, CHAPTERS, CONFIG } from './stages.js';
 import { newProfile, migrate, MAX_UNIT_LEVEL, UPGRADES, normalizeFormation, buildDeck, resolveMana, resolveSpell, resolveFurnace, canForm } from './progress.js';
 
-export const PVP_VERSION = 1; // 対戦のルール・戦闘の版。2台で違えば試合を始めない（ゲームを更新してもらう）
+export const PVP_VERSION = 2; // 対戦のルール・戦闘の版。2台で違えば試合を始めない（ゲームを更新してもらう）
 export const GROWTHS = ['current', 'max', 'lv1'];
 export const GROWTH_LABEL = { current: '現在', max: 'Lv.MAX', lv1: 'Lv.1' };
 export const GROWTH_DESC = {
@@ -19,7 +19,7 @@ export const GROWTH_DESC = {
 };
 export const MINUTES = [3, 5, 7];
 export const CHAPTER_IDS = CHAPTERS.filter((c) => !c.special && typeof c.id === 'number').map((c) => c.id);
-export const DEFAULT_RULES = { units: 6, bosses: 2, spell: true, minutes: 5, chapter: 'random', growth: 'current' };
+export const DEFAULT_RULES = { units: 6, bosses: 2, spell: true, minutes: 5, chapter: 'arena', growth: 'current' }; // 2026-12-17：背景のはじめは決戦場
 export const PVP_FPS = 30;
 export const PVP_LENGTH = 1500;     // 戦場の長さ（どの章の背景でも同じ）
 export const PVP_SHRINE_HP = 10000; // 祠の最大HP（両軍とも同じ）
@@ -33,7 +33,7 @@ export function cleanRules(r = {}) {
     bosses: n(r.bosses, 0, 2, DEFAULT_RULES.bosses),
     spell: r.spell !== false,
     minutes: MINUTES.includes(r.minutes) ? r.minutes : DEFAULT_RULES.minutes,
-    chapter: r.chapter === 'random' || CHAPTER_IDS.includes(r.chapter) ? r.chapter : 'random',
+    chapter: r.chapter === 'arena' || r.chapter === 'random' || CHAPTER_IDS.includes(r.chapter) ? r.chapter : 'arena',
     growth: GROWTHS.includes(r.growth) ? r.growth : DEFAULT_RULES.growth,
   };
 }
@@ -41,6 +41,7 @@ export const framesFor = (rules) => rules.minutes * 60 * PVP_FPS; // 3分＝5400
 
 // 試合の戦場（背景だけ章のもの。人間軍・章の仕掛けは無し）
 export function pvpStage(chapter) {
+  if (chapter === 'arena') return { id: 'pvp', chapter: 10, bg: 'arena', arena: true, name: '決戦場', length: PVP_LENGTH, shrineHp: PVP_SHRINE_HP, baseHp: PVP_SHRINE_HP, mana: PVP_MANA, theme: 'plaza', spawns: [] }; // 決戦場（曲は終盤の戦闘曲）
   return { id: 'pvp', chapter, name: '対戦', length: PVP_LENGTH, shrineHp: PVP_SHRINE_HP, baseHp: PVP_SHRINE_HP, mana: PVP_MANA, theme: 'plaza', spawns: [] };
 }
 

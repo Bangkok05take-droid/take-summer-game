@@ -286,7 +286,7 @@ export class Renderer {
     const sy = this.reduced ? 0 : (Math.random() - 0.5) * this.shake;
 
     // 背景：承認済み画像があればそれを、無ければ仮の背景
-    const bgDef = SKIN.images.stageBg[b.stage.id] || SKIN.images.stageBg['chapter' + b.stage.chapter];
+    const bgDef = (b.stage.bg && SKIN.images.stageBg[b.stage.bg]) || SKIN.images.stageBg[b.stage.id] || SKIN.images.stageBg['chapter' + b.stage.chapter];
     const bgImg = bgDef && getImage(bgDef.src);
     const bd = bgImg ? null : backdrop(b.stage);
     if (bgImg) this.drawStageImage(b, bgImg, bgDef); else this.drawLayers(bd);
