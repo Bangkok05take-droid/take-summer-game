@@ -25,6 +25,7 @@ export class Hud {
       $('tagChap').textContent = `${battle.names[me] || '？'}軍 VS ${battle.names[foe] || '？'}軍`;
       $('baseLbl').textContent = `${battle.names[foe] || '相手'}軍の祠`; $('shrineLbl').textContent = `${battle.names[me] || 'あなた'}軍の祠（あなた）`;
       $('btnSpell').hidden = !battle.spellOn;
+      $('tagStage').textContent = ''; // 残り時間は画面上の真ん中の時計（js/fx/duelTimer.js）で出す（2026-12-17）
     } else {
       const ch = chapterOf(stage.id);
       $('tagChap').textContent = ch.special ? '特別' : `第${ch.id}章 ${ch.name}`;
@@ -67,7 +68,6 @@ export class Hud {
     $('baseBar').style.transform = pct(L.hp / L.maxHp);
     $('shrineNum').textContent = `${Math.max(0, Math.ceil(R.hp))}/${R.maxHp}`;
     $('baseNum').textContent = `${Math.max(0, Math.ceil(L.hp))}/${L.maxHp}`;
-    if (b.pvp) { const left = Math.max(0, Math.ceil((b.limitFrames - b.frame) / 30)); const t = `残り ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if ($('tagStage').textContent !== t) $('tagStage').textContent = t; }
     $('manaNum').textContent = Math.floor(b.mana);
     $('manaMax').textContent = '/' + Math.round(b.manaMax);
     $('manaBar').style.transform = pct(b.mana / b.manaMax);

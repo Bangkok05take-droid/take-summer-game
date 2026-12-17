@@ -46,7 +46,7 @@ export const EN = {
   '対戦できるページを開く': 'Open the versus page',
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（サーバーの返事が不正）': "Can't reach the server. Check your connection and try again. (bad server reply)",
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（通信できない）': "Can't reach the server. Check your connection and try again. (no connection)",
-  '決戦場': 'Arena', '友達と対戦': 'Versus a friend', 'スマホ2台で対戦': 'Two phones, head to head',
+  'タイムアップ！': 'TIME UP!', '決戦場': 'Arena', '友達と対戦': 'Versus a friend', 'スマホ2台で対戦': 'Two phones, head to head',
   '相手の通信が切れました。': "Your opponent's connection dropped.",
   '祠を破壊した！': 'You destroyed the shrine!', '祠が破壊された…': 'Your shrine was destroyed...',
   '時間切れ（祠の残りHPの割合で判定）': "Time's up (judged by remaining shrine HP %)",

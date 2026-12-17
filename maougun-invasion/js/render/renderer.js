@@ -322,6 +322,7 @@ export class Renderer {
     } else x = range ? -extra * (this.camX / range) : -extra / 2;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(img, x, def.offsetY || 0, w, h);
+    this.lastBg = { x, y: def.offsetY || 0, w, h }; // 背景を描いた位置（論理ドット）。対戦のタイムアップ演出の火口の位置に使う
     if (def.tint) { ctx.fillStyle = def.tint; ctx.fillRect(0, 0, VIEW_W, VIEW_H); } // 暗くする（壊滅した町の仮の背景など）
     ctx.imageSmoothingEnabled = false;
     if (h + (def.offsetY || 0) < VIEW_H) { ctx.fillStyle = '#1a0d29'; ctx.fillRect(0, h + (def.offsetY || 0), VIEW_W, VIEW_H); }

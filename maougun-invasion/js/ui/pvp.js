@@ -15,6 +15,8 @@ import { renderFormation } from './screens.js';
 import { addToFormation, removeFromFormation, normalizeFormation } from '../data/progress.js';
 import * as PR from '../data/pvpRules.js';
 import { tr } from '../core/i18n.js';
+import '../fx/volcanoTimeout.js'; // window.VolcanoTimeout（タイムアップの噴火）
+import '../fx/duelTimer.js'; // window.DuelTimer（残り時間の時計）
 import { PvpNet, createRoom, saveSession, loadSession, clearSession } from '../net/pvpNet.js';
 
 const TURN = 3;        // 1区間のコマ数
@@ -363,7 +365,7 @@ export function initPvp(ctx) {
     const M = S.match; const b = M.battle;
     $('ovVsReveal').hidden = true;
     app.battle = b; app.stageId = 'pvp'; app.resultShown = false; app.forced = false;
-    renderer.fx = []; renderer.mirror = S.side === 'human'; renderer.mySide = S.side;
+    renderer.fx = []; renderer.mirror = S.side === 'human'; renderer.mySide = S.side; fxT0 = 0;
     renderer.centerOn(b, b.home(S.side).x);
     hud.build(b, b.stage);
     S.screen = 'battle';
@@ -371,12 +373,50 @@ export function initPvp(ctx) {
     if (b.frame === 0) S.lock.sendUpTo(DELAY);
   }
 
+  /* ---------- 時計とタイムアップの演出（2026-12-17）：いちばん手前の透明な canvas（#fxTop）に描く ---------- */
+  // 時計は対戦中ずっと画面上の真ん中。時間切れで試合が終わったら、決戦場では火山が噴火して「タイムアップ！」（約2.65秒）→ 結果。
+  // 勝敗は試合の計算（とサーバーの確定）のまま。演出は見た目だけで、2台で時刻を合わせない
+  const TOP = $('fxTop'); const tctx = TOP.getContext('2d'); const FIELD = $('field');
+  const plate = new Image(); plate.src = 'assets/approved/ui/duel_timer.png';
+  let fxT0 = 0; let topDirty = false;
+  const fxLeft = () => (fxT0 ? Math.max(0, window.VolcanoTimeout.duration - (performance.now() - fxT0) / 1000) : 0);
+  function startTimeUp() {
+    const M = S.match; if (fxT0 || !M || S.screen !== 'battle' || !M.battle.stage.arena) return; // 火山があるのは決戦場の背景だけ
+    fxT0 = performance.now(); sound.play('explode');
+  }
+  function drawTop() {
+    requestAnimationFrame(drawTop);
+    if (TOP.width !== FIELD.width || TOP.height !== FIELD.height) { TOP.width = FIELD.width; TOP.height = FIELD.height; }
+    const M = S.match; const b = M && M.battle;
+    const on = !!(b && S.screen === 'battle' && app.battle === b);
+    if (!on && !topDirty) return;
+    tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, TOP.width, TOP.height); topDirty = false;
+    if (!on) return;
+    topDirty = true;
+    if (!b.result) { // 残り時間（小数つき）。区間の途中の分も足して、なめらかに
+      const a = S.lock ? Math.min(1, S.lock.acc) : 0;
+      if (plate.complete && plate.naturalWidth) window.DuelTimer.draw(tctx, plate, (b.limitFrames - b.frame - a) / 30);
+      return;
+    }
+    if (!fxT0) return;
+    const t = (performance.now() - fxT0) / 1000;
+    if (t >= window.VolcanoTimeout.duration) return;
+    if (t < 0.46 && plate.complete && plate.naturalWidth) window.DuelTimer.draw(tctx, plate, 0); // 00:00 を少しだけ
+    renderer.centerOn(b, b.stage.length / 2); // 火山が見える真ん中の画角へ
+    const g = renderer.lastBg; if (!g) return;
+    let x = (g.x + g.w * 0.5) * renderer.scale; const y = (g.y + g.h * 0.177) * renderer.scale; // 火口：背景の左から50%・上から17.7%
+    if (renderer.mirror) x = TOP.width - x; // ゲストは画面が左右反転
+    window.VolcanoTimeout.draw(tctx, t, x, y);
+  }
+  requestAnimationFrame(drawTop);
+
   /* ---------- 戦闘中 ---------- */
   function advance(dt) {
     const L = S.lock; if (!L || !S.match || S.match.final) return;
     L.advance(dt);
     updateWait();
     const b = S.match.battle;
+    if (b.result && b.endReason === 'time') startTimeUp();
     if (b.result && !S.match.reported) { S.match.reported = true; send({ t: 'result', mid: S.match.mid, winner: b.winner, reason: b.endReason, frame: b.frame }); }
   }
   function updateWait() {
@@ -431,7 +471,8 @@ export function initPvp(ctx) {
     if (!b.result) b.forceEnd(f.winner, f.reason);
     app.resultShown = true;
     S.peerDown = 0; updateWait();
-    setTimeout(showResult, S.screen === 'battle' ? 1000 : 0);
+    if (f.reason === 'time' && !f.void) startTimeUp(); // 相手のほうが先に時間切れを知らせてきたとき
+    setTimeout(showResult, S.screen === 'battle' ? (fxT0 ? fxLeft() * 1000 + 150 : 1000) : 0); // 演出のあいだは結果を出さない
   }
   function showResult() {
     const M = S.match; if (!M) return;
@@ -467,7 +508,7 @@ export function initPvp(ctx) {
   $('btnVsRematch').addEventListener('click', () => { send({ t: 'rematch' }); $('btnVsRematch').disabled = true; sound.play('tap'); });
   $('btnVsResLeave').addEventListener('click', () => { send({ t: 'leave' }); setTimeout(closeNet, 300); clearSession(); endMatch(); openMenu(); });
   function endMatch() {
-    S.match = null; S.lock = null; S.peerDown = 0;
+    S.match = null; S.lock = null; S.peerDown = 0; fxT0 = 0;
     if (app.battle && app.battle.pvp) app.battle = null;
     renderer.mirror = false;
     $('ovVsReveal').hidden = true; $('vsWait').hidden = true;
