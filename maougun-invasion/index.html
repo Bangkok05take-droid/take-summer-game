@@ -219,7 +219,17 @@
         <div class="upCol"><h3 class="sortHead">魔物<button class="sortBtn" id="btnUpSort" type="button">並び：種類別</button></h3><ul id="upUnits"></ul></div>
         <div class="upCol"><h3>大魔王の力</h3><ul id="upGlobal"></ul></div>
       </div>
-      <footer class="selFoot"><button class="big" id="btnUpBack" type="button">もどる</button></footer>
+      <footer class="selFoot"><button class="big sub bookBtn" id="btnBook" type="button">モンスター図鑑</button><button class="big" id="btnUpBack" type="button">もどる</button></footer>
+    </section>
+
+    <!-- ===== モンスター図鑑（強化画面の左下から・2026-12-17） ===== -->
+    <section id="scBook" class="screen" hidden>
+      <header class="selHead">
+        <div><p class="eyebrow">モンスター図鑑</p><h2>魔王軍の魔物たち</h2></div>
+        <div class="selInfo"><span class="pill" id="bookCount"></span></div>
+      </header>
+      <div class="bookList" id="bookList"></div>
+      <footer class="selFoot"><span class="bookNote">仲間の魔物をタップすると、くわしい説明が見られます</span><button class="big" id="btnBookBack" type="button">もどる</button></footer>
     </section>
 
     <!-- ===== 敵軍情報（編成画面から） ===== -->
