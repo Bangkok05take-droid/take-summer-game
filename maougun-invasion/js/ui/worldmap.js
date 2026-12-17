@@ -2,7 +2,7 @@
 // 色つきの地図（worldmap_color）と、同じ構図のシルエットの地図（worldmap_dark）を重ねる。
 // 制圧した章（その章の最後のステージをクリア）の場所だけ、ふちをぼかした楕円で色つきの地図を見せる。
 // 2026-12-02：地図を新しい絵に差し替え。ゲームクリア（全10章を制圧）後は「魔王軍が世界を侵略した地図」（worldmap_conquered）を出す。
-import { CHAPTERS } from '../data/stages.js';
+import { CHAPTERS, CHAPTER_ARENA } from '../data/stages.js';
 import { isStageOpen, completeDone, allComplete } from '../data/progress.js';
 
 const COLOR_SRC = 'assets/approved/ui/worldmap_color.jpg';
@@ -24,6 +24,22 @@ export const REGIONS = {
   9: { cx: 925, cy: 205, rx: 255, ry: 105, label: '王都' },
   10: { cx: 1210, cy: 70, rx: 235, ry: 85, label: '天空の聖域' },
 };
+
+// 決戦場（2026-12-17）：北西の火山のふもとの高原。いつでも入れる（友達との対戦）
+export const ARENA = { cx: 480, cy: 165, rx: 150, ry: 95, label: '決戦場' };
+function arenaLabel(labels, onPick, hitOnly) {
+  const el = document.createElement('div'); const r = ARENA;
+  if (hitOnly) { // 完全制覇の地図：名前札は出さず、見えない当たり判定だけ
+    el.className = 'worldHit'; el.style.left = ((r.cx - r.rx * 0.6) / MAP_W * 100) + '%'; el.style.top = ((r.cy - r.ry * 0.6) / MAP_H * 100) + '%';
+    el.style.width = (r.rx * 1.2 / MAP_W * 100) + '%'; el.style.height = (r.ry * 1.2 / MAP_H * 100) + '%';
+  } else {
+    el.className = 'worldLabel arena tap'; el.style.left = (r.cx / MAP_W * 100) + '%'; el.style.top = ((r.cy + r.ry * 0.5) / MAP_H * 100) + '%';
+    el.innerHTML = '<b>対戦</b><span>決戦場</span><small>友達と対戦</small>';
+  }
+  el.dataset.chapter = 'arena';
+  if (onPick) el.addEventListener('click', () => onPick(CHAPTER_ARENA));
+  labels.appendChild(el);
+}
 
 const cache = {};
 function load(src) {
@@ -64,6 +80,7 @@ export async function renderWorldMap(p, canvas, labels, countEl, onPick = null) 
       el.style.left = ((r.cx - r.rx * 0.6) / MAP_W * 100) + '%'; el.style.top = ((r.cy - r.ry * 0.6) / MAP_H * 100) + '%';
       el.style.width = (r.rx * 1.2 / MAP_W * 100) + '%'; el.style.height = (r.ry * 1.2 / MAP_H * 100) + '%';
       el.addEventListener('click', () => onPick(c)); labels.appendChild(el); }
+    arenaLabel(labels, onPick, true);
     const conq = await load(CONQ_SRC);
     const ctx = canvas.getContext('2d'); canvas.width = MAP_W; canvas.height = MAP_H;
     if (conq) ctx.drawImage(conq, 0, 0, MAP_W, MAP_H); else { const c = await load(COLOR_SRC); if (c) ctx.drawImage(c, 0, 0, MAP_W, MAP_H); }
@@ -83,6 +100,7 @@ export async function renderWorldMap(p, canvas, labels, countEl, onPick = null) 
     if (onPick && (got || now)) { el.classList.add('tap'); el.addEventListener('click', () => onPick(c)); }
     labels.appendChild(el);
   }
+  arenaLabel(labels, onPick, false);
   const [color, dark] = await Promise.all([load(COLOR_SRC), load(DARK_SRC)]);
   const ctx = canvas.getContext('2d');
   canvas.width = MAP_W; canvas.height = MAP_H;
@@ -90,7 +108,6 @@ export async function renderWorldMap(p, canvas, labels, countEl, onPick = null) 
   ctx.drawImage(dark, 0, 0, MAP_W, MAP_H);
   // 2026-12-04：その章に足を踏み入れたら（最初のステージに挑めるようになったら）色がつく。制圧の前から明るくなる
   const lit = CHAPTERS.filter((c) => isConquered(p, c) || isOpen(p, c));
-  if (!lit.length) return;
   // 2026-12-03：都市のまわりの土地にも色がつくように、地図全体を章ごとの「なわばり」に分ける。
   //   各点を、いちばん近い章（楕円の大きさで割った距離）のものとし、制圧した章のなわばりを白く塗ってから、ぼかしてふちをなじませる
   const m = document.createElement('canvas'); m.width = MAP_W; m.height = MAP_H;
@@ -98,10 +115,10 @@ export async function renderWorldMap(p, canvas, labels, countEl, onPick = null) 
   const G = 8; const gw = Math.ceil(MAP_W / G); const gh = Math.ceil(MAP_H / G);
   const small = document.createElement('canvas'); small.width = gw; small.height = gh;
   const sc = small.getContext('2d'); const img = sc.createImageData(gw, gh);
-  const ids = Object.keys(REGIONS).map(Number); const got = new Set(lit.map((c) => c.id));
+  const ids = [...Object.keys(REGIONS).map(Number), 'arena']; const got = new Set([...lit.map((c) => c.id), 'arena']); // 決戦場のあたりはいつも色つき
   for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
     const x = gx * G + G / 2; const y = gy * G + G / 2; let best = Infinity; let who = 0;
-    for (const id of ids) { const r = REGIONS[id]; const d = ((x - r.cx) / r.rx) ** 2 + ((y - r.cy) / r.ry) ** 2; if (d < best) { best = d; who = id; } }
+    for (const id of ids) { const r = id === 'arena' ? ARENA : REGIONS[id]; const d = ((x - r.cx) / r.rx) ** 2 + ((y - r.cy) / r.ry) ** 2; if (d < best) { best = d; who = id; } }
     if (got.has(who)) { const k = (gy * gw + gx) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = img.data[k + 3] = 255; }
   }
   sc.putImageData(img, 0, 0);

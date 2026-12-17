@@ -2,7 +2,7 @@
 import { tr, isEn } from '../core/i18n.js';
 import { SKIN } from '../data/skin.js';
 import { sound } from '../core/sound.js';
-import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX } from '../data/stages.js';
+import { STAGES, CHAPTER1, CHAPTERS, CHAPTER_EX, CHAPTER_ARENA } from '../data/stages.js';
 import { UNITS, BOSSES, UNIT_ORDER, BOSS_ORDER, ATTACK_TYPES, EVOLUTIONS, ALL_DEMONS } from '../data/units.js';
 import { HUMANS } from '../data/humans.js';
 import { enemiesOf, reconLine, reconTips } from '../data/recon.js';
@@ -43,10 +43,11 @@ const LAYOUT = {
   5: { x: [166, 467, 768, 1069, 1370], y: [430, 500, 430, 500, 430], s: 0.74 },
 };
 export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
-  $('selChap').textContent = ch.special ? '特別' : `第${ch.id}章`;
+  $('selChap').textContent = ch.arena ? '決戦場' : ch.special ? '特別' : `第${ch.id}章`;
+  $('scSelect').classList.toggle('arena', !!ch.arena); // 決戦場：専用の背景の絵（2026-12-17）
   $('selChapName').textContent = ch.name;
   { // 章の星の合計・コンプリート（2026-12-09）
-    const cs = ch.special ? null : chapterStars(p, ch); const el = $('selChapStars');
+    const cs = ch.special || ch.arena ? null : chapterStars(p, ch); const el = $('selChapStars');
     el.hidden = !cs || !cs.max;
     if (cs && cs.max) { el.innerHTML = completeDone(p, ch.id) ? '<b>COMPLETE</b>' : `★ ${cs.got}<small>/${cs.max}</small>`; el.classList.toggle('done', completeDone(p, ch.id)); }
   }
@@ -60,11 +61,11 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   // 「特別」（壊滅した町）はイベントのあとだけ出す。オルドを仲間にしたあとは出さない（2026-12-09）
   const ruinEv = p.events && p.events.ruin;
   const ruinOpen = !!(ruinEv && ruinEv.done && !ruinEv.recruited);
-  for (const c of ruinOpen ? [...CHAPTERS, CHAPTER_EX] : CHAPTERS) {
-    const on = c === ch; const open = c.special || isStageOpen(p, c.stages[0]);
-    const kind = on ? 'selected' : c.special ? 'special' : 'normal';
-    const t = document.createElement('button'); t.type = 'button'; t.className = `chapTab ${kind}` + (on ? ' on' : '') + (c.special ? ' special' : '') + (open ? '' : ' locked'); t.dataset.chapter = c.id;
-    const label = c.special ? '特別' : `第${c.id}章`;
+  for (const c of ruinOpen ? [...CHAPTERS, CHAPTER_ARENA, CHAPTER_EX] : [...CHAPTERS, CHAPTER_ARENA]) { // 決戦場は第10章のとなり（2026-12-17）
+    const on = c === ch; const open = c.special || c.arena || isStageOpen(p, c.stages[0]);
+    const kind = on ? 'selected' : c.special || c.arena ? 'special' : 'normal';
+    const t = document.createElement('button'); t.type = 'button'; t.className = `chapTab ${kind}` + (on ? ' on' : '') + (c.special ? ' special' : '') + (c.arena ? ' arena' : '') + (open ? '' : ' locked'); t.dataset.chapter = c.id;
+    const label = c.arena ? '決戦場' : c.special ? '特別' : `第${c.id}章`;
     t.innerHTML = `<img src="${SEL}tab-${kind}.png" alt=""><span class="tl">${label}</span>` + (open ? '' : `<img class="lk" src="${SEL}lock.png" alt="">`);
     t.disabled = !open; t.setAttribute('aria-label', label + (open ? '' : '（未解放）'));
     if (onChapter) t.addEventListener('click', () => { if (!on) sound.play('page'); onChapter(c); }); // 章の切りかえ
@@ -75,6 +76,18 @@ export function renderSelect(p, onPick, ch = CHAPTER1, onChapter = null) {
   const ids = ch.stages;
   const lay = LAYOUT[Math.min(5, ids.length)] || LAYOUT[3];
   const map = $('stageMap'); map.innerHTML = '';
+  if (ch.arena) { // 決戦場：カードは1枚だけ。押すと対戦メニュー（2026-12-17）
+    const d = CARD.next; const w = d.w; const h = d.h; const x = LAYOUT[1].x[0] - w / 2; const y = LAYOUT[1].y[0] - h / 2;
+    const g = document.createElement('img'); g.className = 'glowNext'; g.alt = ''; g.src = SEL + 'glow-next.png';
+    g.style.cssText = `--x:${x - 32};--y:${y - 32};--w:${w + 64};--h:${h + 64}`; map.appendChild(g);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'node next arenaCard'; b.dataset.stage = 'arena';
+    b.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};--s:1`;
+    b.innerHTML = `<img class="frame" src="${SEL}card-next.png" alt=""><span class="id" style="top:${d.id[0] * 100}%;font-size:calc(var(--k) * ${d.id[1]})">決戦場</span><span class="nm" style="top:${d.nm[0] * 100}%;font-size:calc(var(--k) * ${d.nm[1]})">友達と対戦</span><span class="exSt">スマホ2台で対戦</span>`;
+    b.setAttribute('aria-label', '決戦場・友達と対戦');
+    b.addEventListener('click', () => onPick('arena'));
+    map.appendChild(b);
+    return;
+  }
   const next = nextStage(p);
   const ruin = p.events && p.events.ruin;
   const info = ids.map((id, i) => {

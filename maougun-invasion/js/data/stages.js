@@ -60,6 +60,8 @@ export const CHAPTERS = [CHAPTER1, CHAPTER2, CHAPTER3, CHAPTER4, CHAPTER5, CHAPT
 // 全ステージの順番（章をまたいで、前のステージをクリアすると次が開く）
 export const STAGE_ORDER = CHAPTERS.flatMap((c) => c.stages);
 // 特別（2026-11-25）：特殊イベント「壊滅した町」。ステージ選択の「特別」タブ（イベントのあとだけ出る）。通常の進行（STAGE_ORDER）には入れない
+// 決戦場（2026-12-17）：友達との対戦の場所。ステージ選択では第10章のとなりのタブ、全体マップでは北西の火山の高原。ステージは持たない
+export const CHAPTER_ARENA = { id: 'arena', name: '友達と対戦', stages: [], arena: true };
 export const CHAPTER_EX = { id: 'ex', name: '壊滅した町', stages: ['ex-1'], special: true };
 export const chapterOf = (id) => (id === 'ex-1' ? CHAPTER_EX : CHAPTERS.find((c) => c.stages.includes(id)) || CHAPTER1);
 

@@ -859,3 +859,8 @@ body.portrait #rotate { display: flex; }
 .vsResTable small { font-weight: 700; color: #cdb8f2; margin-left: .3em; }
 .vsResBtns { display: flex; justify-content: center; gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 6); }
 #btnVsOpenPage:not([hidden]) { display: block; margin: 0 auto; } /* 試遊ページなど対戦できない画面で、公開ページへ */
+/* ===== 決戦場（2026-12-17）：ステージ選択の背景の絵・タブ・全体マップの札 ===== */
+#scSelect.arena { background: linear-gradient(180deg, rgba(12, 5, 28, .45), rgba(12, 5, 28, 0) 26%, rgba(12, 5, 28, 0) 72%, rgba(12, 5, 28, .4)), url(../assets/approved/ui/select/arena-select.png) center / cover no-repeat, #1a3a8a; }
+.worldLabel.arena { border-color: #ff8a5b; color: #fff3d0; background: linear-gradient(180deg, rgba(150, 40, 30, .9), rgba(80, 15, 20, .9)); box-shadow: 0 0 calc(var(--u) * 12) rgba(255, 120, 70, .75); }
+.worldLabel.arena b { color: #ffd2a8; }
+.worldLabel.arena small { font-size: .8em; color: #ffe0c8; }
