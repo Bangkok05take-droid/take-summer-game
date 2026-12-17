@@ -187,7 +187,7 @@ export const SKIN = {
       chapter9: { src: 'assets/approved/bg/ch9_capital.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：人間界の王都の本番背景（2172×724・道の上端 y≈533）。4ステージ共通。2026-11-29：ユーザー支給の新しい絵に差し替え（同じ大きさ・道の高さも同じ）
       chapter8: { src: 'assets/approved/bg/ch8_magic.png', scale: 0.85, offsetY: -75, parallax: 0.35, focus: 0.5 }, // 2026-11-25：魔法都市の本番背景（2172×724・道の上端 y≈533）。4ステージ共通
       chapter7: { src: 'assets/approved/bg/ch7_holy.png', scale: 0.95, offsetY: -147, parallax: 0.35, focus: 0.5 }, // 2026-11-25：聖なる都の本番背景（2172×724・道の上端 y≈553）。2ステージ共通
-      arena: { src: 'assets/approved/bg/arena_battle.png', scale: 0.95, offsetY: -147, parallax: 0.35, focus: 0.5 }, // 2026-12-17：決戦場（対戦）の背景（2172×724・土の道 y≈535〜590）
+      arena: { src: 'assets/approved/bg/arena_battle.png', scale: 0.75, offsetY: -3, parallax: 0.35, focus: 0.5 }, // 2026-12-17：決戦場（対戦）の背景（2172×724・土の道 y≈535〜590）。タイムアップで噴火する火口（上から17.7%）が見えるよう、絵の高さ全体を画面に入れる
       chapter3: { src: 'assets/approved/bg/ch3_castle_v2.png', scale: 1.22, offsetY: -358, parallax: 0.35, focus: 0.5 },
     },
     // 人間軍の拠点（tower：1-1〜1-3、gate：1-4、castle：1-5）と、魔王軍の祠。{ src, width, footY }
