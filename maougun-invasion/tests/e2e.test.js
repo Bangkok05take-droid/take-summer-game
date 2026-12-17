@@ -408,8 +408,9 @@ try {
     await p7.waitForTimeout(100);
     if (await p7.locator('#scUnlock').isVisible()) await p7.tap('#btnUnlockNext');
     await p7.tap('#btnUpgrade'); await p7.waitForTimeout(100);
-    check('魔力回復のあと、強化画面に進化の欄が出る（進化先はデザイン待ち）', (await p7.locator('#upUnits .evo').count()) >= 8);
-    await p7.tap('#btnUpBack');
+    await p7.tap('#btnTemple'); await p7.waitForTimeout(100);
+    check('魔力回復のあと、進化の神殿に進化の欄が出る（強化画面には進化ボタンなし）', (await p7.locator('#templeUnits .evo').count()) >= 8 && (await p7.locator('#upUnits [data-evolve]').count()) === 0);
+    await p7.tap('#btnTempleBack'); await p7.tap('#btnUpBack');
     await p7.evaluate(() => window.__game.startStage('6-3'));
     await win7();
     const again7 = await p7.locator('#scTalk').isVisible();

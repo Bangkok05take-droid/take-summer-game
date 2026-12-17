@@ -3,6 +3,7 @@
 import { localizeDom, setLang, getLang } from './core/i18n.js';
 import { renderWorldMap, preloadWorldMap } from './ui/worldmap.js';
 import { renderBook, openBookEntry } from './ui/book.js';
+import { renderTemple } from './ui/temple.js';
 import { CHAPTER_ARENA } from './data/stages.js';
 import { createBattle, STEP } from './core/battle.js';
 import { createClock } from './core/clock.js';
@@ -51,10 +52,10 @@ const app = {
   lastResult: null,
 };
 
-const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scBook', 'scWorld', 'scVsMenu', 'scVsRoom', 'scVsResult'];
+const SCREENS = ['scTitle', 'scSelect', 'scRecon', 'scForm', 'scResult', 'scUnlock', 'scUpgrade', 'scBook', 'scTemple', 'scWorld', 'scVsMenu', 'scVsRoom', 'scVsResult'];
 // 画面ごとの BGM（2026-12-04）。届いた曲だけここに足す。載っていない画面では BGM を止める
 const MENU_BGM = 'assets/bgm/bgm_menu.mp3'; // 作戦会議（2026-12-04）。画面を移っても同じ曲なら続きから流れる
-const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM, scBook: MENU_BGM, scVsMenu: MENU_BGM, scVsRoom: MENU_BGM };
+const BGM_FOR = { scTitle: 'assets/bgm/bgm_title.mp3', scSelect: MENU_BGM, scWorld: MENU_BGM, scRecon: MENU_BGM, scForm: MENU_BGM, scUpgrade: MENU_BGM, scBook: MENU_BGM, scTemple: MENU_BGM, scVsMenu: MENU_BGM, scVsRoom: MENU_BGM };
 // 戦闘の BGM（2026-12-04）。章ごとに決める。まだ届いていない曲は、届いている近い曲で代わりに鳴らす
 //   第1〜3章：進軍（bgm_battle_1）。第4〜7章：中盤（bgm_battle_2）。第8〜10章（bgm_battle_3）は届くまで中盤の曲で代用。壊滅した町は進軍。ボスが現れたら bgm_boss に切りかえ
 const BATTLE_BGM = { 1: 'assets/bgm/bgm_battle_1.mp3', 2: 'assets/bgm/bgm_battle_2.mp3' }; // 2：第4〜7章（2026-12-05）
@@ -331,6 +332,13 @@ function toUpgrade() {
 // モンスター図鑑（2026-12-17）：強化画面の左下から。もどると強化画面へ
 $('btnBook').addEventListener('click', () => { sound.play('page'); renderBook(app.profile, (k, boss) => { sound.play('page'); openBookEntry(app.profile, k, boss); }); show('scBook'); $('bookList').scrollTop = 0; });
 $('btnBookBack').addEventListener('click', () => { sound.play('page'); show('scUpgrade'); });
+// 進化の神殿（2026-12-17）：図鑑の隣のボタンから。進化と分岐の入れかえはここで。もどると強化画面へ（お知らせも描き直す）
+function toTemple() {
+  const redraw = () => renderTemple(app.profile, (k, t) => { sound.play('tap'); renderEvolveConfirm(app.profile, k, t); $('ovEvolve').hidden = false; app.evolving = { k, t, redraw }; }, (k) => { if (switchBranch(app.profile, k).ok) { sound.play('levelup'); save(); redraw(); } else sound.play('denied'); }, (k) => { sound.play('page'); renderUnitInfo(app.profile, k); $('ovUnit').hidden = false; });
+  redraw(); show('scTemple'); $('templeList').scrollTop = 0;
+}
+$('btnTemple').addEventListener('click', () => { sound.play('page'); toTemple(); });
+$('btnTempleBack').addEventListener('click', () => { sound.play('page'); if (app.upRedraw) app.upRedraw(); show('scUpgrade'); });
 $('btnUpBack').addEventListener('click', () => { const b = app.upBack; app.upBack = null; if (b) b(); else toSelect(); });
 
 // ---------- 戦闘 ----------

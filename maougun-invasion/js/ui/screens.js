@@ -14,6 +14,7 @@ import {
   starTarget, chapterStars, completeDone, COMPLETE_REWARDS,
 } from '../data/progress.js';
 import { Renderer } from '../render/renderer.js';
+import { evolveReady, anyEvolveReady } from './temple.js';
 import { sortUnits, getSort, groupOf, GROUP_LABEL, SORT_LABEL } from '../data/sorting.js';
 import { drawPortrait } from '../render/shapes.js';
 import { getImage, preload } from '../render/images.js';
@@ -280,6 +281,7 @@ export function renderUnlock(key) {
 // ---------- 強化 ----------
 export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, onInfo = null) {
   $('upStones').textContent = p.stones;
+  if ($('btnTemple')) $('btnTemple').classList.toggle('ready', anyEvolveReady(p)); // 進化できる魔物がいれば神殿のボタンに印
   const ul = $('upUnits'); ul.innerHTML = '';
   // 2026-12-13：並び替え（種類別・強さ順・仲間になった順・魔力順・レベル順）。種類別のときは種類の見出しを入れる
   const mode = getSort(); if ($('btnUpSort')) $('btnUpSort').textContent = `並び：${SORT_LABEL[mode]}`;
@@ -304,32 +306,8 @@ export function renderUpgrade(p, onUnit, onGlobal, onEvolve = null, onBranch, on
       const next = max ? null : resolveUnit(k, { ...p, units: { ...p.units, [k]: { ...u, level: u.level + 1 } } });
       const up = (a, b) => (next ? `${a}<span class="up">→${b}</span>` : `${a}`);
       info.innerHTML = `<div class="nm">${SKIN.names[u.formKey || k] || SKIN.names[k]}　Lv${u.level}</div><div class="ds">HP ${up(now.hp, next && next.hp)}・攻撃 ${up(now.atk, next && next.atk)}</div>`;
-      // 上位進化（古代の魔力結晶のあと）：進化先ごとのボタン。進化先のデザインが届いていなければ「準備中」
-      if (canEvolveNow(p, k)) {
-        const need = evolveLevelFor(k);
-        const ev = document.createElement('div'); ev.className = 'evo';
-        const ch = evolutionChoices(p, k).filter((t) => EVOLUTIONS[t].tier <= evolveCapFor(p, k));
-        if (!ch.length && now.tier < 3 && now.evolvesTo) ev.textContent = now.tier === 2 && evolveTierCap(p) < 3 ? '最終進化：8-4 のあとに解放' : '進化：進化先は準備中';
-        // 最終進化ずみ：分岐の入れかえ（魔界石600・レベルはそのまま）
-        const sw = branchSwitchTarget(p, k);
-        if (sw) {
-          const b3 = document.createElement('button'); b3.type = 'button'; b3.dataset.branch = sw;
-          b3.textContent = `分岐を入れかえ：${SKIN.names[sw] || sw} ${BRANCH_SWITCH_COST}`; b3.disabled = p.stones < BRANCH_SWITCH_COST;
-          if (onBranch) b3.addEventListener('click', () => onBranch(k));
-          ev.appendChild(b3);
-        }
-        for (const t of ch) {
-          const b2 = document.createElement('button'); b2.type = 'button'; b2.dataset.evolve = t;
-          const cost = EVOLVE_NEED.stones(EVOLUTIONS[t].tier);
-          const ready = EVOLUTIONS[t].ready !== false;
-          b2.textContent = ready ? `進化：${SKIN.names[t] || t} ${cost}` : `進化：${SKIN.names[t] || t}（デザイン待ち）`;
-          b2.disabled = !ready || u.level < need || p.stones < cost;
-          if (ready && u.level < need) { b2.title = `Lv${need}から`; b2.textContent += `（Lv${need}から）`; }
-          if (onEvolve) b2.addEventListener('click', () => onEvolve(k, t));
-          ev.appendChild(b2);
-        }
-        info.appendChild(ev);
-      }
+      // 2026-12-17：進化は「進化の神殿」でする。ここは進化のレベルに届いたときのお知らせだけ
+      if (evolveReady(p, k)) { const ev = document.createElement('div'); ev.className = 'evoNote'; ev.textContent = '進化できます！ 進化の神殿へ'; info.appendChild(ev); }
       btn.textContent = max ? 'MAX' : `Lv上げ ${cost}`;
       btn.disabled = max || p.stones < cost;
       btn.addEventListener('click', () => onUnit(k));

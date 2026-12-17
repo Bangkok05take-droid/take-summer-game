@@ -219,7 +219,17 @@
         <div class="upCol"><h3 class="sortHead">魔物<button class="sortBtn" id="btnUpSort" type="button">並び：種類別</button></h3><ul id="upUnits"></ul></div>
         <div class="upCol"><h3>大魔王の力</h3><ul id="upGlobal"></ul></div>
       </div>
-      <footer class="selFoot"><button class="big sub bookBtn" id="btnBook" type="button">モンスター図鑑</button><button class="big" id="btnUpBack" type="button">もどる</button></footer>
+      <footer class="selFoot"><button class="big sub bookBtn" id="btnBook" type="button">モンスター図鑑</button><button class="big sub templeBtn" id="btnTemple" type="button">進化の神殿</button><button class="big" id="btnUpBack" type="button">もどる</button></footer>
+    </section>
+
+    <!-- ===== 進化の神殿（強化画面の左下・図鑑の隣から・2026-12-17） ===== -->
+    <section id="scTemple" class="screen" hidden>
+      <header class="selHead">
+        <div><p class="eyebrow">進化の神殿</p><h2>魔界石で魔物を進化させる</h2></div>
+        <div class="selInfo"><span class="pill stone">魔界石 <b id="templeStones">0</b></span></div>
+      </header>
+      <div class="upCol templeList" id="templeList"><ul id="templeUnits"></ul></div>
+      <footer class="selFoot"><span class="bookNote">魔物をタップすると、進化の姿が見られます</span><button class="big" id="btnTempleBack" type="button">もどる</button></footer>
     </section>
 
     <!-- ===== モンスター図鑑（強化画面の左下から・2026-12-17） ===== -->
