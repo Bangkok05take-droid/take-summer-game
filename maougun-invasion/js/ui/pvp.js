@@ -382,7 +382,7 @@ export function initPvp(ctx) {
   const fxLeft = () => (fxT0 ? Math.max(0, window.VolcanoTimeout.duration - (performance.now() - fxT0) / 1000) : 0);
   function startTimeUp() {
     const M = S.match; if (fxT0 || !M || S.screen !== 'battle' || !M.battle.stage.arena) return; // 火山があるのは決戦場の背景だけ
-    fxT0 = performance.now(); sound.play('explode');
+    fxT0 = performance.now(); sound.play('timeup'); // 支給の効果音（2026-12-17）
   }
   function drawTop() {
     requestAnimationFrame(drawTop);

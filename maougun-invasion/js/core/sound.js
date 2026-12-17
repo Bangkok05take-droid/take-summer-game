@@ -51,6 +51,7 @@ export const SE = {
   explode:      { src: 'assets/se/se_explode.mp3',      gain: 0.40, gap: 0.20, voices: 2 },
   miss:         { src: 'assets/se/se_miss.mp3',         gain: 0.35, gap: 0.25, voices: 1 },
   glow:         { src: 'assets/se/se_glow.mp3',         gain: 0.60, gap: 0.50, voices: 1 },
+  timeup:       { src: 'assets/se/se_timeup.mp3',       gain: 0.50, gap: 3.00, voices: 1 }, // 2026-12-17：対戦のタイムアップ（火山の噴火・約7秒・強いのは最初の3秒）
   quake:        { src: 'assets/se/se_quake.mp3',        gain: 0.70, gap: 0.50, voices: 1 },
   // 第5弾（2026-12-05）
   fog:          { src: 'assets/se/se_fog.mp3',          gain: 0.55, gap: 0.80, voices: 1 },
