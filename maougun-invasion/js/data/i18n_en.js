@@ -372,6 +372,7 @@ export const EN_PATTERNS = [
   [/^(.+)軍 VS (.+)軍$/, (m) => `${m[1]}'s Army VS ${m[2]}'s Army`],
   [/^(.+)軍の祠（あなた）$/, (m) => `${m[1]}'s shrine (you)`],
   [/^(.+)軍の祠$/, (m) => `${m[1]}'s shrine`],
+  [/^第(\d+)章の戦場$/, (m) => `Ch.${m[1]} battlefield`],
   [/^決戦場・制限時間(\d+)分・魔王の呪文(アリ|ナシ)・育成 (.+)$/, (m, t) => `Arena · ${m[1]} min · Dark Spell ${t(m[2])} · Growth ${t(m[3])}`],
   [/^第(\d+)章の戦場・制限時間(\d+)分・魔王の呪文(アリ|ナシ)・育成 (.+)$/, (m, t) => `Ch.${m[1]} battlefield · ${m[2]} min · Dark Spell ${t(m[3])} · Growth ${t(m[4])}`],
   [/^対戦の編成（(.+)）$/, (m, t) => `Versus squad (${t(m[1])})`],
