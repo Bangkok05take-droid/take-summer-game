@@ -8,7 +8,7 @@
 import { createPvpBattle, other, PVP_SIDES } from '../core/pvp.js';
 import { CONFIG } from '../data/stages.js';
 import { SKIN } from '../data/skin.js';
-import { UNITS, BOSSES, EVOLUTIONS } from '../data/units.js';
+import { UNITS, BOSSES } from '../data/units.js';
 import { Renderer } from '../render/renderer.js';
 import { whenSpriteReady } from '../render/shapes.js';
 import { renderFormation } from './screens.js';
@@ -321,27 +321,39 @@ export function initPvp(ctx) {
     const loads = keys.map((k) => new Promise((res) => { if (!SKIN.sprites[k]) { res(); return; } whenSpriteReady(k, res); setTimeout(res, 8000); }));
     Promise.all([Promise.all(loads), new Promise((r) => setTimeout(r, 5000))]).then(() => { if (S.match && S.match.mid === m.mid) send({ t: 'loaded', mid: m.mid }); });
   }
+  // 軍のカード（2026-12-17）：5体までは1段、6〜8体は2段。カードの大きさは並ぶ数で決める（枠は border-image で角を保って伸ばす）
   function army(el, side) {
-    const lo = S.match.sides[side];
-    el.innerHTML = `<h3>${esc(lo.name || '？')}軍</h3><ul></ul>`;
-    const ul = el.querySelector('ul');
-    for (const f of lo.forms || []) {
-      const li = document.createElement('li'); if (f.boss) li.className = 'boss';
+    const lo = S.match.sides[side]; const forms = lo.forms || [];
+    const n = Math.max(1, forms.length); const rows = n > 5 ? 2 : 1; const per = Math.ceil(n / rows);
+    const AW = 384; const AH = rows === 1 ? 184 : 214; const GAP = 6; // カードを並べる場所の大きさ（論理ドット）
+    const cw = Math.min(96, (AW - GAP * (per - 1)) / per); const ch = rows === 1 ? Math.min(AH, cw * 1.9) : (AH - GAP) / 2;
+    el.style.cssText = `--cw:${cw};--ch:${ch};--per:${per};--k:${cw / 192}`;
+    el.classList.toggle('two', rows === 2);
+    el.innerHTML = '';
+    for (const f of forms) {
+      const c = document.createElement('div'); c.className = 'vsUnit' + (f.boss ? ' boss' : '');
       const cv = document.createElement('canvas'); cv.width = 96; cv.height = 80;
-      const tier = EVOLUTIONS[f.skin] ? EVOLUTIONS[f.skin].tier : 1;
-      const form = f.boss ? '幹部' : UNITS[f.key] && (UNITS[f.key].evolvesTo) ? `第${tier}形態` : '';
-      li.append(cv);
-      li.insertAdjacentHTML('beforeend', `<b>${esc(SKIN.names[f.skin] || SKIN.names[f.key] || f.key)}</b><small>Lv${f.level}${form ? '・' + form : ''}</small>`);
-      ul.appendChild(li);
+      c.innerHTML = '<i class="in"></i><i class="fr"></i>';
+      c.append(cv);
+      c.insertAdjacentHTML('beforeend', `${f.boss ? '<em>幹部</em>' : ''}<b>${esc(SKIN.names[f.skin] || SKIN.names[f.key] || f.key)}</b><small>Lv.${f.level}</small>`);
+      el.appendChild(c);
       Renderer.thumb(cv, f.skin, (UNITS[f.key] || BOSSES[f.key] || {}).size);
     }
   }
+  const nameFit = (el, s) => { el.textContent = s; el.style.fontSize = `calc(var(--u) * ${Math.min(34, 250 / Math.max(3, [...s].length))})`; }; // 長い名前は小さく
   function showReveal() {
     const M = S.match; const me = S.side; const foe = other(me);
     $('vsRevTitle').textContent = `${M.names[me] || '？'}軍 VS ${M.names[foe] || '？'}軍`;
+    nameFit($('vsRevMineName'), `${M.names[me] || '？'}軍`); nameFit($('vsRevFoeName'), `${M.names[foe] || '？'}軍`);
     army($('vsRevMine'), me); army($('vsRevFoe'), foe);
-    const r = M.rules;
-    $('vsRevRule').textContent = `${M.chapter === 'arena' ? '決戦場' : `第${M.chapter}章の戦場`}・制限時間${r.minutes}分・魔王の呪文${r.spell ? 'アリ' : 'ナシ'}・育成 ${PR.GROWTH_LABEL[r.growth]}`;
+    const r = M.rules; const IC = 'assets/approved/ui/vs/icon_';
+    const item = (ic, label, val) => `<span class="it"><img src="${IC}${ic}.png" alt=""><span>${label}</span>${val ? `<span>${val}</span>` : ''}</span>`;
+    $('vsRevRule').innerHTML = [
+      item('flags', M.chapter === 'arena' ? '決戦場' : `第${M.chapter}章の戦場`),
+      item('hourglass', '制限時間', `${r.minutes}分`),
+      item('crystal', '魔王の呪文', r.spell ? 'アリ' : 'ナシ'),
+      item('crown', '育成', PR.GROWTH_LABEL[r.growth]),
+    ].join('<i class="sep"></i>');
     $('vsCount').hidden = true;
     S.screen = 'reveal';
     show(null);
@@ -527,6 +539,6 @@ export function initPvp(ctx) {
     openMenu, boot, advance, command,
     get active() { return !!(S.match && app.battle && app.battle.pvp); },
     alpha() { return S.lock ? Math.min(1, S.lock.acc) : 1; },
-    _S: S, // テスト用
+    _S: S, _reveal: () => showReveal(), // テスト用
   };
 }

@@ -825,21 +825,39 @@ body.portrait #rotate { display: flex; }
 .vsBranch > span { color: var(--gold2); font-weight: 900; }
 .vsBranch button { font: inherit; font-weight: 800; font-size: calc(var(--u) * 12); padding: calc(var(--u) * 3) calc(var(--u) * 8); border-radius: calc(var(--u) * 8); border: calc(var(--u) * 1.5) solid var(--gold); background: #2a1846; color: #fff; }
 .vsBranch button small { margin-left: .4em; color: var(--gold2); }
-#ovVsReveal { background: radial-gradient(ellipse at 50% 40%, rgba(110,40,190,.9), rgba(10,3,22,.97) 75%); display: flex; align-items: center; justify-content: center; }
-.vsReveal { width: 94%; text-align: center; }
-.vsReveal h2 { margin: 0 0 calc(var(--u) * 10); font-size: calc(var(--u) * 30); color: var(--gold2); text-shadow: 0 calc(var(--u) * 3) 0 #2e1065; }
-.vsRevArmies { display: flex; align-items: stretch; gap: calc(var(--u) * 10); }
-.vsArmy { flex: 1; background: rgba(40,14,70,.8); border: calc(var(--u) * 2) solid var(--gold); border-radius: calc(var(--u) * 14); padding: calc(var(--u) * 8); }
-.vsArmy.foe { border-color: #ff8a8a; }
-.vsArmy h3 { margin: 0 0 calc(var(--u) * 6); font-size: calc(var(--u) * 18); color: #fff; }
-.vsArmy ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 6); }
-.vsArmy li { width: calc(var(--u) * 82); display: flex; flex-direction: column; align-items: center; background: rgba(14,5,28,.6); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 4) calc(var(--u) * 2); }
-.vsArmy li.boss { outline: calc(var(--u) * 2) solid var(--gold); }
-.vsArmy li canvas { width: calc(var(--u) * 66); height: calc(var(--u) * 55); }
-.vsArmy li b { font-size: calc(var(--u) * 11); color: #fff; line-height: 1.2; }
-.vsArmy li small { font-size: calc(var(--u) * 10); color: var(--gold2); }
-.vsVs { align-self: center; font-size: calc(var(--u) * 40); font-weight: 900; color: var(--gold2); text-shadow: 0 0 calc(var(--u) * 12) rgba(255,180,80,.8); }
-.vsRevRule { margin: calc(var(--u) * 10) 0 0; color: #ddd0f5; font-size: calc(var(--u) * 14); font-weight: 700; }
+#ovVsReveal { background: #1a1040 url(../assets/approved/ui/vs/background.jpg) center / cover no-repeat; display: block; overflow: hidden; }
+/* 2026-12-17：同時公開の画面（960×540 の論理ドットで配置。--u は 1 論理ドット） */
+.srOnly { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vsReveal { position: absolute; inset: 0; text-align: center; }
+.vsFlag { position: absolute; top: 9%; width: 37%; }
+.vsFlag.mine { left: 3%; } .vsFlag.foe { right: 3%; }
+.vsFlag img { display: block; width: 100%; }
+.vsFlag b { position: absolute; left: 6%; right: 6%; top: 62%; transform: translateY(-50%); font-size: calc(var(--u) * 34); font-weight: 900; line-height: 1; white-space: nowrap; color: #fff3d6;
+  background: linear-gradient(180deg, #fffdf2 10%, #ffe7a8 55%, #f3b64a 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * 2) 0 #3a0810) drop-shadow(0 0 calc(var(--u) * 3) rgba(30, 5, 10, .9)); }
+.vsFlag.mine b { left: 4%; right: 10%; } .vsFlag.foe b { left: 10%; right: 4%; }
+.vsCards { position: absolute; top: 35%; width: 40%; height: calc(var(--u) * 184); display: grid; grid-template-columns: repeat(var(--per), calc(var(--u) * var(--cw))); grid-auto-rows: calc(var(--u) * var(--ch)); gap: calc(var(--u) * 6); justify-content: center; align-content: center; }
+.vsCards.mine { left: 1.5%; } .vsCards.foe { right: 1.5%; }
+.vsUnit { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 0 calc(var(--u) * var(--ch) * .13); }
+.vsUnit .in { position: absolute; inset: calc(var(--u) * var(--cw) * .1) calc(var(--u) * var(--cw) * .12); clip-path: polygon(10% 0, 90% 0, 100% 6%, 100% 94%, 90% 100%, 10% 100%, 0 94%, 0 6%);
+  background: radial-gradient(ellipse at 50% 35%, #a3172b, #4a0710 70%, #2a040a); }
+.vsCards.foe .vsUnit .in { background: radial-gradient(ellipse at 50% 35%, #1d4fc4, #0b2163 70%, #06123a); }
+.vsUnit .fr { position: absolute; inset: 0; border-style: solid; border-width: calc(var(--u) * 60 * var(--k)) calc(var(--u) * 36 * var(--k)) calc(var(--u) * 70 * var(--k)); border-image: url(../assets/approved/ui/vs/card_red.png) 60 36 70 stretch; pointer-events: none; }
+.vsCards.foe .vsUnit .fr { border-image-source: url(../assets/approved/ui/vs/card_blue.png); }
+.vsUnit canvas { position: relative; width: calc(var(--u) * var(--cw) * .8); height: calc(var(--u) * var(--cw) * .67); margin-bottom: auto; margin-top: calc(var(--u) * var(--ch) * .2); }
+.vsCards.two { top: 33%; height: calc(var(--u) * 214); }
+.vsCards.two .vsUnit { padding-bottom: calc(var(--u) * var(--ch) * .17); }
+.vsCards.two .vsUnit canvas { width: calc(var(--u) * var(--ch) * .62); height: calc(var(--u) * var(--ch) * .52); margin-top: calc(var(--u) * var(--ch) * .1); }
+.vsUnit b, .vsUnit small, .vsUnit em { position: relative; line-height: 1.1; white-space: nowrap; text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 3) #000; }
+.vsUnit b { font-size: calc(var(--u) * min(12, var(--cw) * .135)); color: #fff; }
+.vsUnit small { font-size: calc(var(--u) * min(11, var(--cw) * .125)); color: #ffd978; font-weight: 800; }
+.vsUnit em { position: absolute; top: calc(var(--u) * var(--ch) * .11); z-index: 1; font-style: normal; font-weight: 900; font-size: calc(var(--u) * min(10, var(--cw) * .11)); color: #ffe28a; }
+.vsMark { position: absolute; left: 50%; top: 31%; height: 40%; transform: translateX(-50%); filter: drop-shadow(0 0 calc(var(--u) * 10) rgba(255, 140, 40, .55)); }
+.vsRuleBar { position: absolute; left: 7%; right: 7%; top: 72%; aspect-ratio: 10 / 1; background: url(../assets/approved/ui/vs/rules.png) center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; }
+.vsRuleItems { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 14); color: #fff1d2; font-weight: 800; font-size: calc(var(--u) * 15); white-space: nowrap; }
+.vsRuleItems .it { display: flex; align-items: center; gap: calc(var(--u) * 5); }
+.vsRuleItems img { height: calc(var(--u) * 26); width: auto; }
+.vsRuleItems .sep { width: calc(var(--u) * 1.5); height: calc(var(--u) * 22); background: linear-gradient(180deg, transparent, #d9a54a, transparent); }
 .vsCount { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 120); font-weight: 900; color: #fff; text-shadow: 0 0 calc(var(--u) * 24) #b26bff, 0 calc(var(--u) * 6) 0 #2e1065; background: rgba(10,3,22,.55); pointer-events: none; }
 .vsCount.pop { animation: vsPop .5s ease-out; }
 @keyframes vsPop { 0% { transform: scale(2.2); opacity: 0; } 40% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }

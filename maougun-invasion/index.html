@@ -156,10 +156,15 @@
     </section>
 
     <div id="ovVsReveal" class="overlay" hidden>
+      <!-- 2026-12-17：対戦の同時公開（素材 assets/approved/ui/vs・ユーザー支給 pvp_vs_11）。左の赤＝自分の軍、右の青＝相手の軍 -->
       <div class="vsReveal">
-        <h2 id="vsRevTitle"></h2>
-        <div class="vsRevArmies"><div class="vsArmy" id="vsRevMine"></div><div class="vsVs">VS</div><div class="vsArmy foe" id="vsRevFoe"></div></div>
-        <p class="vsRevRule" id="vsRevRule"></p>
+        <h2 id="vsRevTitle" class="srOnly"></h2>
+        <div class="vsFlag mine"><img src="assets/approved/ui/vs/flag_red.png" alt=""><b id="vsRevMineName"></b></div>
+        <div class="vsFlag foe"><img src="assets/approved/ui/vs/flag_blue.png" alt=""><b id="vsRevFoeName"></b></div>
+        <div class="vsCards mine" id="vsRevMine"></div>
+        <img class="vsMark" src="assets/approved/ui/vs/vs.png" alt="VS">
+        <div class="vsCards foe" id="vsRevFoe"></div>
+        <div class="vsRuleBar"><div class="vsRuleItems" id="vsRevRule"></div></div>
       </div>
       <div class="vsCount" id="vsCount" hidden></div>
     </div>
