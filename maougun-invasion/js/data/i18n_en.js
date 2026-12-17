@@ -47,6 +47,7 @@ export const EN = {
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（サーバーの返事が不正）': "Can't reach the server. Check your connection and try again. (bad server reply)",
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（通信できない）': "Can't reach the server. Check your connection and try again. (no connection)",
   'モンスター図鑑': 'Monster Book', '魔王軍の魔物たち': 'Monsters of the Demon Army', '特別な出来事で仲間になる': 'Joins through a special event',
+  '進化の神殿': 'Evolution Temple', '魔界石で魔物を進化させる': 'Evolve monsters with Demon Stones', '進化できます！ 進化の神殿へ': 'Can evolve! Visit the Temple', '進化できます！': 'Ready to evolve!', '物語を進めると進化できるようになる': 'Evolution unlocks as the story goes on', '最終進化ずみ': 'Fully evolved', '最終進化ずみ（分岐を入れかえられる）': 'Fully evolved (branch can be switched)', '魔物をタップすると、進化の姿が見られます': 'Tap a monster to see its evolved forms',
   '仲間の魔物をタップすると、くわしい説明が見られます': 'Tap an ally to see the details', '幹部は進化しない（レベルを上げるほど強くなる）': 'Officers do not evolve (they grow stronger with levels)',
   'タイムアップ！': 'TIME UP!', '決戦場': 'Arena', '友達と対戦': 'Versus a friend', 'スマホ2台で対戦': 'Two phones, head to head',
   '相手の通信が切れました。': "Your opponent's connection dropped.",
@@ -370,6 +371,7 @@ Object.assign(EN, EN_STORY);
 // 数字や名前が入る文（上から順に試す）。m＝正規表現の結果、t＝1つ訳す、tl＝名前の並びを訳す
 const n = (x) => x;
 export const EN_PATTERNS = [
+  [/^Lv(\d+)で進化できる$/, (m) => `Evolves at Lv${m[1]}`], // 進化の神殿（2026-12-17）
   // 対戦（2026-12-14）
   [/^(.+)軍 VS (.+)軍$/, (m) => `${m[1]}'s Army VS ${m[2]}'s Army`],
   [/^(.+)軍の祠（あなた）$/, (m) => `${m[1]}'s shrine (you)`],
