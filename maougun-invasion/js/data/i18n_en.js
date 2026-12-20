@@ -47,6 +47,10 @@ export const EN = {
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（サーバーの返事が不正）': "Can't reach the server. Check your connection and try again. (bad server reply)",
   'サーバーにつながりません。通信を確認して、もう一度ためしてください（通信できない）': "Can't reach the server. Check your connection and try again. (no connection)",
   'モンスター図鑑': 'Monster Book', '魔王軍の魔物たち': 'Monsters of the Demon Army', '特別な出来事で仲間になる': 'Joins through a special event',
+  'コンピューターと対戦': 'Battle the Computer', '対戦する': 'Battle', '同じルールで、コンピューターと戦います。強さは4段階。': 'Fight the computer under the same rules. 4 difficulty levels.', 'コンピューター': 'Computer', '相手の強さ': 'Difficulty',
+  'イージー': 'Easy', 'ノーマル': 'Normal', 'ハード': 'Hard', 'ベリーハード': 'Very Hard', 'CPU・イージー': 'CPU (Easy)', 'CPU・ノーマル': 'CPU (Normal)', 'CPU・ハード': 'CPU (Hard)', 'CPU・ベリーハード': 'CPU (Very Hard)',
+  '編成はおまかせ。のんびり考える。はじめての対戦に': 'Random lineup and slow thinking. Good for your first match', 'ほどほどに考える。ときどき迷う': 'Thinks a little. Sometimes hesitates', '強い編成を組み、魔力炉と呪文も上手に使う': 'Picks a strong lineup and uses the Mana Furnace and spell well', 'ハードより速く考え、攻められるとすぐ守る。本気の相手': 'Thinks faster than Hard and defends at once. A serious opponent',
+  '（あなたが決めます。コンピューターも同じルール）': '(you decide; the computer uses the same rules)', 'この画面からは友達と対戦できません（コンピューターとは対戦できます）。友達との対戦は、下の「対戦できるページを開く」から': 'You cannot battle friends from this page (you can battle the computer). To battle friends, use "Open the battle page" below',
   '進化の神殿': 'Evolution Temple', '魔界石で魔物を進化させる': 'Evolve monsters with Demon Stones', '進化できます！ 進化の神殿へ': 'Can evolve! Visit the Temple', '進化できます！': 'Ready to evolve!', '物語を進めると進化できるようになる': 'Evolution unlocks as the story goes on', '最終進化ずみ': 'Fully evolved', '最終進化ずみ（分岐を入れかえられる）': 'Fully evolved (branch can be switched)', '魔物をタップすると、進化の姿が見られます': 'Tap a monster to see its evolved forms',
   '仲間の魔物をタップすると、くわしい説明が見られます': 'Tap an ally to see the details', '幹部は進化しない（レベルを上げるほど強くなる）': 'Officers do not evolve (they grow stronger with levels)',
   'タイムアップ！': 'TIME UP!', '決戦場': 'Arena', '友達と対戦': 'Versus a friend', 'スマホ2台で対戦': 'Two phones, head to head',
@@ -370,12 +374,13 @@ Object.assign(EN, EN_STORY);
 
 // 数字や名前が入る文（上から順に試す）。m＝正規表現の結果、t＝1つ訳す、tl＝名前の並びを訳す
 const n = (x) => x;
+const cpuN = (x, t) => (/^CPU・/.test(x) || x === 'あなた' ? t(x) : x); // コンピューター対戦の相手の名前（2026-12-20）
 export const EN_PATTERNS = [
   [/^Lv(\d+)で進化できる$/, (m) => `Evolves at Lv${m[1]}`], // 進化の神殿（2026-12-17）
   // 対戦（2026-12-14）
-  [/^(.+)軍 VS (.+)軍$/, (m) => `${m[1]}'s Army VS ${m[2]}'s Army`],
-  [/^(.+)軍の祠（あなた）$/, (m) => `${m[1]}'s shrine (you)`],
-  [/^(.+)軍の祠$/, (m) => `${m[1]}'s shrine`],
+  [/^(.+)軍 VS (.+)軍$/, (m, t) => `${cpuN(m[1], t)}'s Army VS ${cpuN(m[2], t)}'s Army`],
+  [/^(.+)軍の祠（あなた）$/, (m, t) => `${cpuN(m[1], t)}'s shrine (you)`],
+  [/^(.+)軍の祠$/, (m, t) => `${cpuN(m[1], t)}'s shrine`],
   [/^第(\d+)章の戦場$/, (m) => `Ch.${m[1]} battlefield`],
   [/^仲間にした魔物　(\d+) \/ (\d+)$/, (m) => `Allies ${m[1]} / ${m[2]}`],
   [/^第(\d+)章をコンプリートで解放$/, (m) => `Unlocks by completing Chapter ${m[1]}`],
@@ -394,7 +399,7 @@ export const EN_PATTERNS = [
   [/^残り (\d+:\d+)$/, (m) => `${m[1]} left`],
   [/^(\d+)分$/, (m) => `${m[1]} min`],
   [/^第(\d+)形態$/, (m) => `Form ${m[1]}`],
-  [/^(.+)軍$/, (m) => `${m[1]}'s Army`],
+  [/^(.+)軍$/, (m, t) => `${cpuN(m[1], t)}'s Army`],
   [/^部屋番号 (\d+)$/, (m) => `Room ${m[1]}`],
   [/^魔力炉 Lv(\d+)！$/, (m) => `Furnace Lv${m[1]}!`],
   [/^第(\d+)章$/, (m) => `Chapter ${m[1]}`],

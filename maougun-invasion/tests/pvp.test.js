@@ -141,3 +141,34 @@ test('対戦のルール：通常枠1〜6・幹部枠0〜2。枠を超える編�
   assert.equal(checkLoadout(big, r), 'slots');
   assert.equal(other('demon'), 'human');
 });
+
+// コンピューター対戦（2026-12-20）
+import { CpuBrain, cpuFormation, CPU_LEVELS } from '../js/core/pvpAi.js';
+function cpuMatch(la, lb, growth, seed, slots = {}) {
+  const r = cleanRules({ ...DEFAULT_RULES, ...slots, growth, minutes: 3 });
+  const mk = (lv, s) => { const p = makeVsProfile(newProfile(), growth, r); cpuFormation(p, lv, s); return buildLoadout(p, r, lv); };
+  const sides = { demon: mk(la, seed), human: mk(lb, seed + 1) };
+  for (const s of ['demon', 'human']) assert.equal(checkLoadout(sides[s], r), null, 'コンピューターの編成はルールに合う');
+  const b = createPvpBattle({ stage: pvpStage('arena'), config: CONFIG, seed, frames: framesFor(r), spellOn: r.spell, sides });
+  const A = new CpuBrain(la, 'demon', seed); const B = new CpuBrain(lb, 'human', seed + 2);
+  let denied = 0;
+  while (!b.result) {
+    if (b.frame % 3 === 0) for (const [br, s] of [[A, 'demon'], [B, 'human']]) for (const c of br.think(b)) { assert.ok(['summon', 'furnace', 'spell'].includes(c.type)); b.queue({ ...c, side: s }); }
+    b.step(); denied += b.events.filter((e) => e.type === 'denied').length; b.events.length = 0;
+  }
+  return { b, denied };
+}
+test('コンピューター：どの強さ・育成・枠でも、ルールに合う編成で最後まで戦える（ずるなし＝同じ入口で操作）', () => {
+  for (const g of ['current', 'max', 'lv1']) for (const lv of CPU_LEVELS) {
+    const { b } = cpuMatch(lv, 'normal', g, 5);
+    assert.ok(b.result && b.frame <= framesFor(cleanRules({ minutes: 3 })));
+    assert.ok(b.withSide('demon', () => b.stats.summoned) > 0, `${lv}/${g} は魔物を出す`);
+  }
+  const one = cpuMatch('veryhard', 'easy', 'lv1', 9, { units: 1, bosses: 0, spell: false });
+  assert.ok(one.b.result);
+});
+test('コンピューター：強いほうが勝ち越す（Lv.1・ベリーハード 対 イージー）', () => {
+  let w = 0;
+  for (let s = 1; s <= 4; s++) { const { b } = cpuMatch('veryhard', 'easy', 'lv1', s * 17); if (b.winner === 'demon') w++; }
+  assert.ok(w >= 3, `ベリーハードの勝ち ${w}/4`);
+});
