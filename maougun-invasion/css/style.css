@@ -912,3 +912,12 @@ body.portrait #rotate { display: flex; }
 .upCol li.ready .ds { color: #ffd56a; font-weight: 800; }
 .upCol li .evoNote { margin-top: calc(var(--u) * 3); display: inline-block; font-size: calc(var(--u) * 11); font-weight: 800; color: #1a0f33; background: linear-gradient(180deg, #ffe08a, #e0a93a); border-radius: 999px; padding: calc(var(--u) * 1) calc(var(--u) * 8); }
 #btnTemple.ready::after { content: "！"; position: absolute; right: calc(var(--u) * -6); top: calc(var(--u) * -8); width: calc(var(--u) * 20); height: calc(var(--u) * 20); line-height: calc(var(--u) * 20); border-radius: 50%; background: #e0453a; color: #fff; font-size: calc(var(--u) * 12); font-weight: 900; text-align: center; box-shadow: 0 0 calc(var(--u) * 6) rgba(255, 80, 60, .8); }
+/* コンピューター対戦（2026-12-20） */
+.vsCols .vsCard { min-width: 0; }
+.vsCols .vsCard h3 { font-size: calc(var(--u) * 18); }
+.vsCols .vsCard p { font-size: calc(var(--u) * 13); }
+.vsCard.cpu { border-color: #7fd0ff; }
+#scVsRoom .vsCpuT { display: none; }
+#scVsRoom.cpu .vsCpuT { display: inline; }
+#scVsRoom.cpu .vsRoomCodeT, #scVsRoom.cpu .vsShare { display: none; }
+.vsRule.cpuLv .seg button.on { background: linear-gradient(180deg, #3fa9e8, #1d5fa8); }

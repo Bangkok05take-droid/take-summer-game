@@ -125,6 +125,7 @@
         <div class="vsCols">
           <div class="vsCard"><h3>部屋を作る</h3><p>部屋番号を友達に送って、入ってもらいます。</p><button class="big" id="btnVsCreate" type="button">部屋を作る</button></div>
           <div class="vsCard"><h3>部屋番号を入れる</h3><p>友達から届いた6桁の番号を入れます。</p><input id="vsCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="000000" autocomplete="off"><button class="big" id="btnVsJoin" type="button">入室する</button></div>
+          <div class="vsCard cpu"><h3>コンピューターと対戦</h3><p>同じルールで、コンピューターと戦います。強さは4段階。</p><button class="big" id="btnVsCpu" type="button">対戦する</button></div>
         </div>
         <p class="vsErr" id="vsMenuErr" role="alert"></p>
         <button class="small" id="btnVsOpenPage" type="button" hidden>対戦できるページを開く</button>
@@ -134,7 +135,7 @@
 
     <section id="scVsRoom" class="screen vs" hidden>
       <header class="selHead">
-        <div><p class="eyebrow">対戦の部屋</p><h2>部屋番号 <b id="vsRoomCode" class="vsCodeBig">------</b></h2></div>
+        <div><p class="eyebrow">対戦の部屋</p><h2><span class="vsRoomCodeT">部屋番号 <b id="vsRoomCode" class="vsCodeBig">------</b></span><span class="vsCpuT">コンピューターと対戦</span></h2></div>
         <div class="vsShare"><button class="small" id="btnVsCopy" type="button">番号をコピー</button><button class="small line" id="btnVsLine" type="button">LINEで招待</button><button class="small" id="btnVsLink" type="button">リンクをコピー</button></div>
       </header>
       <div class="vsRoomBody">

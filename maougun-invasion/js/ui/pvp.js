@@ -18,11 +18,13 @@ import { tr } from '../core/i18n.js';
 import '../fx/volcanoTimeout.js'; // window.VolcanoTimeout（タイムアップの噴火）
 import '../fx/duelTimer.js'; // window.DuelTimer（残り時間の時計）
 import { PvpNet, createRoom, saveSession, loadSession, clearSession } from '../net/pvpNet.js';
+import { CpuBrain, cpuFormation, CPU_LEVELS, CPU_LABEL, CPU_DESC } from '../core/pvpAi.js';
 
 const TURN = 3;        // 1区間のコマ数
 const DELAY = 2;       // 操作は何区間先に予約するか（6コマ＝0.2秒）
 const HASH_EVERY = 30; // 何区間ごとに計算のずれを照合するか（3秒）
 const NAME_KEY = 'maougunInvasion.vsName';
+const CPU_KEY = 'maougunInvasion.vsCpu'; // コンピューター対戦の強さ（端末に覚える）
 const GAME_URL = 'https://bangkok05take-droid.github.io/take-summer-game/maougun-invasion/';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -74,7 +76,7 @@ class Lockstep {
 
 export function initPvp(ctx) {
   const { app, show, renderer, hud, sound } = ctx;
-  const S = { net: null, seat: -1, side: null, code: null, room: null, rules: PR.cleanRules({}), match: null, lock: null, offset: 0, branch: {}, vsProfile: null, ready: false, peerDown: 0, myStatus: 'open', screen: null };
+  const S = { net: null, seat: -1, side: null, code: null, room: null, rules: PR.cleanRules({}), match: null, lock: null, offset: 0, branch: {}, vsProfile: null, ready: false, peerDown: 0, myStatus: 'open', screen: null, cpu: null };
   const myName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } };
   const now = () => Date.now() + S.offset;
 
@@ -85,9 +87,10 @@ export function initPvp(ctx) {
   $('btnVsOpenPage').addEventListener('click', () => { const w = window.open(PAGE_URL, '_blank'); if (!w) location.href = PAGE_URL; });
   function openMenu(err = '', code = '') {
     leaveForm();
+    S.cpu = null; $('scVsRoom').classList.remove('cpu');
     $('vsName').value = myName() || '';
     if (code) $('vsCode').value = code;
-    $('vsMenuErr').textContent = err || (OK_PAGE ? '' : 'この画面からは対戦できません。下の「対戦できるページを開く」から遊んでください');
+    $('vsMenuErr').textContent = err || (OK_PAGE ? '' : 'この画面からは友達と対戦できません（コンピューターとは対戦できます）。友達との対戦は、下の「対戦できるページを開く」から');
     $('btnVsOpenPage').hidden = OK_PAGE;
     S.screen = 'menu';
     show('scVsMenu');
@@ -123,7 +126,7 @@ export function initPvp(ctx) {
     S.net = new PvpNet({ code, token, name, v: PR.PVP_VERSION, onMsg, onStatus });
   }
   function closeNet() { if (S.net) S.net.close(); S.net = null; }
-  const send = (m) => S.net && S.net.send(m);
+  const send = (m) => (S.cpu ? cpuSend(m) : S.net && S.net.send(m));
   function onStatus(st) {
     S.myStatus = st;
     if (st === 'lost') { if (S.match && !S.match.final) { /* サーバーが結果を決める。つながらなければ結果は出せない */ } }
@@ -171,6 +174,55 @@ export function initPvp(ctx) {
     openMenu(text);
   }
 
+  /* ---------- コンピューター対戦（2026-12-20）：サーバーの代わりを端末の中でする ---------- */
+  // 部屋・ルール・編成・同時公開・戦闘・結果は友達との対戦と同じ画面。相手（ゲスト側・左の祠）をコンピューターが受け持つ
+  const cpuName = (lv) => `CPU・${CPU_LABEL[lv]}`;
+  const later = (fn) => setTimeout(fn, 0);
+  $('btnVsCpu').addEventListener('click', () => {
+    const typed = $('vsName').value.trim().slice(0, 8);
+    if (typed) { try { localStorage.setItem(NAME_KEY, typed); } catch { /* */ } }
+    let lv = 'normal'; try { lv = localStorage.getItem(CPU_KEY) || 'normal'; } catch { /* */ }
+    closeNet(); clearSession(); endMatch();
+    S.cpu = { level: CPU_LEVELS.includes(lv) ? lv : 'normal', phase: 'lobby', me: { name: typed || 'あなた', ready: false }, mid: null, brain: null, final: null, loadout: null };
+    S.seat = 0; S.side = 'demon'; S.offset = 0; S.code = '------'; S.myStatus = 'open'; S.ready = false; S.room = null;
+    sound.play('tap');
+    toRoom(); cpuState();
+  });
+  function cpuState() {
+    const C = S.cpu; if (!C) return;
+    onMsg({ t: 'state', phase: C.phase, rules: S.rules, now: Date.now(), expiresAt: 0, rematchUntil: 0, mid: C.mid,
+      players: [{ name: C.me.name, ready: C.me.ready, rematch: false, connected: true }, { name: cpuName(C.level), ready: true, rematch: C.phase === 'result', connected: true }] });
+  }
+  function cpuStart() {
+    const C = S.cpu; if (!C || C.phase !== 'lobby' || !C.me.ready) return;
+    const rules = S.rules;
+    const seed = 1 + Math.floor(Math.random() * 2147483646);
+    const chapter = rules.chapter === 'random' ? 1 + Math.floor(Math.random() * 10) : rules.chapter;
+    const cp = PR.makeVsProfile(ctx.getProfile(), rules.growth, rules, {}); // 育成条件はあなたと同じ（「現在」ならあなたのセーブと同じ強さ）
+    cpuFormation(cp, C.level, seed);
+    const lo = PR.buildLoadout(cp, rules, cpuName(C.level));
+    C.mid = `cpu${seed.toString(36)}`; C.final = null; C.phase = 'reveal';
+    C.brain = new CpuBrain(C.level, 'human', seed);
+    onMsg({ t: 'reveal', mid: C.mid, seed, chapter, rules, sides: { demon: C.loadout, human: lo }, names: { demon: C.me.name, human: lo.name } });
+    cpuState();
+  }
+  function cpuSend(m) {
+    const C = S.cpu;
+    switch (m.t) {
+      case 'rules': if (C.phase !== 'lobby') return; S.rules = PR.cleanRules(m.rules); C.me.ready = false; later(() => { onMsg({ t: 'rulesChanged' }); cpuState(); }); return;
+      case 'ready': if (C.phase !== 'lobby' || !m.loadout) return; C.me.ready = true; C.loadout = m.loadout; later(cpuStart); return;
+      case 'unready': C.me.ready = false; later(cpuState); return;
+      case 'loaded': if (m.mid === C.mid && C.phase === 'reveal') later(() => { C.phase = 'battle'; onMsg({ t: 'go', mid: C.mid }); }); return;
+      case 'turn': // あなたの操作が届いたら、同じ区間のコンピューターの操作を決めて返す（同じ遅れ＝同じ条件）
+        if (m.mid !== C.mid || C.final || !S.match || !S.lock) return;
+        S.lock.receive('human', m.n, C.brain.think(S.match.battle).slice(0, 8));
+        return;
+      case 'result': if (m.mid !== C.mid || C.final) return; C.final = { mid: C.mid, winner: m.winner, reason: m.reason, frame: m.frame }; C.phase = 'result'; later(() => { onMsg({ t: 'final', ...C.final }); cpuState(); }); return;
+      case 'rematch': if (C.phase !== 'result') return; C.phase = 'lobby'; C.me.ready = false; C.mid = null; C.final = null; later(cpuState); return;
+      default: return; // hash・leave・ping など
+    }
+  }
+
   /* ---------- 部屋 ---------- */
   function toRoom() {
     leaveForm();
@@ -190,16 +242,18 @@ export function initPvp(ctx) {
   function renderRoom() {
     const m = S.room; if (!m) return;
     $('vsRoomCode').textContent = S.code;
+    $('scVsRoom').classList.toggle('cpu', !!S.cpu);
     const host = S.seat === 0;
     $('vsPlayers').innerHTML = [0, 1].map((i) => {
       const p = m.players[i];
-      const tag = i === 0 ? 'ホスト' : 'ゲスト';
+      const tag = S.cpu ? (i === 0 ? 'あなた' : 'コンピューター') : i === 0 ? 'ホスト' : 'ゲスト';
       if (!p) return `<div class="vsP empty"><small>${tag}</small><b>まだ来ていません</b><span>部屋番号を送って待ちましょう</span></div>`;
       const st = !p.connected ? '通信が切れています' : p.ready ? '準備完了！' : '編成中';
-      return `<div class="vsP${p.ready ? ' ready' : ''}${i === S.seat ? ' me' : ''}"><small>${tag}${i === S.seat ? '（あなた）' : ''}</small><b>${esc(p.name || '？')}</b><span>${st}</span></div>`;
+      return `<div class="vsP${p.ready ? ' ready' : ''}${i === S.seat ? ' me' : ''}"><small>${tag}${i === S.seat && !S.cpu ? '（あなた）' : ''}</small><b>${esc(p.name || '？')}</b><span>${st}</span></div>`;
     }).join('');
     const r = S.rules;
-    $('vsRules').innerHTML = `<h3>ルール${host ? '<small>（ホストが決めます）</small>' : '<small>（ホストが決めます・見るだけ）</small>'}</h3>` + RULE_ROWS.map(([k, label, vals, fmt]) =>
+    const cpuRow = S.cpu ? `<div class="vsRule cpuLv"><span>相手の強さ</span><div class="seg">${CPU_LEVELS.map((v) => `<button type="button" data-cpu="${v}" class="${S.cpu.level === v ? 'on' : ''}">${CPU_LABEL[v]}</button>`).join('')}</div></div><p class="vsGrowthDesc">${CPU_DESC[S.cpu.level]}</p>` : '';
+    $('vsRules').innerHTML = `<h3>ルール${S.cpu ? '<small>（あなたが決めます。コンピューターも同じルール）</small>' : host ? '<small>（ホストが決めます）</small>' : '<small>（ホストが決めます・見るだけ）</small>'}</h3>` + cpuRow + RULE_ROWS.map(([k, label, vals, fmt]) =>
       `<div class="vsRule"><span>${label}</span><div class="seg">${vals.map((v) => `<button type="button" data-k="${k}" data-v="${String(v)}" class="${r[k] === v ? 'on' : ''}" ${host ? '' : 'disabled'}>${fmt(v)}</button>`).join('')}</div></div>`).join('')
       + `<p class="vsGrowthDesc">${PR.GROWTH_DESC[r.growth]}</p>`;
     $('btnVsForm').hidden = S.ready; $('btnVsUnready').hidden = !S.ready;
@@ -208,6 +262,8 @@ export function initPvp(ctx) {
     tickRoomTimer();
   }
   $('vsRules').addEventListener('click', (e) => {
+    const c = e.target.closest('button[data-cpu]');
+    if (c && S.cpu && S.cpu.phase === 'lobby') { S.cpu.level = c.dataset.cpu; try { localStorage.setItem(CPU_KEY, S.cpu.level); } catch { /* */ } sound.play('tap'); cpuState(); return; }
     const b = e.target.closest('button[data-k]'); if (!b || S.seat !== 0) return;
     const k = b.dataset.k; const raw = b.dataset.v;
     const v = raw === 'true' ? true : raw === 'false' ? false : raw === 'random' || PR.GROWTHS.includes(raw) ? raw : Number(raw);
