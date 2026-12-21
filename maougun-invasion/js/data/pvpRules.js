@@ -9,7 +9,7 @@ import { UNITS, UNIT_ORDER, BOSSES, BOSS_ORDER, EVOLUTIONS } from './units.js';
 import { STAGE_ORDER, CHAPTERS, CONFIG } from './stages.js';
 import { newProfile, migrate, MAX_UNIT_LEVEL, UPGRADES, normalizeFormation, buildDeck, resolveMana, resolveSpell, resolveFurnace, canForm } from './progress.js';
 
-export const PVP_VERSION = 2; // 対戦のルール・戦闘の版。2台で違えば試合を始めない（ゲームを更新してもらう）
+export const PVP_VERSION = 3; // 2026-12-21：ルールに「編成（自分で選ぶ／ランダム）」を足した // 対戦のルール・戦闘の版。2台で違えば試合を始めない（ゲームを更新してもらう）
 export const GROWTHS = ['current', 'max', 'lv1'];
 export const GROWTH_LABEL = { current: '現在', max: 'Lv.MAX', lv1: 'Lv.1' };
 export const GROWTH_DESC = {
@@ -19,7 +19,9 @@ export const GROWTH_DESC = {
 };
 export const MINUTES = [3, 5, 7];
 export const CHAPTER_IDS = CHAPTERS.filter((c) => !c.special && typeof c.id === 'number').map((c) => c.id);
-export const DEFAULT_RULES = { units: 6, bosses: 2, spell: true, minutes: 5, chapter: 'arena', growth: 'current' }; // 2026-12-17：背景のはじめは決戦場
+export const DEFAULT_RULES = { units: 6, bosses: 2, spell: true, minutes: 5, chapter: 'arena', growth: 'current', pick: 'free' };
+export const PICKS = ['free', 'random']; // 編成：自分で選ぶ／ランダム（2026-12-21）
+export const PICK_LABEL = { free: '自分で選ぶ', random: 'ランダム' }; // 2026-12-17：背景のはじめは決戦場
 export const PVP_FPS = 30;
 export const PVP_LENGTH = 1500;     // 戦場の長さ（どの章の背景でも同じ）
 export const PVP_SHRINE_HP = 10000; // 祠の最大HP（両軍とも同じ）
@@ -35,6 +37,7 @@ export function cleanRules(r = {}) {
     minutes: MINUTES.includes(r.minutes) ? r.minutes : DEFAULT_RULES.minutes,
     chapter: r.chapter === 'arena' || r.chapter === 'random' || CHAPTER_IDS.includes(r.chapter) ? r.chapter : 'arena',
     growth: GROWTHS.includes(r.growth) ? r.growth : DEFAULT_RULES.growth,
+    pick: r.pick === 'random' ? 'random' : 'free',
   };
 }
 export const framesFor = (rules) => rules.minutes * 60 * PVP_FPS; // 3分＝5400・5分＝9000・7分＝12600
@@ -98,6 +101,17 @@ export function applyVsForm(p, saved) {
   if (!f.units.length) for (const k of UNIT_ORDER) if (f.units.length < p.vsSlots.units && canForm(p, k) && !f.units.includes(k)) f.units.push(k);
   return f;
 }
+
+// ランダム編成（2026-12-21）：編成できる魔物から、枠いっぱいまでランダムに選ぶ。rnd は 0〜1 の乱数
+export function randomFormation(p, rnd = Math.random) {
+  const pick = (ks, n) => { const a = ks.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  p.formation.units = pick(UNIT_ORDER.filter((k) => canForm(p, k)), p.vsSlots.units);
+  p.formation.bosses = pick(BOSS_ORDER.filter((k) => canForm(p, k)), p.vsSlots.bosses);
+  normalizeFormation(p);
+  return p.formation;
+}
+// Lv.MAX のランダム編成：最終形態の A／B もランダム
+export function randomBranch(rnd = Math.random) { const b = {}; for (const k of UNIT_ORDER) if (hasBranch(k)) b[k] = rnd() < 0.5 ? 'a' : 'b'; return b; }
 
 // 試合に送る数値（編成の魔物の能力・魔力・魔力炉・呪文）。name：表示名
 export function buildLoadout(p, rules, name) {
