@@ -143,12 +143,13 @@ test('対戦のルール：通常枠1〜6・幹部枠0〜2。枠を超える編�
 });
 
 // コンピューター対戦（2026-12-20）
-import { CpuBrain, cpuFormation, CPU_LEVELS } from '../js/core/pvpAi.js';
+import { CpuBrain, cpuFormation, applyCpuBonus, CPU_LEVELS } from '../js/core/pvpAi.js';
 function cpuMatch(la, lb, growth, seed, slots = {}) {
   const r = cleanRules({ ...DEFAULT_RULES, ...slots, growth, minutes: 3 });
   const mk = (lv, s) => { const p = makeVsProfile(newProfile(), growth, r); cpuFormation(p, lv, s); return buildLoadout(p, r, lv); };
   const sides = { demon: mk(la, seed), human: mk(lb, seed + 1) };
   for (const s of ['demon', 'human']) assert.equal(checkLoadout(sides[s], r), null, 'コンピューターの編成はルールに合う');
+  applyCpuBonus(sides.demon, la, 10000); applyCpuBonus(sides.human, lb, 10000);
   const b = createPvpBattle({ stage: pvpStage('arena'), config: CONFIG, seed, frames: framesFor(r), spellOn: r.spell, sides });
   const A = new CpuBrain(la, 'demon', seed); const B = new CpuBrain(lb, 'human', seed + 2);
   let denied = 0;
@@ -171,4 +172,12 @@ test('コンピューター：強いほうが勝ち越す（Lv.1・ベリーハ�
   let w = 0;
   for (let s = 1; s <= 4; s++) { const { b } = cpuMatch('veryhard', 'easy', 'lv1', s * 17); if (b.winner === 'demon') w++; }
   assert.ok(w >= 3, `ベリーハードの勝ち ${w}/4`);
+});
+test('コンピューター：おまけはナイトメア・アビスだけ。アビスはベリーハードにすぐ勝つ', () => {
+  const r = cleanRules({ growth: 'lv1' }); const p = makeVsProfile(newProfile(), 'lv1', r); cpuFormation(p, 'veryhard', 1);
+  const base = buildLoadout(p, r, 'x'); const same = applyCpuBonus(JSON.parse(JSON.stringify(base)), 'veryhard', 10000);
+  assert.deepEqual(same, base);
+  const ab = applyCpuBonus(JSON.parse(JSON.stringify(base)), 'abyss', 10000);
+  assert.ok(ab.shrineHp > 10000 && ab.mana.regen > base.mana.regen && ab.deck[0].hp > base.deck[0].hp);
+  for (const s of [3, 8]) { const { b } = cpuMatch('abyss', 'veryhard', 'max', s); assert.equal(b.winner, 'demon'); assert.ok(b.frame < 30 * 90); }
 });
