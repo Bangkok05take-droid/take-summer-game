@@ -22,7 +22,7 @@ export const CPU_DESC = {
   hard: '強い編成を組み、魔力炉と呪文も上手に使う',
   veryhard: 'ハードより速く考え、攻められるとすぐ守る。本気の相手',
   nightmare: 'ベリーハードの上。コンピューターに魔力・祠・魔物の強さのおまけつき',
-  abyss: '最強。おまけがとても大きく、まず勝てない',
+  abyss: '最強。ナイトメアより大きなおまけつき',
 };
 
 // every：考える間隔（コマ）・mistake：ときどき別の魔物・skip：ときどき何もしない・furnaceMax：魔力炉の上限・econ：魔力が足りないときだけ魔力炉
@@ -40,7 +40,7 @@ export const CPU_PARAMS = {
  * mana：魔力の回復・最大の倍率、start：はじめの魔力、shrine：祠の最大HPの倍率、hp／atk：魔物の体力・攻撃の倍率、cd：再召喚の待ち時間の倍率、spell：呪文のため時間の倍率 */
 export const CPU_BONUS = {
   nightmare: { mana: 1.6, start: 800, shrine: 1.5, hp: 1.35, atk: 1.35, cd: 0.8, spell: 0.75 },
-  abyss: { mana: 3, start: 3000, shrine: 4, hp: 3, atk: 3, cd: 0.5, spell: 0.4 },
+  abyss: { mana: 2, start: 1500, shrine: 2, hp: 3, atk: 1.5, cd: 0.5, spell: 0.4 }, // 2026-12-21：たけさんの指定で調整（はじめの魔力+1500・魔力2倍・祠20000・攻撃1.5倍）
 };
 // コンピューターの送る数値（loadout）におまけを足す。おまけのない強さはそのまま
 export function applyCpuBonus(lo, level, baseShrine) {
