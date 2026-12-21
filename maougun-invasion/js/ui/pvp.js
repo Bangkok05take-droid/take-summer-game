@@ -18,7 +18,7 @@ import { tr } from '../core/i18n.js';
 import '../fx/volcanoTimeout.js'; // window.VolcanoTimeout（タイムアップの噴火）
 import '../fx/duelTimer.js'; // window.DuelTimer（残り時間の時計）
 import { PvpNet, createRoom, saveSession, loadSession, clearSession } from '../net/pvpNet.js';
-import { CpuBrain, cpuFormation, CPU_LEVELS, CPU_LABEL, CPU_DESC } from '../core/pvpAi.js';
+import { CpuBrain, cpuFormation, applyCpuBonus, CPU_LEVELS, CPU_LABEL, CPU_DESC } from '../core/pvpAi.js';
 
 const TURN = 3;        // 1区間のコマ数
 const DELAY = 2;       // 操作は何区間先に予約するか（6コマ＝0.2秒）
@@ -201,6 +201,7 @@ export function initPvp(ctx) {
     const cp = PR.makeVsProfile(ctx.getProfile(), rules.growth, rules, {}); // 育成条件はあなたと同じ（「現在」ならあなたのセーブと同じ強さ）
     cpuFormation(cp, C.level, seed);
     const lo = PR.buildLoadout(cp, rules, cpuName(C.level));
+    applyCpuBonus(lo, C.level, PR.PVP_SHRINE_HP); // ナイトメア・アビスだけ、おまけ（魔力・祠・魔物の強さ）
     C.mid = `cpu${seed.toString(36)}`; C.final = null; C.phase = 'reveal';
     C.brain = new CpuBrain(C.level, 'human', seed);
     onMsg({ t: 'reveal', mid: C.mid, seed, chapter, rules, sides: { demon: C.loadout, human: lo }, names: { demon: C.me.name, human: lo.name } });

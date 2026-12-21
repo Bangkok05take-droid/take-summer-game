@@ -14,13 +14,15 @@ import { canForm, resolveUnit, normalizeFormation, resolveMana, resolveFurnace }
 import { PVP_MANA } from '../data/pvpRules.js';
 import { CONFIG } from '../data/stages.js';
 
-export const CPU_LEVELS = ['easy', 'normal', 'hard', 'veryhard'];
-export const CPU_LABEL = { easy: 'イージー', normal: 'ノーマル', hard: 'ハード', veryhard: 'ベリーハード' };
+export const CPU_LEVELS = ['easy', 'normal', 'hard', 'veryhard', 'nightmare', 'abyss'];
+export const CPU_LABEL = { easy: 'イージー', normal: 'ノーマル', hard: 'ハード', veryhard: 'ベリーハード', nightmare: 'ナイトメア', abyss: 'アビス' };
 export const CPU_DESC = {
   easy: '編成はおまかせ。のんびり考える。はじめての対戦に',
   normal: 'ほどほどに考える。ときどき迷う',
   hard: '強い編成を組み、魔力炉と呪文も上手に使う',
   veryhard: 'ハードより速く考え、攻められるとすぐ守る。本気の相手',
+  nightmare: 'ベリーハードの上。コンピューターに魔力・祠・魔物の強さのおまけつき',
+  abyss: '最強。おまけがとても大きく、まず勝てない',
 };
 
 // every：考える間隔（コマ）・mistake：ときどき別の魔物・skip：ときどき何もしない・furnaceMax：魔力炉の上限・econ：魔力が足りないときだけ魔力炉
@@ -30,7 +32,26 @@ export const CPU_PARAMS = {
   normal: { mix: true, every: 30, mistake: 0.3, skip: 0.3, furnaceMax: 3, spellMin: 4, spellRandom: 0, front: 0.85, save: true, boss: 0.6, pick: 'near', backs: 3 },
   hard: { econ: 0.3, mix: true, every: 24, mistake: 0.12, skip: 0.1, furnaceMax: 5, spellMin: 3, spellRandom: 0, front: 0.85, save: true, boss: 1, pick: 'best', backs: 3 },
   veryhard: { econ: 0.3, react: true, mix: true, every: 12, mistake: 0.12, skip: 0, furnaceMax: 7, spellMin: 3, spellRandom: 0, front: 0.85, save: true, boss: 1, pick: 'best', backs: 3 },
+  nightmare: { econ: 0.3, react: true, mix: true, every: 9, mistake: 0.08, skip: 0, furnaceMax: 7, spellMin: 3, spellRandom: 0, front: 0.85, save: true, boss: 1, pick: 'best', backs: 3 },
+  abyss: { econ: 0.3, react: true, mix: true, every: 6, mistake: 0.05, skip: 0, furnaceMax: 7, spellMin: 2, spellRandom: 0, front: 0.85, save: true, boss: 1, pick: 'best', backs: 3 },
 };
+
+/* 2026-12-21：ベリーハードより上の2つ（ナイトメア・アビス）は、考え方だけでは人に勝てないので「おまけ」をつける（画面にも書く）。
+ * mana：魔力の回復・最大の倍率、start：はじめの魔力、shrine：祠の最大HPの倍率、hp／atk：魔物の体力・攻撃の倍率、cd：再召喚の待ち時間の倍率、spell：呪文のため時間の倍率 */
+export const CPU_BONUS = {
+  nightmare: { mana: 1.6, start: 800, shrine: 1.5, hp: 1.35, atk: 1.35, cd: 0.8, spell: 0.75 },
+  abyss: { mana: 3, start: 3000, shrine: 4, hp: 3, atk: 3, cd: 0.5, spell: 0.4 },
+};
+// コンピューターの送る数値（loadout）におまけを足す。おまけのない強さはそのまま
+export function applyCpuBonus(lo, level, baseShrine) {
+  const B = CPU_BONUS[level]; if (!B || !lo) return lo;
+  lo.mana = { ...lo.mana, max: Math.round(lo.mana.max * B.mana), regen: lo.mana.regen * B.mana, start: Math.min(Math.round(lo.mana.max * B.mana), lo.mana.start + B.start) };
+  lo.deck = lo.deck.map((d) => ({ ...d, hp: Math.round(d.hp * B.hp), atk: Math.round(d.atk * B.atk), cooldown: d.cooldown * B.cd }));
+  lo.shrineHp = Math.round(baseShrine * B.shrine);
+  lo.spell = { ...lo.spell, charge: lo.spell.charge * B.spell };
+  lo.bonus = level;
+  return lo;
+}
 
 const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
 const isFront = (d) => d.attackType === 'melee';
