@@ -198,8 +198,9 @@ export function initPvp(ctx) {
     const rules = S.rules;
     const seed = 1 + Math.floor(Math.random() * 2147483646);
     const chapter = rules.chapter === 'random' ? 1 + Math.floor(Math.random() * 10) : rules.chapter;
-    const cp = PR.makeVsProfile(ctx.getProfile(), rules.growth, rules, {}); // 育成条件はあなたと同じ（「現在」ならあなたのセーブと同じ強さ）
-    cpuFormation(cp, C.level, seed);
+    const rand = rules.pick === 'random';
+    const cp = PR.makeVsProfile(ctx.getProfile(), rules.growth, rules, rand && rules.growth === 'max' ? PR.randomBranch() : {}); // 育成条件はあなたと同じ（「現在」ならあなたのセーブと同じ強さ）
+    if (rand) PR.randomFormation(cp); else cpuFormation(cp, C.level, seed); // ランダム編成のルールでは、コンピューターもランダム
     const lo = PR.buildLoadout(cp, rules, cpuName(C.level));
     applyCpuBonus(lo, C.level, PR.PVP_SHRINE_HP); // ナイトメア・アビスだけ、おまけ（魔力・祠・魔物の強さ）
     C.mid = `cpu${seed.toString(36)}`; C.final = null; C.phase = 'reveal';
@@ -239,6 +240,7 @@ export function initPvp(ctx) {
     ['minutes', '制限時間', PR.MINUTES, (v) => `${v}分`],
     ['chapter', '背景', ['arena', 'random', ...PR.CHAPTER_IDS], (v) => (v === 'arena' ? '決戦場' : v === 'random' ? 'ランダム' : `第${v}章`)],
     ['growth', '育成', PR.GROWTHS, (v) => PR.GROWTH_LABEL[v]],
+    ['pick', '編成', PR.PICKS, (v) => PR.PICK_LABEL[v]], // 2026-12-21：ランダム編成
   ];
   function renderRoom() {
     const m = S.room; if (!m) return;
@@ -256,9 +258,10 @@ export function initPvp(ctx) {
     const cpuRow = S.cpu ? `<div class="vsRule cpuLv"><span>相手の強さ</span><div class="seg">${CPU_LEVELS.map((v) => `<button type="button" data-cpu="${v}" class="${S.cpu.level === v ? 'on' : ''}">${CPU_LABEL[v]}</button>`).join('')}</div></div><p class="vsGrowthDesc">${CPU_DESC[S.cpu.level]}</p>` : '';
     $('vsRules').innerHTML = `<h3>ルール${S.cpu ? '<small>（あなたが決めます。コンピューターも同じルール）</small>' : host ? '<small>（ホストが決めます）</small>' : '<small>（ホストが決めます・見るだけ）</small>'}</h3>` + cpuRow + RULE_ROWS.map(([k, label, vals, fmt]) =>
       `<div class="vsRule"><span>${label}</span><div class="seg">${vals.map((v) => `<button type="button" data-k="${k}" data-v="${String(v)}" class="${r[k] === v ? 'on' : ''}" ${host ? '' : 'disabled'}>${fmt(v)}</button>`).join('')}</div></div>`).join('')
-      + `<p class="vsGrowthDesc">${PR.GROWTH_DESC[r.growth]}</p>`;
+      + `<p class="vsGrowthDesc">${PR.GROWTH_DESC[r.growth]}${r.pick === 'random' ? '<br>編成：両軍とも、編成できる魔物から枠いっぱいまでランダムに選ぶ（公開まで中身はわからない）' : ''}</p>`;
     $('btnVsForm').hidden = S.ready; $('btnVsUnready').hidden = !S.ready;
-    $('btnVsForm').textContent = '編成する';
+    $('btnVsForm').textContent = r.pick === 'random' ? '準備完了！（ランダム編成）' : '編成する';
+    $('btnVsUnready').textContent = r.pick === 'random' ? '準備を取り消す' : '編成をやり直す';
     if (S.ready) $('vsRoomInfo').textContent = m.players[1 - S.seat] ? '準備完了！ 相手の準備を待っています' : '準備完了！ 相手の入室を待っています';
     tickRoomTimer();
   }
@@ -267,7 +270,7 @@ export function initPvp(ctx) {
     if (c && S.cpu && S.cpu.phase === 'lobby') { S.cpu.level = c.dataset.cpu; try { localStorage.setItem(CPU_KEY, S.cpu.level); } catch { /* */ } sound.play('tap'); cpuState(); return; }
     const b = e.target.closest('button[data-k]'); if (!b || S.seat !== 0) return;
     const k = b.dataset.k; const raw = b.dataset.v;
-    const v = raw === 'true' ? true : raw === 'false' ? false : raw === 'random' || PR.GROWTHS.includes(raw) ? raw : Number(raw);
+    const v = raw === 'true' ? true : raw === 'false' ? false : raw === 'random' || raw === 'free' || PR.GROWTHS.includes(raw) || raw === 'arena' ? raw : Number(raw);
     send({ t: 'rules', rules: { ...S.rules, [k]: v } }); sound.play('tap');
   });
   function tickRoomTimer() {
@@ -292,8 +295,21 @@ export function initPvp(ctx) {
     catch { $('vsRoomInfo').textContent = text; }
   }
   $('btnVsLeave').addEventListener('click', () => { send({ t: 'leave' }); setTimeout(closeNet, 300); clearSession(); endMatch(); openMenu(); });
-  $('btnVsUnready').addEventListener('click', () => { send({ t: 'unready' }); S.ready = false; toForm(); });
-  $('btnVsForm').addEventListener('click', () => toForm());
+  $('btnVsUnready').addEventListener('click', () => { send({ t: 'unready' }); S.ready = false; if (S.rules.pick === 'random') { $('vsRoomInfo').textContent = ''; renderRoom(); } else toForm(); });
+  $('btnVsForm').addEventListener('click', () => (S.rules.pick === 'random' ? randomReady() : toForm()));
+  // ランダム編成（2026-12-21）：編成画面は出さず、枠いっぱいまでランダムに選んで準備完了。対戦の編成の保存は変えない
+  function randomReady() {
+    const keep = S.branch;
+    S.branch = S.rules.growth === 'max' ? PR.randomBranch() : {};
+    S.vsProfile = PR.makeVsProfile(ctx.getProfile(), S.rules.growth, S.rules, S.branch);
+    S.branch = keep;
+    PR.randomFormation(S.vsProfile);
+    const lo = PR.buildLoadout(S.vsProfile, S.rules, myName() || (S.cpu && S.cpu.me.name));
+    if (!lo) { $('vsRoomInfo').textContent = '編成できる魔物がいません'; sound.play('denied'); return; }
+    send({ t: 'ready', loadout: lo }); S.ready = true; sound.play('tap');
+    $('vsRoomInfo').textContent = 'ランダムに編成しました。中身は公開までのお楽しみ！';
+    renderRoom();
+  }
 
   /* ---------- 編成（対戦専用。本編の編成・セーブは変えない） ---------- */
   function buildVsProfile() {
@@ -409,7 +425,7 @@ export function initPvp(ctx) {
       item('flags', M.chapter === 'arena' ? '決戦場' : `第${M.chapter}章の戦場`),
       item('hourglass', '制限時間', `${r.minutes}分`),
       item('crystal', '魔王の呪文', r.spell ? 'アリ' : 'ナシ'),
-      item('crown', '育成', PR.GROWTH_LABEL[r.growth]),
+      item('crown', '育成', PR.GROWTH_LABEL[r.growth] + (r.pick === 'random' ? '・ランダム編成' : '')),
     ].join('<i class="sep"></i>');
     $('vsCount').hidden = true;
     S.screen = 'reveal';

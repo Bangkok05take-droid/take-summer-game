@@ -72,6 +72,7 @@ function cleanRules(r = {}) {
     minutes: [3, 5, 7].includes(r.minutes) ? r.minutes : 5,
     chapter: r.chapter === 'arena' || r.chapter === 'random' || (Number.isInteger(r.chapter) && r.chapter >= 1 && r.chapter <= 10) ? r.chapter : 'arena',
     growth: ['current', 'max', 'lv1'].includes(r.growth) ? r.growth : 'current',
+    pick: r.pick === 'random' ? 'random' : 'free', // 2026-12-21：編成（自分で選ぶ／ランダム）
   };
 }
 
